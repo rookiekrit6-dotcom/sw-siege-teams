@@ -4,7 +4,7 @@
   python tools/add_matchup.py \
     --atk "มิฮยาง,โดว่า,ราคิ" --def "เพลตี้,ไอรีน,unk2" \
     --date 2025-10-28 --season SS21 --spd 180,220,27 --note "ต้องได้เทิร์นแรก" \
-    --runes shots/rune1.jpg shots/rune2.jpg shots/rune3.jpg
+    --runes shots/rune1.jpg shots/rune2.jpg shots/rune3.jpg --base 5
 
 - ชื่อมอนต้องมีอยู่ใน data/monsters.json (ถ้าเป็นมอนใหม่ ให้เพิ่มด้วย --new-mon ก่อน)
 - --runes: ภาพหน้ารายละเอียดมอนของทีมตี 3 ภาพ เรียงตาม --atk
@@ -81,13 +81,14 @@ def add(a):
     today = datetime.date.today().isoformat()
     data["matchups"].append({"id": mid, "atk": atk, "def": dfn, "date": a.date, "added": today,
                              "season": a.season, "note": a.note or "", "runes": runes})
-    # ตั้งรับมีแต่มอนไม่เกิน 4 ดาว = บ้าน 4★
-    try:
-        sw = {r[0]: r[2] for r in load("swarfarm.json")}
-        if all(sw.get(mons[k].get("id"), 9) <= 4 for k in dfn):
-            data["matchups"][-1]["b"] = "4"
-    except Exception:
-        pass
+    # บ้านที่ตีจริง: --base 4/5 (จากฟอร์ม/คนส่ง) ถ้าไม่ระบุ → ตั้งรับมีแต่มอนไม่เกิน 4 ดาว = บ้าน 4★
+    if a.base in ("4", "5"):
+        data["matchups"][-1]["b"] = a.base
+    else:
+        b4 = all((mons[k].get("s") or 9) <= 4 for k in dfn)
+        data["matchups"][-1]["b"] = "4" if b4 else "5"
+        data["matchups"][-1]["bauto"] = 1
+        print("บ้าน", data["matchups"][-1]["b"], "(เดาจากดาวมอน ระบุเองด้วย --base 4 หรือ --base 5)")
     data["updated"] = today
     with open(os.path.join(D, "matchups.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
@@ -98,7 +99,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--atk"); p.add_argument("--def", dest="dfn"); p.add_argument("--date")
     p.add_argument("--runes", nargs="*")
-    p.add_argument("--spd"); p.add_argument("--season"); p.add_argument("--note")
+    p.add_argument("--spd"); p.add_argument("--base", choices=["4", "5"]); p.add_argument("--season"); p.add_argument("--note")
     p.add_argument("--new-mon"); p.add_argument("--el", choices=["water", "fire", "wind", "light", "dark"])
     p.add_argument("--from", dest="src"); p.add_argument("--box")
     a = p.parse_args()

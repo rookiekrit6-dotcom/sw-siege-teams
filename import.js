@@ -218,8 +218,9 @@
       const keys = [...rp.atk, ...rp.def].map(nameOf);
       if (keys.includes(null) || keys.length !== 6 || rp.runes.length !== 3) continue;
       const atk = keys.slice(0, 3), def = keys.slice(3);
-      const b4 = rp.def.every((m) => stars(m) <= 4);
-      const old = mu.matchups.find((x) => x.guide && same(x.atk, atk) && same(x.def, def));
+      const sel = ($("#baseSel") || {}).value || "auto";
+      const base = sel === "4" || sel === "5" ? sel : rp.def.every((m) => stars(m) <= 4) ? "4" : "5";
+      const old = mu.matchups.find((x) => x.guide && same(x.atk, atk) && same(x.def, def) && (x.b || "5") === base);
       if (old) {
         old.guide = guideAdd(old.guide, (rp.moves ? rp.moves(atk, def) : firstMoves(rp.j, atk, def)));
         (old.refs = old.refs || []).push(rp.ref);
@@ -232,7 +233,7 @@
         runes: atk.map((k, i) => ({ m: k, spd: rp.runes[i].st.spd, rs: rp.runes[i] })),
         guide: guideAdd(null, (rp.moves ? rp.moves(atk, def) : firstMoves(rp.j, atk, def))),
       };
-      if (b4) x.b = "4";
+      x.b = base; if (sel === "auto") x.bauto = 1;
       mu.matchups.push(x); have.add(rp.ref); addM++;
     }
 
@@ -260,6 +261,7 @@
     /* สรุป */
     log(`รีเพลย์สงครามในไฟล์ <b>${replays.length}</b> · <b class="good">เพิ่มทีมตีใหม่ ${addM}</b> · นับเกมเพิ่มให้ทีมเดิม ${addG} · แพ้ (ไม่เก็บ) ${lost} · มีอยู่แล้ว ${dup}`);
     log(`เด็คตั้งรับที่เจอ <b>${found.length}</b> · <b class="good">นับเพิ่ม ${addS}</b> · ของกิลด์ตัวเอง (ไม่เก็บ) ${ownN}`);
+    if (addM || addG) log(`บ้านที่ตี: ${(($("#baseSel") || {}).value || "auto") === "auto" ? "อัตโนมัติ (ตั้งรับมีแต่มอนไม่เกิน 4 ดาว = บ้าน 4★)" : "บ้าน " + $("#baseSel").value + "★ ทุกเกม"}`);
     if (newMons.length) log(`มอนใหม่ ${newMons.length} ตัว: ${newMons.map((k) => esc(k) + (mons[k].th_pending ? " <small>(ยังไม่มีชื่อไทย)</small>" : "")).join(", ")}`);
     if (missing.size) log(`<b class="bad">ไม่รู้จักมอนรหัส</b> ${[...missing].join(", ")} — มอนใหม่มาก อัปเดต data/swarfarm.json ก่อน`);
     if (!replays.length && !found.length) log('<b class="bad">ไม่มีรีเพลย์หรือเด็คศัตรูเลย</b> — ในเกมต้องกด ▶ ดูรีเพลย์ หรือกดเข้าไปดูฐานศัตรู ตอนที่ SWEX เปิด Proxy อยู่');

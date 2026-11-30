@@ -111,37 +111,41 @@
     MON = monsters;
     UPDATED = mu.updated || "";
     MUS = mu.matchups;
+    const B4 = new Set(ranked.base4 || []);
+    const B4A = new Set(ranked.base4_atk || []);
+    // บ้านที่ตีจริงของแต่ละคู่: ใช้ค่าที่บันทึกไว้ (x.b) ก่อน ถ้าไม่มี → ตั้งรับมีแต่มอนไม่เกิน 4 ดาว = บ้าน 4★
+    const only4 = (team) => team.every((k) => MON[k] && MON[k].s && MON[k].s <= 4);
+    for (const x of mu.matchups) x.base = x.b === "4" || x.b === "5" ? x.b : B4.has(keyOf(x.def)) || only4(x.def) ? "4" : "5";
+    // ทีมแยกตามบ้าน: เด็คเดียวกันอยู่ได้ทั้งบ้าน 5★ และ 4★ แต่ละบ้านแสดงเฉพาะเกมที่ตีในบ้านนั้น
     const reg = { def: new Map(), atk: new Map() };
     for (const side of ["def", "atk"]) {
+      const B = side === "def" ? B4 : B4A;
       for (const t of ranked[side]) {
-        const k = keyOf(t.m);
-        if (!reg[side].has(k)) reg[side].set(k, { side, id: `${side}-r${t.rank}`, rank: t.rank, swlens: true, pop: t.pop, m: t.m, mus: [] });
+        const k = keyOf(t.m), base = B.has(k) || (side === "def" && only4(t.m)) ? "4" : "5";
+        if (!reg[side].has(base + "|" + k)) reg[side].set(base + "|" + k, { side, base, id: `${side}-r${t.rank}`, rank: t.rank, swlens: true, pop: t.pop, m: t.m, mus: [] });
       }
     }
     for (const x of mu.matchups) {
       for (const side of ["atk", "def"]) {
-        const k = keyOf(x[side]);
-        if (!reg[side].has(k)) reg[side].set(k, { side, id: `${side}-x-${x.id}`, rank: null, pop: "", m: x[side], mus: [] });
+        const k = x.base + "|" + keyOf(x[side]);
+        if (!reg[side].has(k)) {
+          const other = reg[side].get((x.base === "4" ? "5" : "4") + "|" + keyOf(x[side]));
+          reg[side].set(k, other ? { ...other, base: x.base, id: other.id + "-b" + x.base, mus: [], seen: 0 }
+            : { side, base: x.base, id: `${side}-x-${x.id}`, rank: null, pop: "", m: x[side], mus: [] });
+        }
         reg[side].get(k).mus.push(x);
       }
-      x._atk = reg.atk.get(keyOf(x.atk));
-      x._def = reg.def.get(keyOf(x.def));
-      if (x.b === "4") x._def.mb = "4"; // นำเข้าจาก SWEX: มอนตั้งรับไม่เกิน 4 ดาว = บ้าน 4★
+      x._atk = reg.atk.get(x.base + "|" + keyOf(x.atk));
+      x._def = reg.def.get(x.base + "|" + keyOf(x.def));
     }
-    // เด็คศัตรูที่เจอในสงคราม (นำเข้าจาก SWEX): นับจำนวนครั้ง + เด็คใหม่ที่ยังไม่มีในรายการ
+    // เด็คศัตรูที่เจอในสงคราม (นำเข้าจาก SWEX): นับจำนวนครั้งตามบ้าน
     let si = 0;
-    for (const [k, e] of Object.entries((sg && sg.decks) || {})) {
+    for (const [k0, e] of Object.entries((sg && sg.decks) || {})) {
       if (!e.m.every((m) => MON[m])) continue;
-      if (!reg.def.has(k)) reg.def.set(k, { side: "def", id: `def-s${++si}`, rank: null, pop: "", m: e.m, mus: [], sb: e.b });
-      const t = reg.def.get(k); t.seen = e.n; t.sb = e.b;
+      const base = e.b === "4" ? "4" : "5", k = base + "|" + keyOf(e.m);
+      if (!reg.def.has(k)) reg.def.set(k, { side: "def", base, id: `def-s${++si}`, rank: null, pop: "", m: e.m, mus: [] });
+      reg.def.get(k).seen = e.n;
     }
-    const B4 = new Set(ranked.base4 || []);
-    const B4A = new Set(ranked.base4_atk || []);
-    for (const t of reg.def.values()) t.base = B4.has(keyOf(t.m)) || t.mb === "4" ? "4" : t.swlens ? "5" : t.sb || "5";
-    for (const t of reg.atk.values()) t.base = B4A.has(keyOf(t.m)) ? "4" : "5";
-    for (const x of mu.matchups) x.base = x._def.base;
-    // ทีมตีที่ไม่มีในอันดับ: ถ้าทุกเกมที่ชนะเป็นบ้าน 4★ ให้อยู่บ้าน 4★
-    for (const t of reg.atk.values()) if (!B4A.has(keyOf(t.m)) && !t.swlens && t.mus.length && t.mus.every((x) => x.base === "4")) t.base = "4";
     BY_ID = {};
     for (const side of ["def", "atk"]) {
       const arr = [...reg[side].values()];
