@@ -28,7 +28,7 @@
     const m = MON[k];
     const nm = monName(k), sp = nm.match(/^(.+?)\s*(\(.+\))$/);
     const label = sp ? `${esc(sp[1])}<small>${esc(sp[2])}</small>` : esc(nm);
-    return `<span class="m" style="--c:${monColor(k)}" title="${esc(nm)}"><img src="${esc(m ? m.img : "")}" alt="" width="52" height="52" loading="lazy" decoding="async">${label}${extra ? `<b class="spd-tag">${esc(extra)}</b>` : ""}${extraHtml || ""}</span>`;
+    return `<span class="m" style="--c:${monColor(k)}" title="${esc(nm)}"><img src="${esc(m ? m.img : "")}" alt="" width="52" height="52" loading="lazy" decoding="async"><span class="nm">${label}</span>${extra ? `<b class="spd-tag">${esc(extra)}</b>` : ""}${extraHtml || ""}</span>`;
   };
 
   /* ---------- สถิติการใช้งาน (GoatCounter) ----------
