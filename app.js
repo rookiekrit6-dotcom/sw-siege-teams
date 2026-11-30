@@ -256,6 +256,14 @@
 
   const RUNE_TH = {"Energy": "พลัง", "Guard": "พิทักษ์", "Swift": "ฉับไว", "Blade": "ดาบ", "Rage": "โทสะ", "Focus": "สมาธิ", "Endure": "ทนทาน", "Fatal": "พิฆาต", "Despair": "สิ้นท่า", "Vampire": "แวมไพร์", "Violent": "ดุเดือด", "Nemesis": "เนเมซิส", "Will": "ปณิธาน", "Shield": "เกราะ", "Revenge": "โต้กลับ", "Destroy": "ทำลาย", "Fight": "ต่อสู้", "Determination": "ฮึด", "Enhance": "เพิ่มพูน", "Accuracy": "แม่นยำ", "Tolerance": "อดทน", "Seal": "ผนึก", "Intangible": "ไร้ลักษณ์"};
   const runeSet = (n) => RUNE_TH[n] ? `<span class="rset"><img src="img/rune/${n}.webp" alt="" width="22" height="22">${RUNE_TH[n]}</span>` : esc(n);
+  // แถวตัวอย่างบนการ์ด: ทีมตั้งรับ → ทีมแก้ที่ดีที่สุด / ทีมตี → เด็คที่ตีชนะ
+  function previewRow(t, mus) {
+    const seen = new Set(), rows = [];
+    for (const x of mus) { const team = t.side === "def" ? x.atk : x.def, k = keyOf(team); if (seen.has(k)) continue; seen.add(k); rows.push(team); }
+    if (!rows.length) return "";
+    const ic = (k) => { const v = MON[k] || {}; return `<img src="${esc(v.img || "")}" alt="${esc(monName(k))}" title="${esc(monName(k))}" class="el-${esc(v.el || "")}" loading="lazy">`; };
+    return `<span class="pv"><span class="pv-l">${t.side === "def" ? "⚔️ ตีด้วย" : "🛡️ ชนะ"}</span><span class="pv-t">${rows[0].map(ic).join("")}</span>${rows.length > 1 ? `<span class="pv-more">+${rows.length - 1}</span>` : ""}</span>`;
+  }
   // การ์ดรูน: แบบภาพหน้าจอ (ข้อมูลเก่า) หรือแบบตัวหนังสือ (นำเข้าจาก SWEX)
   function runeCard(r) {
     if (r.img) return `<figure><img src="${esc(r.img)}" alt="รูน ${esc(monName(r.m))}" loading="eager" decoding="async" width="720" height="361"><figcaption>${esc(monName(r.m))}${r.spd ? ` · SPD +${r.spd}` : ""}</figcaption></figure>`;
@@ -295,7 +303,7 @@
     }
     return `<article class="team has" id="t-${esc(t.id)}">
       <button type="button" class="head" data-team="${esc(t.id)}" aria-expanded="${open}" aria-controls="det-${esc(t.id)}">${rk}${mons}
-        <span class="badges"><span class="tag">${label}</span>${seenTag(t)}${myBadge}${patchTag(t.m)}</span></button>
+        ${previewRow(t, mus)}<span class="badges"><span class="tag">${label}</span>${seenTag(t)}${myBadge}${patchTag(t.m)}</span></button>
       ${open ? detailHTML(t) : ""}</article>`;
   }
 

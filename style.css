@@ -242,3 +242,15 @@ body:has(#planBar) main{padding-bottom:110px}
 .rc-head>.mon{flex:none;width:56px}.rc-head>.mon img{width:48px;height:48px;object-fit:cover}
 
 .els button{display:inline-flex;align-items:center;gap:5px}.els button img{width:22px;height:22px;flex:none}.els.small button img{width:18px;height:18px}
+
+/* การ์ดที่มีข้อมูล: เด่นขึ้น + แถวตัวอย่างทีม / การ์ดที่ยังไม่มี: จางลง */
+.team.has{border:2px solid #c9a24a;border-left-width:6px;box-shadow:0 2px 10px rgba(201,162,74,.25);background:linear-gradient(180deg,#fffaf0,var(--card))}
+.team:not(.has){opacity:.78}
+.team:not(.has) .head .m img{filter:saturate(.75)}
+.team .pv{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px;padding:6px 10px;border-radius:10px;background:rgba(46,125,50,.08)}
+.team .pv-l{font-size:.78rem;font-weight:800;color:#2e7d32;white-space:nowrap}
+.team .pv-t{display:flex;gap:4px}
+.team .pv-t img{width:34px;height:34px;border-radius:7px;border:2px solid #bbb}
+.team .pv-t img.el-water{border-color:#2a6fd1}.team .pv-t img.el-fire{border-color:#d1432a}.team .pv-t img.el-wind{border-color:#c9a020}.team .pv-t img.el-light{border-color:#9aa0a6}.team .pv-t img.el-dark{border-color:#7b3fb3}
+.team .pv-more{font-size:.75rem;font-weight:700;color:#2e7d32}
+@media (prefers-color-scheme:dark){.team.has{background:linear-gradient(180deg,#2a2618,var(--card));border-color:#b8913c}.team .pv{background:rgba(111,211,154,.1)}.team .pv-l,.team .pv-more{color:#6fd39a}}
