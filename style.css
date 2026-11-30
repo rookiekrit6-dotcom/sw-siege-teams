@@ -240,3 +240,5 @@ body:has(#planBar) main{padding-bottom:110px}
 .rset{display:inline-flex;align-items:center;gap:3px;margin-right:6px;white-space:nowrap}
 .rset img{width:22px;height:22px;border-radius:5px}
 .rc-head>.mon{flex:none;width:56px}.rc-head>.mon img{width:48px;height:48px;object-fit:cover}
+
+.els button{display:inline-flex;align-items:center;gap:5px}.els button img{width:22px;height:22px;flex:none}.els.small button img{width:18px;height:18px}

@@ -460,7 +460,7 @@
   function elChips(sel, onPick) {
     const box = $(sel);
     box.innerHTML = [["", "ทั้งหมด"], ...Object.entries(EL).map(([k, v]) => [k, v[0]])]
-      .map(([k, l]) => `<button type="button" data-el="${k}" aria-pressed="${k === ""}">${l}</button>`).join("");
+      .map(([k, l]) => `<button type="button" data-el="${k}" aria-pressed="${k === ""}">${k ? `<img src="img/el/${k}.webp" alt="" width="22" height="22">` : ""}${l}</button>`).join("");
     box.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       setPressed(sel + " button", "el", b.dataset.el); onPick(b.dataset.el);
