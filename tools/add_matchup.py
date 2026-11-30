@@ -81,6 +81,13 @@ def add(a):
     today = datetime.date.today().isoformat()
     data["matchups"].append({"id": mid, "atk": atk, "def": dfn, "date": a.date, "added": today,
                              "season": a.season, "note": a.note or "", "runes": runes})
+    # ตั้งรับมีแต่มอนไม่เกิน 4 ดาว = บ้าน 4★
+    try:
+        sw = {r[0]: r[2] for r in load("swarfarm.json")}
+        if all(sw.get(mons[k].get("id"), 9) <= 4 for k in dfn):
+            data["matchups"][-1]["b"] = "4"
+    except Exception:
+        pass
     data["updated"] = today
     with open(os.path.join(D, "matchups.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)

@@ -137,7 +137,7 @@
     }
     const B4 = new Set(ranked.base4 || []);
     const B4A = new Set(ranked.base4_atk || []);
-    for (const t of reg.def.values()) t.base = B4.has(keyOf(t.m)) ? "4" : t.swlens ? "5" : t.sb || t.mb || "5";
+    for (const t of reg.def.values()) t.base = B4.has(keyOf(t.m)) || t.mb === "4" ? "4" : t.swlens ? "5" : t.sb || "5";
     for (const t of reg.atk.values()) t.base = B4A.has(keyOf(t.m)) ? "4" : "5";
     for (const x of mu.matchups) x.base = x._def.base;
     // ทีมตีที่ไม่มีในอันดับ: ถ้าทุกเกมที่ชนะเป็นบ้าน 4★ ให้อยู่บ้าน 4★
