@@ -254,12 +254,14 @@
       ${runes}</div>`;
   }
 
+  const RUNE_TH = {"Energy": "พลัง", "Guard": "พิทักษ์", "Swift": "ฉับไว", "Blade": "ดาบ", "Rage": "โทสะ", "Focus": "สมาธิ", "Endure": "ทนทาน", "Fatal": "พิฆาต", "Despair": "สิ้นท่า", "Vampire": "แวมไพร์", "Violent": "ดุเดือด", "Nemesis": "เนเมซิส", "Will": "ปณิธาน", "Shield": "เกราะ", "Revenge": "โต้กลับ", "Destroy": "ทำลาย", "Fight": "ต่อสู้", "Determination": "ฮึด", "Enhance": "เพิ่มพูน", "Accuracy": "แม่นยำ", "Tolerance": "อดทน", "Seal": "ผนึก", "Intangible": "ไร้ลักษณ์"};
+  const runeSet = (n) => RUNE_TH[n] ? `<span class="rset"><img src="img/rune/${n}.webp" alt="" width="22" height="22">${RUNE_TH[n]}</span>` : esc(n);
   // การ์ดรูน: แบบภาพหน้าจอ (ข้อมูลเก่า) หรือแบบตัวหนังสือ (นำเข้าจาก SWEX)
   function runeCard(r) {
     if (r.img) return `<figure><img src="${esc(r.img)}" alt="รูน ${esc(monName(r.m))}" loading="eager" decoding="async" width="720" height="361"><figcaption>${esc(monName(r.m))}${r.spd ? ` · SPD +${r.spd}` : ""}</figcaption></figure>`;
     const rs = r.rs || {}, st = rs.st || {};
     const row = (l, v, pre = "+") => (v ? `<span><i>${l}</i>${pre}${v}</span>` : "");
-    return `<div class="rcard"><div class="rc-head">${monHTML(r.m)}<div><b>${esc((rs.sets || []).join(" + ") || "ไม่ครบชุด")}</b>
+    return `<div class="rcard"><div class="rc-head">${monHTML(r.m)}<div><b>${(rs.sets || []).map(runeSet).join(" ") || "ไม่ครบชุด"}</b>
       <small>ช่อง 2/4/6: ${esc((rs.main || []).join(" / "))}</small></div></div>
       <div class="rc-st">${row("SPD", st.spd)}${row("HP", st.hp)}${row("ATK", st.atk)}${row("DEF", st.def)}${row("CR", st.cr)}${row("CD", st.cd)}${row("RES", st.res)}${row("ACC", st.acc)}</div>
       <small class="rc-note">ค่าที่บวกจากรูน${rs.n && rs.n < 6 ? ` · ใส่รูน ${rs.n}/6` : ""}</small></div>`;

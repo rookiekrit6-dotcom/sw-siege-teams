@@ -235,3 +235,8 @@ body.has-box .filter-row .divider{order:-1}
 #planBar .pl-row button{background:transparent;color:#fff;padding:2px 8px;font-size:1.1rem}
 body:has(#planBar) .to-top{bottom:84px}
 body:has(#planBar) main{padding-bottom:110px}
+
+/* ไอคอนชุดรูน */
+.rset{display:inline-flex;align-items:center;gap:3px;margin-right:6px;white-space:nowrap}
+.rset img{width:22px;height:22px;border-radius:5px}
+.rc-head>.mon{flex:none;width:56px}.rc-head>.mon img{width:48px;height:48px;object-fit:cover}
