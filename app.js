@@ -120,6 +120,7 @@
       }
       x._atk = reg.atk.get(keyOf(x.atk));
       x._def = reg.def.get(keyOf(x.def));
+      if (x.b === "4") x._def.mb = "4"; // นำเข้าจาก SWEX: มอนตั้งรับไม่เกิน 4 ดาว = บ้าน 4★
     }
     // เด็คศัตรูที่เจอในสงคราม (นำเข้าจาก SWEX): นับจำนวนครั้ง + เด็คใหม่ที่ยังไม่มีในรายการ
     let si = 0;
@@ -130,9 +131,11 @@
     }
     const B4 = new Set(ranked.base4 || []);
     const B4A = new Set(ranked.base4_atk || []);
-    for (const t of reg.def.values()) t.base = B4.has(keyOf(t.m)) ? "4" : t.swlens ? "5" : t.sb || "5";
+    for (const t of reg.def.values()) t.base = B4.has(keyOf(t.m)) ? "4" : t.swlens ? "5" : t.sb || t.mb || "5";
     for (const t of reg.atk.values()) t.base = B4A.has(keyOf(t.m)) ? "4" : "5";
     for (const x of mu.matchups) x.base = x._def.base;
+    // ทีมตีที่ไม่มีในอันดับ: ถ้าทุกเกมที่ชนะเป็นบ้าน 4★ ให้อยู่บ้าน 4★
+    for (const t of reg.atk.values()) if (!B4A.has(keyOf(t.m)) && !t.swlens && t.mus.length && t.mus.every((x) => x.base === "4")) t.base = "4";
     BY_ID = {};
     for (const side of ["def", "atk"]) {
       const arr = [...reg[side].values()];
@@ -506,8 +509,21 @@
       const rd = new FileReader();
       rd.onerror = () => { toast("อ่านไฟล์ไม่ได้"); renderBox(); };
       rd.onload = () => {
+        const txt = String(rd.result || "");
+        // เลือกไฟล์ผิดประเภท → บอกตรงๆ ว่าไฟล์นี้คืออะไร
+        if (/API Command:/.test(txt.slice(0, 300000))) {
+          renderBox();
+          $("#boxStatus").innerHTML = '⚠️ นี่คือไฟล์ <b>full_log.txt</b> (บันทึกรีเพลย์) <b>มีรหัสเข้าเกม ห้ามส่งให้ใคร</b> · ปุ่มนี้ใช้ไฟล์ <b>ชื่อในเกม-ตัวเลข.json</b> แทน';
+          return;
+        }
         try {
-          saveBox(parseSwex(JSON.parse(rd.result)));
+          const data = JSON.parse(txt);
+          if (Array.isArray(data) && data[0] && data[0].atk && data[0].ref) {
+            renderBox();
+            $("#boxStatus").innerHTML = '📤 นี่คือไฟล์รีเพลย์ <b>siege_battles.json</b> ส่งให้แอดมินในไลน์ได้เลย (ปลอดภัย) เพื่อเพิ่มทีมขึ้นเว็บ · ปุ่มนี้ใช้ไฟล์ <b>ชื่อในเกม-ตัวเลข.json</b>';
+            return;
+          }
+          saveBox(parseSwex(data));
           renderBox(); render(); setOpen(false);
           toast(`โหลดกล่องมอนแล้ว ${BOX.n} ตัว`);
           track("โหลดกล่องมอน");

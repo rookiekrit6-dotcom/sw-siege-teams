@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=20261123214645">
+<link rel="stylesheet" href="style.css?v=20261130121818">
 </head>
 <body>
 <main id="top">
@@ -35,12 +35,13 @@
   <section class="box" id="box" hidden aria-label="กล่องมอนของฉัน">
     <div class="box-head"><b>📂 กล่องมอนของฉัน</b><button type="button" id="boxClose" class="link-btn" aria-label="ปิด">✕</button></div>
     <p>โหลดไฟล์ JSON จากโปรแกรม SWEX แล้วเว็บจะบอกว่าทีมตีไหนคุณมีมอนครบ และ SPD จากรูนของคุณพอหรือยัง</p>
+    <p class="hint">📁 ไฟล์อยู่ที่ Desktop → <b>Summoners War Exporter Files</b> → ไฟล์ที่ชื่อเป็น<b>ชื่อในเกมของคุณ</b> เช่น <code>ชื่อ-123456.json</code> (เลือกผิดไฟล์ เว็บจะบอกให้)</p>
     <p class="hint">🔒 ไฟล์อ่านในเครื่องคุณเท่านั้น ไม่ได้ส่งขึ้นเว็บ เว็บจำไว้แค่รายชื่อมอนกับ SPD</p>
     <div class="box-row">
-      <label class="results-btn file-btn">เลือกไฟล์ SWEX (.json)<input type="file" id="boxFile" accept=".json,application/json" hidden></label>
+      <label class="results-btn file-btn">📂 เลือกไฟล์ ชื่อในเกม.json<input type="file" id="boxFile" accept=".json,.txt,application/json,text/plain" hidden></label>
     </div>
     <p class="box-status"><span id="boxStatus"></span> <button type="button" id="boxClear" class="link-btn" hidden>ลบข้อมูล</button></p>
-    <p class="hint"><a href="guide.html">วิธีทำไฟล์ SWEX</a> · SPD คำนวณจากรูน อาจคลาดจากในเกม ±1 · ถ้าเปิดในไลน์แล้วเลือกไฟล์ไม่ได้ ให้เปิดใน Chrome</p>
+    <p class="hint"><a href="guide.html">วิธีทำไฟล์ SWEX</a> · SPD คำนวณจากรูน อาจคลาดจากในเกม ±1 · ถ้าเปิดในไลน์แล้วเลือกไฟล์ไม่ได้ ให้เปิดใน Chrome · <a href="import.html">ผู้ดูแล: นำเข้า SWEX</a></p>
   </section>
 
   <div class="sticky">
@@ -98,8 +99,8 @@
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script>window.APP_V = "20261123214645"; window.GC_CODE = ""; /* รหัส GoatCounter เช่น "swsiege" (ว่าง = ไม่นับ) */</script>
-<script src="app.js?v=20261123214645" defer></script>
+<script>window.APP_V = "20261130121818"; window.GC_CODE = ""; /* รหัส GoatCounter เช่น "swsiege" (ว่าง = ไม่นับ) */</script>
+<script src="app.js?v=20261130121818" defer></script>
 <!-- Cloudflare Web Analytics (ไม่ใช้คุกกี้) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9b18064985ae4c728ce87917ae65e707"}'></script>
 </body>

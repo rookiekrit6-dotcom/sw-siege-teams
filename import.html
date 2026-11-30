@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นำเข้า SWEX · ทีมสงครามแห่งการยึดครอง</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+  .imp{max-width:760px;margin:0 auto;padding:16px}
+  .imp h1{font-size:1.3rem;margin:8px 0}
+  .imp ol{padding-left:1.3em;line-height:1.7}
+  .imp .warn{background:var(--card);border:1px solid var(--line);border-left:5px solid #e53935;border-radius:6px;padding:8px 12px;margin:12px 0}
+  .imp .pick{display:inline-block;margin:10px 0;font-size:1.05rem}
+  #out{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0;line-height:1.7;min-height:2em}
+  #out:empty{display:none}
+  .good{color:#2e7d32}.bad{color:#c62828}
+  #dl .results-btn{display:inline-block;margin:4px 6px 4px 0}
+  code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<main class="imp">
+  <p><a href="./">← กลับหน้าทีม</a></p>
+  <h1>📥 นำเข้าข้อมูลจาก SWEX</h1>
+  <div class="warn">🔒 ไฟล์ <code>full_log.txt</code> มีรหัสเข้าเกมของคุณ หน้านี้อ่านไฟล์<b>ในเครื่องคุณเท่านั้น</b> ไม่ส่งไปไหน
+    <b>ห้ามอัปโหลด full_log.txt ขึ้น GitHub และห้ามส่งให้ใคร</b> (LINE, Discord, ฟอร์ม)</div>
+  <ol>
+    <li>ใน SWEX กด <b>Stop Proxy</b> ก่อน (ไฟล์จะบันทึกครบ)</li>
+    <li>กดปุ่มด้านล่าง เลือกไฟล์ <code>full_log.txt</code> ในโฟลเดอร์ <code>Summoners War Exporter Files</code> บนเดสก์ท็อป
+      <br>หรือไฟล์ <code>siege_battles.json</code> ที่สมาชิกส่งมา (ได้จาก SWEX Reader ปลอดภัย ไม่มีรหัสเข้าเกม) · เลือกพร้อมกันหลายไฟล์ได้</li>
+    <li>รอสรุปผล แล้วกดดาวน์โหลดไฟล์ที่ขึ้นมา (มีแค่ไฟล์ที่เปลี่ยน)</li>
+    <li>ใน GitHub เข้าโฟลเดอร์ <code>data</code> → <b>Add file</b> → <b>Upload files</b> → ลากไฟล์ที่โหลดมาใส่ → <b>Commit changes</b></li>
+    <li>รอ 1–2 นาที แล้วรีเฟรชเว็บ</li>
+  </ol>
+  <label class="results-btn file-btn pick">📂 เลือกไฟล์ full_log.txt หรือ siege_battles.json<input type="file" id="file" accept=".txt,.json,text/plain,application/json" multiple hidden></label>
+  <div id="out"></div>
+  <div id="dl"></div>
+  <p class="hint">เก็บเฉพาะเกมที่ตีชนะในสงคราม + เด็คตั้งรับของกิลด์ศัตรู ไม่เก็บชื่อผู้เล่น/ชื่อกิลด์ · นำเข้าไฟล์เดิมซ้ำได้ ไม่นับซ้ำ</p>
+</main>
+<script src="import.js" defer></script>
+</body>
+</html>
