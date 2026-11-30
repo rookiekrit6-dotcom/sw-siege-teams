@@ -41,6 +41,12 @@
 
   /* ---------- กล่องมอนของฉัน (ไฟล์ SWEX) ----------
      อ่านไฟล์ในเบราว์เซอร์เท่านั้น ไม่อัปโหลด เก็บไว้ในเครื่องแค่ "มีมอนตัวไหน + SPD จากรูน" */
+  let PATCH = { label: "", m: {} }; // มอนที่โดนบัพ/เนิฟในแพตช์ล่าสุด (data/patch.json)
+  const PICON = { nerf: "⬇", buff: "⬆", mix: "↕" };
+  const patchTag = (team) => team.filter((k) => PATCH.m[k]).map((k) => {
+    const [kind, note] = PATCH.m[k];
+    return `<span class="patch ${kind}" title="${esc(PATCH.label + " · " + note)}">${PICON[kind] || "↕"} ${esc(monName(k))}${kind === "nerf" ? " โดนเนิฟ" : kind === "buff" ? " ได้บัพ" : " ถูกปรับ"}</span>`;
+  }).join("");
   const BOX_KEY = "mybox.v1";
   let BOX = null; // { name, at, n, u: { "<family>-<element>": spdBonus } }
   try { BOX = JSON.parse(localStorage.getItem(BOX_KEY) || "null"); } catch (e) { BOX = null; }
@@ -196,7 +202,7 @@
       : "";
     return `<div class="mu">
       <div class="mu-top"><div class="mons">${icons}</div>
-        <div class="mu-meta">${mine}${x.season ? `<span class="season">${esc(x.season)}</span>` : ""}${x.date ? `<span>ตีเมื่อ ${esc(thDate(x.date))}</span>` : ""}${isOld(x.date) ? OLD_TAG : ""}${isNew(x.added) && !isOld(x.date) ? '<span class="new">ใหม่</span>' : ""}
+        <div class="mu-meta">${mine}${patchTag(x.atk)}${x.season ? `<span class="season">${esc(x.season)}</span>` : ""}${x.date ? `<span>ตีเมื่อ ${esc(thDate(x.date))}</span>` : ""}${isOld(x.date) ? OLD_TAG : ""}${isNew(x.added) && !isOld(x.date) ? '<span class="new">ใหม่</span>' : ""}
           <button type="button" class="run-btn" data-runes="${esc(rid)}" aria-expanded="${open}">${open ? "ซ่อนรูน" : "ดูรูนทีมตี"}</button></div></div>
       ${atkSpd}${mySpd}${g}${x.note ? `<div class="mu-line note-line">💬 ${esc(x.note)}</div>` : ""}
       ${runes}</div>`;
@@ -229,7 +235,7 @@
     if (!mus.length) {
       const msg = t.side === "def" ? "ยังไม่มีทีมแก้เด็คนี้" : "ยังไม่มีข้อมูลว่าทีมนี้ตีชนะเด็คไหน";
       return `<article class="team" id="t-${esc(t.id)}">
-      <button type="button" class="head" data-team="${esc(t.id)}" aria-expanded="${open}" aria-controls="det-${esc(t.id)}">${rk}${mons}${t.seen ? `<span class="badges">${seenTag(t)}</span>` : ""}</button>
+      <button type="button" class="head" data-team="${esc(t.id)}" aria-expanded="${open}" aria-controls="det-${esc(t.id)}">${rk}${mons}${t.seen || patchTag(t.m) ? `<span class="badges">${seenTag(t)}${patchTag(t.m)}</span>` : ""}</button>
       ${open ? `<div class="det" id="det-${esc(t.id)}"><p class="nodata"><img class="nd-art" src="img/art/sleep.webp" alt="" width="56" height="44">${msg} ถ้าเคยตีชนะ ส่งภาพหน้าจอมาได้เลย</p>
         <div class="det-foot"><a class="link-btn" href="${FORM_URL}" target="_blank" rel="noopener">📤 ส่งข้อมูลทีมนี้</a><button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์</button></div></div>` : ""}</article>`;
     }
@@ -241,7 +247,7 @@
     }
     return `<article class="team has" id="t-${esc(t.id)}">
       <button type="button" class="head" data-team="${esc(t.id)}" aria-expanded="${open}" aria-controls="det-${esc(t.id)}">${rk}${mons}
-        <span class="badges"><span class="tag">${label}</span>${seenTag(t)}${myBadge}</span></button>
+        <span class="badges"><span class="tag">${label}</span>${seenTag(t)}${myBadge}${patchTag(t.m)}</span></button>
       ${open ? detailHTML(t) : ""}</article>`;
   }
 
@@ -541,7 +547,8 @@
   async function load() {
     const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
     try {
-      const [monsters, ranked, mu, sg] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/matchups.json"), get("data/sightings.json").catch(() => ({ decks: {} }))]);
+      const [monsters, ranked, mu, sg, pt] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/matchups.json"), get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null)]);
+      if (pt && pt.m) PATCH = pt;
       build(monsters, ranked, mu, sg);
     } catch (e) {
       $("#cnt").textContent = "";

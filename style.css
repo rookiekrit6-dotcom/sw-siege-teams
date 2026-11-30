@@ -204,3 +204,9 @@ body{background:var(--bg) url(img/art/bg-light.webp) center top/cover fixed}
 .tag.seen{color:var(--gold);border-color:var(--gold)}
 .g-cnt{opacity:.75;margin-left:4px}
 #season{min-height:36px;border:1px solid var(--line);border-radius:99px;background:var(--card);padding:0 10px}
+
+/* ป้ายแพตช์ปรับสมดุล */
+.patch{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;margin:2px 3px;white-space:nowrap}
+.patch.nerf{background:#fde8e8;color:#c62828;border:1px solid #f3b4b4}
+.patch.buff{background:#e6f4e7;color:#2e7d32;border:1px solid #b5dcb8}
+.patch.mix{background:#fff3e0;color:#b25e00;border:1px solid #f3cf9b}
