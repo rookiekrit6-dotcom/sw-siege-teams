@@ -354,3 +354,6 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 /* รูปรูน+อาร์ติแฟกต์แบบกว้าง */
 .runes figure.wide{grid-column:1/-1}
 .runes figure.wide img{aspect-ratio:auto;object-fit:contain}
+
+.wl{font-size:.72rem;font-weight:700;color:#1d1408;background:#e9c46a;border-radius:99px;padding:1px 8px}
+.norune{font-size:.68rem;color:#b9a27e;border:1px dashed #6b5233;border-radius:99px;padding:1px 8px}

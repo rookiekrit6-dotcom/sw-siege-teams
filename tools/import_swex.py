@@ -251,6 +251,10 @@ def main():
         if rp.get("siege") and dup:
             dup["guide"] = guide_add(None, first_moves(rp["j"], atk, dfn))
             dup.setdefault("refs", []).append(ref)
+            if not dup.get("runes"):  # ของเดิมมาจากบันทึกการตี (ไม่มีรูน) → เติมรูนให้
+                summ = {by_fam[fam(mid)]: s for mid, s in runes[ref]}
+                dup["runes"] = [dict(m=k, spd=summ[k]["st"]["spd"], rs=summ[k]) for k in atk]
+                dup["src"], dup["ref"], dup["atk"] = "swex", ref, atk
             if not bauto:
                 dup["b"] = base; dup.pop("bauto", None)
             have.add(ref); merged += 1

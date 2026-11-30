@@ -196,7 +196,7 @@
       for (const t of arr) if (!t.rank) t.rank = next++;
       arr.sort((a, b) => a.rank - b.rank);
       for (const t of arr) {
-        t.mus.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        t.mus.sort((a, b) => !!b.runes - !!a.runes || (a.runes ? 0 : (b.w || 0) - (a.w || 0)) || (b.date || "").localeCompare(a.date || ""));
         t.newest = t.mus.reduce((d, x) => (x.added > d ? x.added : d), "");
         t.latest = t.mus.reduce((d, x) => ((x.date || "") > d ? x.date : d), "");
         t.allOld = t.mus.length > 0 && t.mus.every((x) => isOld(x.date));
@@ -243,13 +243,13 @@
       ? `<div class="guide"><b>🎯 เทิร์นแรกกดสกิลอะไร</b> <small>(จาก ${x.guide.games} เกม)</small>${x.guide.first.map((f, i) =>
           `<div class="g-row"><span class="g-n">${i + 1}</span><img src="${esc((MON[f.m] || {}).img || "")}" alt="" width="28" height="28"><span>${esc(monName(f.m))} ${(f.steps || [f]).map((st) => `<b>S${st.s}</b>${st.t ? ` ใส่${esc(monName(st.t))}` : ""}`).join(" → ")}${x.guide.games > 1 ? ` <small class="g-cnt">${f.n || 1}/${x.guide.games} เกม</small>` : ""}</span></div>`).join("")}</div>`
       : "";
-    const runes = open
+    const runes = open && x.runes
       ? (x.runes.some((r) => r.img) ? '<p class="hint tap">แตะรูปเพื่อขยาย</p>' : "") + `<div class="runes">${x.runes.map(runeCard).join("")}</div>`
       : "";
     return `<div class="mu">
       <div class="mu-top"><div class="mons">${icons}</div>
         <div class="mu-meta">${mine}${patchTag(x.atk)}${x.season ? `<span class="season">${esc(x.season)}</span>` : ""}${x.date ? `<span>ตีเมื่อ ${esc(thDate(x.date))}</span>` : ""}${isOld(x.date) ? OLD_TAG : ""}${isNew(x.added) && !isOld(x.date) ? '<span class="new">ใหม่</span>' : ""}
-          <button type="button" class="run-btn" data-runes="${esc(rid)}" aria-expanded="${open}">${open ? "ซ่อนรูน" : "ดูรูนทีมตี"}</button></div></div>
+          ${x.w ? `<span class="wl">ชนะ ${x.w}/${x.w + (x.l || 0)} ครั้ง</span>` : ""}${x.runes ? `<button type="button" class="run-btn" data-runes="${esc(rid)}" aria-expanded="${open}">${open ? "ซ่อนรูน" : "ดูรูนทีมตี"}</button>` : '<span class="norune">ยังไม่มีรูน</span>'}</div></div>
       ${atkSpd}${mySpd}${g}${x.note ? `<div class="mu-line note-line">💬 ${esc(x.note)}</div>` : ""}
       ${runes}</div>`;
   }
@@ -312,9 +312,9 @@
     if (state.mode === "stats") { renderStats(); return; }
     const all = (TEAMS[state.mode] || []).filter((t) => t.base === state.base);
     const rows = visibleTeams();
-    const nData = all.filter((t) => musFor(t).length).length;
+    const nData = all.filter((t) => musFor(t).length).length, nRune = all.filter((t) => musFor(t).some((x) => x.runes)).length;
     const filtered = rows.length !== all.length;
-    $("#cnt").textContent = (filtered ? `แสดง ${rows.length} จาก ` : "ทั้งหมด ") + `${all.length} ทีม (บ้าน ${state.base}★) · มีข้อมูลรูน ${nData} ทีม`;
+    $("#cnt").textContent = (filtered ? `แสดง ${rows.length} จาก ` : "ทั้งหมด ") + `${all.length} ทีม (บ้าน ${state.base}★) · มีข้อมูล ${nData} ทีม (มีรูน ${nRune})`;
     $("#list").innerHTML = rows.map(teamHTML).join("") || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น</div>';
     renderChips();
     const done = $("#pickDone");
