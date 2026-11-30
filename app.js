@@ -293,6 +293,10 @@
     // เด็คที่มีทีมแก้มากสุด
     const most = [...defs].sort((a, b) => b.mus.length - a.mus.length || (a.rank ?? 1e9) - (b.rank ?? 1e9)).slice(0, 5);
     const decks = most.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span><span class="tag">${t.mus.length} ทีมแก้</span></a>`).join("");
+    // เด็คที่เจอบ่อยแต่ยังไม่มีทีมแก้ (ให้สมาชิกช่วยกันหา)
+    const need = TEAMS.def.filter((t) => !t.mus.length && t.base === state.base && (t.seen || t.swlens))
+      .sort((a, b) => (b.seen || 0) - (a.seen || 0) || (a.rank ?? 1e9) - (b.rank ?? 1e9)).slice(0, 8);
+    const needHTML = need.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span><span class="tag">${t.seen ? `เจอ ${t.seen} ครั้ง` : "ยอดนิยม"}</span></a>`).join("");
     // ข้อมูลตามปี
     const yrs = {};
     MUS.forEach((x) => { const y = x.date ? String(Number(x.date.slice(0, 4)) + 543) : "ไม่ระบุ"; yrs[y] = (yrs[y] || 0) + 1; });
@@ -302,6 +306,7 @@
       <div class="st-grid">${box(MUS.length, "คู่ทีมตีชนะ")}${box(defs.length, "เด็คตั้งรับที่มีทีมแก้")}${box(`${rankedDef}/${totalRankedDef}`, "เด็คอันดับ SWLens ที่มีทีมแก้")}${box(latest ? thDate(latest) : "-", "ข้อมูลล่าสุดตีเมื่อ")}</div>
       <h2 class="sec">มอนที่ใช้ตีบ่อยที่สุด</h2><div class="st-list">${bars}</div>
       <h2 class="sec">เด็คตั้งรับที่มีทีมแก้มากที่สุด</h2><div class="st-list">${decks}</div>
+      ${needHTML ? `<h2 class="sec">🙏 เด็คที่ยังไม่มีทีมแก้ (บ้าน ${state.base}★) ใครเคยตีชนะช่วยส่งหน่อย</h2><div class="st-list">${needHTML}</div>` : ""}
       <h2 class="sec">จำนวนข้อมูลตามปีที่ตี</h2><div class="st-list">${years}</div>
       <p class="hint">${oldN ? `มี ${oldN} คู่ที่ตีไว้นานกว่า 1 ปี จะขึ้นป้าย "ข้อมูลเก่า" เพราะเกมอาจปรับสมดุลไปแล้ว · ` : ""}นับเฉพาะเกมที่ตีชนะ ไม่ใช่อัตราชนะ · ทีมตีทั้งหมด ${atks.length} ทีม</p>
       <a class="results-btn" href="${FORM_URL}" target="_blank" rel="noopener">📤 ช่วยส่งข้อมูลเพิ่ม</a>`;
@@ -495,10 +500,10 @@
     const mineBtn = document.querySelector('#dataSeg button[data-d="mine"]');
     if (BOX) {
       st.textContent = `${BOX.name ? BOX.name + " · " : ""}มอน ${BOX.n} ตัว · โหลดเมื่อ ${thDate(BOX.at)}`;
-      clr.hidden = false; btn.classList.add("on"); mineBtn.hidden = false;
+      clr.hidden = false; btn.classList.add("on"); mineBtn.hidden = false; document.body.classList.add("has-box");
     } else {
       st.textContent = "ยังไม่ได้โหลดไฟล์";
-      clr.hidden = true; btn.classList.remove("on"); mineBtn.hidden = true;
+      clr.hidden = true; btn.classList.remove("on"); mineBtn.hidden = true; document.body.classList.remove("has-box");
       if (state.data === "mine") { state.data = ""; setPressed("#dataSeg button", "d", ""); }
     }
   }

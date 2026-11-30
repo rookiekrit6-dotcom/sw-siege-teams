@@ -210,3 +210,11 @@ body{background:var(--bg) url(img/art/bg-light.webp) center top/cover fixed}
 .patch.nerf{background:#fde8e8;color:#c62828;border:1px solid #f3b4b4}
 .patch.buff{background:#e6f4e7;color:#2e7d32;border:1px solid #b5dcb8}
 .patch.mix{background:#fff3e0;color:#b25e00;border:1px solid #f3cf9b}
+
+/* ปุ่มฉันมีครบ เด่นและอยู่หน้าสุด */
+#dataSeg .mine-btn{font-weight:800;color:#2e7d32;border-color:#2e7d32}
+#dataSeg .mine-btn[aria-pressed="true"]{background:#2e7d32;color:#fff}
+
+/* มีกล่องมอนแล้ว: ย้ายตัวกรองข้อมูล (มีปุ่มฉันมีครบ) ขึ้นหน้าสุดของแถว */
+body.has-box .filter-row #dataSeg{order:-2}
+body.has-box .filter-row .divider{order:-1}
