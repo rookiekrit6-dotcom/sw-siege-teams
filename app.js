@@ -266,7 +266,7 @@
   }
   // การ์ดรูน: แบบภาพหน้าจอ (ข้อมูลเก่า) หรือแบบตัวหนังสือ (นำเข้าจาก SWEX)
   function runeCard(r) {
-    if (r.img) return `<figure><img src="${esc(r.img)}" alt="รูน ${esc(monName(r.m))}" loading="eager" decoding="async" width="720" height="361"><figcaption>${esc(monName(r.m))}${r.spd ? ` · SPD +${r.spd}` : ""}</figcaption></figure>`;
+    if (r.img) return `<figure${r.w ? ' class="wide"' : ""}><img src="${esc(r.img)}" alt="รูน ${esc(monName(r.m))}" loading="eager" decoding="async" width="${r.w || 720}" height="${r.h || 361}"><figcaption>${esc(monName(r.m))}${r.spd ? ` · SPD +${r.spd}` : ""}</figcaption></figure>`;
     const rs = r.rs || {}, st = rs.st || {};
     const row = (l, v, pre = "+") => (v ? `<span><i>${l}</i>${pre}${v}</span>` : "");
     return `<div class="rcard"><div class="rc-head">${monHTML(r.m)}<div><b>${(rs.sets || []).map(runeSet).join(" ") || "ไม่ครบชุด"}</b>
