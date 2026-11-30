@@ -332,3 +332,12 @@ body.has-box .filter-row #dataSeg,body.has-box .filter-row .divider{order:0}
   #els{flex:0 1 auto}#els button{flex:none;padding:0 12px}
 }
 #dataSeg{flex:0 1 auto}#season{margin-left:auto}
+/* รูปมอนใหญ่ คม สว่าง ไม่จาง */
+.team:not(.has){opacity:1}
+.team:not(.has) .head .m img,.team .head .m img{filter:none}
+.team .head .mons{gap:10px}
+.team .head .m{width:96px;font-size:.85rem;color:#fff3d6}
+.team .head .m img{width:90px;height:90px;border-width:3px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.team .head{padding:10px 6px}
+@media (min-width:1100px){.team .head .m{width:84px}.team .head .m img{width:76px;height:76px}}
+h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
