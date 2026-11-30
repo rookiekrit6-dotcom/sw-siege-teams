@@ -366,3 +366,13 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 
 /* กล่องทีมตี: พื้นน้ำเงินกรมท่าให้แยกจากการ์ดเด็คตั้งรับ */
 .mu{background:linear-gradient(180deg,#1b3358,#12233f)!important;border:1px solid #4f86d6!important}
+
+/* หลักสีทั้งเว็บ: น้ำเงิน = ทีมตี · น้ำตาลทอง = เด็คตั้งรับ */
+.mu.nr{background:linear-gradient(180deg,#1f2937,#171f2b)!important;border:1px dashed #4a678f!important}
+.mu .rcard{background:#0e1b31!important;border-color:#35598f!important}
+.team.side-atk{background:linear-gradient(180deg,#1b3358,#12233f);border-color:#35598f}
+.team.side-atk.has{background:linear-gradient(180deg,#22407a,#142848);border-color:#6ea3ee;box-shadow:0 0 0 1px #274a86,0 0 14px rgba(110,163,238,.3),inset 0 1px 0 rgba(190,215,255,.2)}
+.team.side-atk .det{background:#0f1c33;border-color:#35598f}
+.team.side-atk .pv{border-color:#35598f}
+.team.side-atk .mu,.team.side-atk .mu.nr{background:linear-gradient(180deg,#3a2a1c,#271b11)!important;border:1px solid #8a6a3a!important}
+.team.side-atk .mu.nr{border-style:dashed!important}

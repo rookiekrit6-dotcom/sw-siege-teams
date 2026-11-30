@@ -284,7 +284,7 @@
     const runes = open && x.runes
       ? (x.runes.some((r) => r.img) ? '<p class="hint tap">แตะรูปเพื่อขยาย</p>' : "") + `<div class="runes">${x.runes.map(runeCard).join("")}</div>`
       : "";
-    return `<div class="mu">
+    return `<div class="mu${x.runes ? "" : " nr"}">
       <div class="mu-top"><div class="mons">${icons}</div>
         <div class="mu-meta">${mine}${patchTag(x.atk)}${x.season ? `<span class="season">${esc(x.season)}</span>` : ""}${x.date ? `<span>ตีเมื่อ ${esc(thDate(x.date))}</span>` : ""}${isOld(x.date) ? OLD_TAG : ""}${isNew(x.added) && !isOld(x.date) ? '<span class="new">ใหม่</span>' : ""}
           ${x.w ? `<span class="wl">ชนะ ${x.w} ครั้ง</span>` : ""}${x.runes ? `<button type="button" class="run-btn" data-runes="${esc(rid)}" aria-expanded="${open}">${open ? "ซ่อนรูน" : "ดูรูนทีมตี"}</button>` : '<span class="norune">ยังไม่มีรูน</span>'}</div></div>
@@ -328,7 +328,7 @@
     const open = state.open.has(t.id);
     if (!mus.length) {
       const msg = t.side === "def" ? "ยังไม่มีทีมแก้เด็คนี้" : "ยังไม่มีข้อมูลว่าทีมนี้ตีชนะเด็คไหน";
-      return `<article class="team" id="t-${esc(t.id)}">
+      return `<article class="team side-${t.side}" id="t-${esc(t.id)}">
       <button type="button" class="head" data-team="${esc(t.id)}" aria-expanded="${open}" aria-controls="det-${esc(t.id)}">${rk}${mons}${t.seen || patchTag(t.m) ? `<span class="badges">${t.seen ? '<span class="tag need">ยังไม่มีทีมแก้</span>' : ""}${seenTag(t)}${patchTag(t.m)}</span>` : ""}</button>
       ${open ? `<div class="det" id="det-${esc(t.id)}"><p class="nodata"><img class="nd-art" src="img/art/sleep.webp" alt="" width="56" height="44">${msg} ถ้าเคยตีชนะ ส่งภาพหน้าจอมาได้เลย</p>
         <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<a class="link-btn" href="${FORM_URL}" target="_blank" rel="noopener">📤 ส่งข้อมูลทีมนี้</a><button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์</button></div></div>` : ""}</article>`;
@@ -339,7 +339,7 @@
       const can = t.side === "atk" ? (ownsAll(t.m) ? 1 : 0) : mus.filter((x) => ownsAll(x.atk)).length;
       if (can) myBadge = `<span class="my-sum ok">${t.side === "atk" ? "✓ คุณมีครบ" : `คุณทำได้ ${can}`}</span>`;
     }
-    return `<article class="team has" id="t-${esc(t.id)}">
+    return `<article class="team has side-${t.side}" id="t-${esc(t.id)}">
       <button type="button" class="head" data-team="${esc(t.id)}" aria-expanded="${open}" aria-controls="det-${esc(t.id)}">${rk}${mons}
         ${previewRow(t, mus)}<span class="badges"><span class="tag">${label}</span>${t.side === "atk" && t.wins ? `<span class="tag seen">🏆 ชนะในสงคราม ${t.wins} ครั้ง</span>` : ""}${seenTag(t)}${myBadge}${patchTag(t.m)}</span></button>
       ${open ? detailHTML(t) : ""}</article>`;
