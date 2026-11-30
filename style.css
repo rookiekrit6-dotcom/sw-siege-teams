@@ -357,3 +357,9 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 
 .wl{font-size:.72rem;font-weight:700;color:#1d1408;background:#e9c46a;border-radius:99px;padding:1px 8px}
 .norune{font-size:.68rem;color:#b9a27e;border:1px dashed #6b5233;border-radius:99px;padding:1px 8px}
+
+.tag.hot{color:#ffb38a;border-color:#e07a45}
+.tag.hard{color:#ffd0d0;border-color:#c0504d;background:#3a1715}
+.tag.need{color:#cfe3ff;border-color:#5b86c9;background:#16233a}
+.st-round{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.st-round span{font-size:.8rem;color:var(--mute)}

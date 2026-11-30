@@ -87,7 +87,7 @@ def main():
                     continue
                 g = guild_of.get(wiz_of.get(did))
                 found.append((siege_id or date, did, base_of[did], g, [m for _, m in sorted(us)], date))
-    found += list(logfound.values())
+    # บันทึกการต่อสู้ย้ายไปเก็บใน import_history.py (data/history.json) แล้ว ที่นี่นับเฉพาะเด็คที่กดดูฐาน
     # บ้าน 4★ ต่อฐาน: ทุกเด็คในฐานมีแต่มอน ≤4 ดาว
     per_base = {}
     for s, did, b, g, ms, date in found:
