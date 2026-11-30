@@ -376,3 +376,9 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 .team.side-atk .pv{border-color:#35598f}
 .team.side-atk .mu,.team.side-atk .mu.nr{background:linear-gradient(180deg,#3a2a1c,#271b11)!important;border:1px solid #8a6a3a!important}
 .team.side-atk .mu.nr{border-style:dashed!important}
+
+/* ป้าย 3 กลุ่มสี: ทอง = ข้อมูลทั่วไป · แดง = ต้องระวัง/ยังขาด · ส้ม = มาแรง (ไม่ใช้ฟ้า เพราะฟ้า = ทีมตี) */
+.tag.seen{background:#2a1d12;border-color:#a88440;color:#f6d88a}
+.tag.hard{color:#fff;border-color:#e0605c;background:#8f2a27;font-weight:700}
+.tag.need{color:#ffb9b6;border:1px dashed #c0504d;background:transparent}
+.tag.hot{color:#1d1408;border-color:#f0914f;background:#f0914f;font-weight:700}
