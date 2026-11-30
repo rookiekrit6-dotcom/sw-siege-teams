@@ -363,6 +363,9 @@
       <h2 class="sec">มอนที่ใช้ตีบ่อยที่สุด</h2><div class="st-list">${bars}</div>
       <h2 class="sec">เด็คตั้งรับที่มีทีมแก้มากที่สุด</h2><div class="st-list">${decks}</div>
       ${needHTML ? `<h2 class="sec">🙏 เด็คที่ยังไม่มีทีมแก้ (บ้าน ${state.base}★) ใครเคยตีชนะช่วยส่งหน่อย</h2><div class="st-list">${needHTML}</div>` : ""}
+      <h2 class="sec">มอนในเว็บแยกตามดาวโดยกำเนิด</h2>
+      <div class="st-grid">${[5, 4, 3, 2, 1].map((n) => { const c = Object.values(MON).filter((v) => v.s === n).length; return c ? `<div class="st-box"><b>${c}</b><span>${n}★ โดยกำเนิด</span></div>` : ""; }).join("")}</div>
+      <p class="hint">บ้าน 4★ = ฐานที่เกมกำหนดให้วางได้เฉพาะมอนไม่เกิน 4 ดาว (ข้อมูลจาก SWEX ใช้ประเภทฐานจริงจากเกม)</p>
       <h2 class="sec">จำนวนข้อมูลตามปีที่ตี</h2><div class="st-list">${years}</div>
       <p class="hint">${oldN ? `มี ${oldN} คู่ที่ตีไว้นานกว่า 1 ปี จะขึ้นป้าย "ข้อมูลเก่า" เพราะเกมอาจปรับสมดุลไปแล้ว · ` : ""}นับเฉพาะเกมที่ตีชนะ ไม่ใช่อัตราชนะ · ทีมตีทั้งหมด ${atks.length} ทีม</p>
       <a class="results-btn" href="${FORM_URL}" target="_blank" rel="noopener">📤 ช่วยส่งข้อมูลเพิ่ม</a>`;

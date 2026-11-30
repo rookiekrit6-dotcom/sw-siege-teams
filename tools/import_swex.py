@@ -23,7 +23,7 @@ BKK = datetime.timezone(datetime.timedelta(hours=7))
 def blocks(text):
     for b in re.split(r"\nAPI Command: ", "\n" + text):
         name = b.split(" ", 1)[0].strip()
-        if not (name.startswith("GetGuildTest") or name == "GetGuildSiegeBattleReplayData"):
+        if not (name.startswith("GetGuildTest") or name.startswith("GetGuildSiege")):
             continue
         i, j = b.find("Request:"), b.find("Response:")
         try:
@@ -122,7 +122,7 @@ def add_monster(mid, mons, dry):
             from PIL import Image
             im = Image.open(tmp).convert("RGBA"); bg = Image.new("RGB", im.size, (40, 40, 48)); bg.paste(im, mask=im.split()[3])
             bg.resize((96, 96), Image.LANCZOS).save(os.path.join(ROOT, img), quality=86); os.remove(tmp)
-    mons[key] = {"n": key, "el": ELEM.get(r[4], "light"), "img": img, "id": mid, "en": r[3]}
+    mons[key] = {"n": key, "el": ELEM.get(r[4], "light"), "img": img, "id": mid, "en": r[3], "s": r[2]}
     if str(mid) not in th:
         mons[key]["th_pending"] = True
     return key
@@ -162,9 +162,18 @@ def main():
             by_fam.setdefault(fam(v["id"]), k)
     replays = {}   # replay_info_ref -> {atk ids, def ids, date}
     runes = {}     # replay_info_ref -> [summary x3] (ตามลำดับทีมตี)
+    base_type, rid_base = {}, {}
     for path in a.logs:
         text = open(path, encoding="utf-8", errors="replace").read()
         for name, req, resp in blocks(text):
+            # ประเภทฐานจริงจากเกม: base_type 3 = บ้าน 4★ / รีเพลย์ผูกกับฐานผ่านบันทึกการต่อสู้
+            for x in resp.get("base_list") or []:
+                base_type[(x.get("siege_id"), x.get("base_number"))] = x.get("base_type")
+            if name == "GetGuildSiegeBattleLog":
+                for L in resp.get("log_list") or []:
+                    for e in (L.get("battle_log_list") or []) if isinstance(L, dict) else []:
+                        if e.get("replay_rid_ref"):
+                            rid_base["s%s" % e["replay_rid_ref"]] = (e.get("siege_id"), e.get("base_number"), e.get("log_timestamp"))
             if name in ("GetGuildTestDeckDetail", "GetGuildTestDeckList"):
                 det = resp if name == "GetGuildTestDeckDetail" else resp.get("detail_info") or {}
                 for rp in det.get("replay_list") or []:
@@ -201,6 +210,7 @@ def main():
     n = 1 + max([int(x["id"][1:]) for x in data["matchups"] if x["id"][1:].isdigit()] or [0])
     today = datetime.date.today().isoformat()
     missing, added, skipped, new_mons = set(), 0, 0, []
+    merged = 0
     for ref, rp in sorted(replays.items(), key=lambda kv: str(kv[0])):
         if ref in have:
             continue
@@ -226,7 +236,25 @@ def main():
         if rp.get("siege") and rp.get("win") != 1:
             skipped += 1
             continue
-        same = next((x for x in data["matchups"] if x.get("guide") and sorted(x["atk"]) == sorted(atk) and sorted(x["def"]) == sorted(dfn)), None)
+        # บ้านที่ตีจริง: จาก base_type ของเกม ถ้าไม่มีข้อมูล → เดาจากดาวมอนตั้งรับ (bauto)
+        rb = rid_base.get(ref)
+        bty = base_type.get(rb[:2]) if rb else None
+        if bty is not None:
+            base, bauto = ("4" if bty == 3 else "5"), False
+        else:
+            base, bauto = ("4" if all((mons[k].get("s") or 9) <= 4 for k in dfn) else "5"), True
+        if rb and rb[2]:
+            rp["date"] = datetime.datetime.fromtimestamp(rb[2], BKK).date().isoformat()
+        same = next((x for x in data["matchups"] if x.get("guide") and sorted(x["atk"]) == sorted(atk) and sorted(x["def"]) == sorted(dfn) and (x.get("b") or "5") == base), None)
+        # ซ้ำกับทีมที่ขึ้นเว็บแล้วจากรูป/คลิป (ทีมตี+ตั้งรับเดียวกัน): ไม่เพิ่มใหม่ เติมไกด์เทิร์นแรก + บ้านจริงให้ของเดิม
+        dup = None if same else next((x for x in data["matchups"] if not x.get("guide") and sorted(x["atk"]) == sorted(atk) and sorted(x["def"]) == sorted(dfn)), None)
+        if rp.get("siege") and dup:
+            dup["guide"] = guide_add(None, first_moves(rp["j"], atk, dfn))
+            dup.setdefault("refs", []).append(ref)
+            if not bauto:
+                dup["b"] = base; dup.pop("bauto", None)
+            have.add(ref); merged += 1
+            continue
         if rp.get("siege") and same:
             same["guide"] = guide_add(same["guide"], first_moves(rp["j"], atk, dfn))
             same.setdefault("refs", []).append(ref)
@@ -240,11 +268,14 @@ def main():
             "season": None, "note": "",
             "runes": [dict(m=k, spd=summ[k]["st"]["spd"], rs=summ[k]) for k in atk],
         }
+        mu["b"] = base
+        if bauto:
+            mu["bauto"] = 1
         if rp.get("siege"):
             mu["guide"] = guide_add(None, first_moves(rp["j"], atk, dfn))
         data["matchups"].append(mu)
         n += 1; added += 1; have.add(ref)
-    print(f"รีเพลย์ {len(replays)} · มีรูนทีมตี {len(runes)} · เพิ่มใหม่ {added} · ข้าม {skipped}")
+    print(f"รีเพลย์ {len(replays)} · มีรูนทีมตี {len(runes)} · เพิ่มใหม่ {added} · ซ้ำกับของเดิม (เติมไกด์ให้) {merged} · ข้าม {skipped}")
     if missing:
         print("มอนที่ยังไม่มีในเว็บ (unit_master_id):", sorted(missing))
     if new_mons:

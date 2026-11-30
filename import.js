@@ -131,13 +131,14 @@
       if (!r) { missing.add(mid); return null; }
       const nm = th[String(mid)] || r[3];
       k = mons[nm] ? `${nm} (${ELEM[r[4]] || r[4]})` : nm;
-      mons[k] = { n: k, el: ELEM[r[4]] || "light", img: ICON(r[1]), id: mid, en: r[3] };
+      mons[k] = { n: k, el: ELEM[r[4]] || "light", img: ICON(r[1]), id: mid, en: r[3], s: r[2] };
       if (!th[String(mid)]) mons[k].th_pending = true;
       byFam.set(fam(mid), k); newMons.push(k);
       return k;
     };
     const stars = (mid) => (swBy.get(mid) || [])[2] || 5;
 
+    const baseType = new Map(), ridBase = new Map();
     const own = new Set();
     const replays = []; // {ref, atk ids, def ids, runes, j, date, win}
     const found = [];   // เด็คศัตรู {s, did, b, g, ms, date}
@@ -166,6 +167,9 @@
       }
       for (const [name, req, resp] of blocks(text)) {
         nBlocks++;
+        // ประเภทฐานจริงจากเกม: base_type 3 = บ้าน 4★ · รีเพลย์ผูกกับฐานผ่านบันทึกการต่อสู้
+        for (const x of resp.base_list || []) baseType.set(x.siege_id + "|" + x.base_number, x.base_type);
+        if (name === "GetGuildSiegeBattleLog") for (const L of resp.log_list || []) for (const e of (L && L.battle_log_list) || []) if (e.replay_rid_ref) ridBase.set("s" + e.replay_rid_ref, [e.siege_id + "|" + e.base_number, e.log_timestamp]);
         const pi = resp.participation_info || {};
         if (pi.guild_id) own.add(pi.guild_id);
         if (pi.siege_id) siegeId = pi.siege_id;
@@ -208,7 +212,7 @@
     /* รีเพลย์ที่ตีชนะ → matchups */
     const have = new Set(mu.matchups.flatMap((x) => [x.ref, ...(x.refs || [])]).filter(Boolean));
     let n = 1 + Math.max(0, ...mu.matchups.map((x) => parseInt(String(x.id).slice(1), 10)).filter((v) => !isNaN(v)));
-    let addM = 0, addG = 0, lost = 0, dup = 0;
+    let addM = 0, addG = 0, lost = 0, dup = 0, nReal = 0;
     const same = (a, b) => [...a].sort().join("|") === [...b].sort().join("|");
     const seenRef = new Set();
     for (const rp of replays) {
@@ -219,7 +223,20 @@
       if (keys.includes(null) || keys.length !== 6 || rp.runes.length !== 3) continue;
       const atk = keys.slice(0, 3), def = keys.slice(3);
       const sel = ($("#baseSel") || {}).value || "auto";
-      const base = sel === "4" || sel === "5" ? sel : rp.def.every((m) => stars(m) <= 4) ? "4" : "5";
+      const rb = ridBase.get(rp.ref), bty = rb ? baseType.get(rb[0]) : undefined;
+      const real = bty !== undefined && sel === "auto";
+      const base = sel === "4" || sel === "5" ? sel : real ? (bty === 3 ? "4" : "5") : rp.def.every((m) => stars(m) <= 4) ? "4" : "5";
+      if (real) nReal++;
+      if (rb && rb[1]) rp.date = bkkDate(rb[1]);
+      // ซ้ำกับทีมที่ขึ้นเว็บแล้วจากรูป/คลิป: ไม่เพิ่มใหม่ เติมไกด์เทิร์นแรก + บ้านจริงให้ของเดิม
+      const dupImg = mu.matchups.find((x) => !x.guide && same(x.atk, atk) && same(x.def, def));
+      if (dupImg) {
+        dupImg.guide = guideAdd(null, (rp.moves ? rp.moves(atk, def) : firstMoves(rp.j, atk, def)));
+        (dupImg.refs = dupImg.refs || []).push(rp.ref);
+        if (real) { dupImg.b = base; delete dupImg.bauto; }
+        have.add(rp.ref); addG++;
+        continue;
+      }
       const old = mu.matchups.find((x) => x.guide && same(x.atk, atk) && same(x.def, def) && (x.b || "5") === base);
       if (old) {
         old.guide = guideAdd(old.guide, (rp.moves ? rp.moves(atk, def) : firstMoves(rp.j, atk, def)));
@@ -233,7 +250,7 @@
         runes: atk.map((k, i) => ({ m: k, spd: rp.runes[i].st.spd, rs: rp.runes[i] })),
         guide: guideAdd(null, (rp.moves ? rp.moves(atk, def) : firstMoves(rp.j, atk, def))),
       };
-      x.b = base; if (sel === "auto") x.bauto = 1;
+      x.b = base; if (sel === "auto" && !real) x.bauto = 1;
       mu.matchups.push(x); have.add(rp.ref); addM++;
     }
 
@@ -261,7 +278,7 @@
     /* สรุป */
     log(`รีเพลย์สงครามในไฟล์ <b>${replays.length}</b> · <b class="good">เพิ่มทีมตีใหม่ ${addM}</b> · นับเกมเพิ่มให้ทีมเดิม ${addG} · แพ้ (ไม่เก็บ) ${lost} · มีอยู่แล้ว ${dup}`);
     log(`เด็คตั้งรับที่เจอ <b>${found.length}</b> · <b class="good">นับเพิ่ม ${addS}</b> · ของกิลด์ตัวเอง (ไม่เก็บ) ${ownN}`);
-    if (addM || addG) log(`บ้านที่ตี: ${(($("#baseSel") || {}).value || "auto") === "auto" ? "อัตโนมัติ (ตั้งรับมีแต่มอนไม่เกิน 4 ดาว = บ้าน 4★)" : "บ้าน " + $("#baseSel").value + "★ ทุกเกม"}`);
+    if (addM || addG) log(`บ้านที่ตี: ${(($("#baseSel") || {}).value || "auto") === "auto" ? `อัตโนมัติ (รู้บ้านจริงจากเกม ${nReal} เกม · ที่เหลือดูจากดาวมอนตั้งรับ)` : "บ้าน " + $("#baseSel").value + "★ ทุกเกม"}`);
     if (newMons.length) log(`มอนใหม่ ${newMons.length} ตัว: ${newMons.map((k) => esc(k) + (mons[k].th_pending ? " <small>(ยังไม่มีชื่อไทย)</small>" : "")).join(", ")}`);
     if (missing.size) log(`<b class="bad">ไม่รู้จักมอนรหัส</b> ${[...missing].join(", ")} — มอนใหม่มาก อัปเดต data/swarfarm.json ก่อน`);
     if (!replays.length && !found.length) log('<b class="bad">ไม่มีรีเพลย์หรือเด็คศัตรูเลย</b> — ในเกมต้องกด ▶ ดูรีเพลย์ หรือกดเข้าไปดูฐานศัตรู ตอนที่ SWEX เปิด Proxy อยู่');

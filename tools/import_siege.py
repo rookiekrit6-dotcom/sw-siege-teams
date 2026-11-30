@@ -51,6 +51,7 @@ def main():
     own, siege_id = set(), None
     found = []  # (siege, deck_id, base_number, guild, [mid x3], date)
     base_type = {}
+    logfound = {}
     for path_log in a.logs:
         text = open(path_log, encoding="utf-8", errors="replace").read()
         for name, req, resp in blocks(text):
@@ -61,7 +62,15 @@ def main():
                 siege_id = pi["siege_id"]
             for d in walk(resp):
                 if "base_number" in d and "base_type" in d:
-                    base_type[f"{d.get('guild_id')}-{d['base_number']}"] = d["base_type"]
+                    base_type[d["base_number"]] = d["base_type"]  # 3 = บ้าน 4★
+            # บันทึกการต่อสู้ของกิลด์ (log_type 1 = กิลด์เราไปตี): เด็คตั้งรับศัตรูที่เจอ + ฐานจริง
+            if name == "GetGuildSiegeBattleLog":
+                for L in resp.get("log_list") or []:
+                    for e in (L.get("battle_log_list") or []) if isinstance(L, dict) else []:
+                        v = e.get("view_battle_deck_info") or []
+                        if e.get("log_type") == 1 and len(v) == 2 and len(v[1]) == 3:
+                            d8 = datetime.datetime.fromtimestamp(e.get("log_timestamp") or 0, BKK).date().isoformat()
+                            logfound[e["log_id"]] = (e.get("siege_id"), "L%s" % e["log_id"], e.get("base_number"), e.get("opp_guild_id"), v[1], d8)
             units = resp.get("defense_unit_list")
             assign = resp.get("defense_deck_assign_list")
             if not units or not assign:
@@ -78,6 +87,7 @@ def main():
                     continue
                 g = guild_of.get(wiz_of.get(did))
                 found.append((siege_id or date, did, base_of[did], g, [m for _, m in sorted(us)], date))
+    found += list(logfound.values())
     # บ้าน 4★ ต่อฐาน: ทุกเด็คในฐานมีแต่มอน ≤4 ดาว
     per_base = {}
     for s, did, b, g, ms, date in found:
@@ -100,14 +110,12 @@ def main():
         if None in names:
             continue
         seen.add(key)
-        dk = "|".join(sorted(names))
-        e = sg["decks"].setdefault(dk, {"m": names, "n": 0, "b": "5", "last": ""})
+        # บ้านจริงจาก base_type ของเกม (3 = บ้าน 4★) ถ้าไม่มี → ดูดาวมอนทั้งฐาน · เด็คเดียวกันคนละบ้านนับแยกกัน
+        bt = base_type.get(b)
+        base = ("4" if bt == 3 else "5") if bt is not None else ("4" if is4.get((s, g, b)) else "5")
+        dk = base + "|" + "|".join(sorted(names))
+        e = sg["decks"].setdefault(dk, {"m": names, "n": 0, "b": base, "last": ""})
         e["n"] += 1
-        bt = base_type.get(f"{g}-{b}")
-        if is4.get((s, g, b)):
-            e["b"] = "4"
-        if bt is not None:
-            e["bt"] = bt
         e["last"] = max(e["last"], date)
         added += 1
     print(f"เจอเด็ค {len(found)} · ของกิลด์เรา (ข้าม) {skipped_own} · นับเพิ่ม {added} · เด็คทั้งหมดในสถิติ {len(sg['decks'])}")
