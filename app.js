@@ -223,7 +223,7 @@
     if (!ignorePick && state.pick.length && !state.pick.every((k) => t.m.includes(k))) return false;
     return true;
   }
-  const visibleTeams = () => TEAMS[state.mode].filter((t) => baseFilter(t, false));
+  const visibleTeams = () => (TEAMS[state.mode] || []).filter((t) => baseFilter(t, false));
 
   /* ---------- rendering ---------- */
   function matchupHTML(t, x) {
@@ -310,7 +310,7 @@
   function render() {
     document.body.classList.toggle("stats-mode", state.mode === "stats");
     if (state.mode === "stats") { renderStats(); return; }
-    const all = TEAMS[state.mode].filter((t) => t.base === state.base);
+    const all = (TEAMS[state.mode] || []).filter((t) => t.base === state.base);
     const rows = visibleTeams();
     const nData = all.filter((t) => musFor(t).length).length;
     const filtered = rows.length !== all.length;
@@ -391,12 +391,12 @@
     if (!state.pick.length) {
       // เฉพาะมอนที่มีในแท็บ/บ้านปัจจุบัน เรียงตามจำนวนทีมที่ใช้ (ใช้บ่อยอยู่บนสุด)
       const f = {};
-      for (const t of TEAMS[state.mode]) if (baseFilter(t, true)) t.m.forEach((k) => (f[k] = (f[k] || 0) + 1));
+      for (const t of (TEAMS[state.mode] || [])) if (baseFilter(t, true)) t.m.forEach((k) => (f[k] = (f[k] || 0) + 1));
       return pickOrder.filter((k) => f[k]).sort((x, y) => f[y] - f[x]);
     }
     // เฉพาะตัวที่เคยอยู่ทีมเดียวกับทุกตัวที่เลือก (ในแท็บปัจจุบัน และตามตัวกรองอื่น)
     const co = new Set();
-    for (const t of TEAMS[state.mode]) {
+    for (const t of (TEAMS[state.mode] || [])) {
       if (!baseFilter(t, true)) continue;
       if (state.pick.every((k) => t.m.includes(k))) t.m.forEach((k) => co.add(k));
     }

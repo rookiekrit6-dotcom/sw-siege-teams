@@ -254,3 +254,81 @@ body:has(#planBar) main{padding-bottom:110px}
 .team .pv-t img.el-water{border-color:#2a6fd1}.team .pv-t img.el-fire{border-color:#d1432a}.team .pv-t img.el-wind{border-color:#c9a020}.team .pv-t img.el-light{border-color:#9aa0a6}.team .pv-t img.el-dark{border-color:#7b3fb3}
 .team .pv-more{font-size:.75rem;font-weight:700;color:#2e7d32}
 @media (prefers-color-scheme:dark){.team.has{background:linear-gradient(180deg,#2a2618,var(--card));border-color:#b8913c}.team .pv{background:rgba(111,211,154,.1)}.team .pv-l,.team .pv-more{color:#6fd39a}}
+
+/* ===== ธีมเกม: น้ำตาลเข้ม กรอบทอง (ใช้ทั้งโหมดสว่างและมืด) ===== */
+:root{--bg:#1b130d;--card:#2e2116;--ink:#f3e6c8;--mute:#c2ad86;--line:#6b5233;--accent:#e8c46a;--fill:#8a5a1e;--gold:#e8c46a;--soft:#3a2a1c;color-scheme:dark}
+body{background:#1b130d url(img/art/bg-dark.webp) center/cover fixed;background-blend-mode:multiply}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at top,rgba(60,40,20,.35),rgba(10,6,3,.85));pointer-events:none;z-index:-1}
+.sticky{background:linear-gradient(180deg,#24180f,#1b130d)}
+h1{color:#f6d88a;text-shadow:0 2px 0 #000}
+.sub{color:#c2ad86}
+.tabs{background:linear-gradient(180deg,#3d2c1c,#2a1d12);border:2px solid #8a6a3a;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,220,150,.15)}
+.tabs button{color:#d8c39a}
+.tabs button[aria-pressed="true"]{background:linear-gradient(180deg,#f2cf72,#b98a2e);color:#2a1a08;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+#baseSeg .basetabs button,.basetabs button{background:linear-gradient(180deg,#3d2c1c,#2a1d12);border:2px solid #8a6a3a;color:#d8c39a}
+.basetabs button[aria-pressed="true"]{background:linear-gradient(180deg,#f2cf72,#b98a2e)!important;color:#2a1a08!important;border-color:#f6d88a!important}
+input[type=search],.pick-toggle,.els button,.seg button,select{background:#2a1d12;border:1.5px solid #8a6a3a;color:#f3e6c8}
+.els button[aria-pressed="true"]{border-color:#f6d88a;color:#f6d88a;box-shadow:0 0 0 2px rgba(246,216,138,.25)}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#f2cf72,#b98a2e);color:#2a1a08}
+.team{background:linear-gradient(180deg,#3a2a1c,#271b11);border:2px solid #5e4529;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,220,150,.08),0 3px 8px rgba(0,0,0,.4)}
+.team .head .m{color:#f3e6c8}
+.team.has{border:2px solid #e2b85a;border-left-width:2px;background:linear-gradient(180deg,#4a3520,#2e2014);box-shadow:0 0 0 1px #6b4f22,0 0 14px rgba(232,196,106,.35),inset 0 1px 0 rgba(255,230,170,.25)}
+.team:not(.has){opacity:.7}
+.team .pv{background:rgba(0,0,0,.28);border:1px solid #6b5233}
+.team .pv-l,.team .pv-more{color:#f6d88a}
+.tag{background:#2a1d12;border-color:#a88440;color:#f6d88a}
+.submit,.results-btn{background:linear-gradient(180deg,#f2cf72,#b98a2e);color:#2a1a08;border:1px solid #f6d88a}
+.det,.mu{background:#241911;border-color:#5e4529}
+.cnt{color:#c2ad86}
+
+.basetabs button{border-radius:10px}
+.pick-toggle[aria-expanded="true"]{border-color:#f6d88a;color:#f6d88a}
+.det{border-top-color:#5e4529}
+.mu{background:linear-gradient(180deg,#33251a,#261a11)!important;border:1px solid #6b5233!important}
+.guide{background:#2a1d12!important;border-color:#8a6a3a!important}
+.rcard{background:#241911!important;border-color:#5e4529!important}
+.rset img{box-shadow:0 0 0 1px #8a6a3a}
+.link-btn{color:#f6d88a}
+.run-btn{background:transparent;border:1.5px solid #e2b85a;color:#f6d88a}
+.st-box{background:linear-gradient(180deg,#3a2a1c,#271b11)!important;border:1.5px solid #6b5233!important}
+.st-box b{color:#f6d88a}
+.st-track{background:#2a1d12!important}.st-track span{background:linear-gradient(90deg,#b98a2e,#f2cf72)!important}
+.st-deck,.st-bar{background:#2e2116!important;border-color:#5e4529!important}
+.patch.nerf{background:#3a1512;color:#ff9a8a;border-color:#7a2a22}.patch.buff{background:#123a1a;color:#8fe0a0;border-color:#2a6a33}.patch.mix{background:#3a2a10;color:#ffcf7a;border-color:#7a5a22}
+.my-tag.ok{color:#8fe0a0}.my-tag.low,.my-tag.no{color:#ff9a8a}
+#planBar{background:linear-gradient(180deg,#3d2c1c,#24180f);border:2px solid #e2b85a}
+#planBar button{background:#f3e6c8;color:#2a1a08}#planBar button[data-pl="copy"]{background:linear-gradient(180deg,#f2cf72,#b98a2e);color:#2a1a08}
+.to-top{background:linear-gradient(180deg,#f2cf72,#b98a2e);color:#2a1a08}
+.empty,.nodata{color:#c2ad86}
+.picker,#box,.box{background:#241911!important;border-color:#6b5233!important}
+.pick-grid button{background:#2e2116;border-color:#5e4529}
+.lb,#lb{background:rgba(10,6,3,.92)}
+.spd-tag{color:#f6d88a}
+
+/* ===== จัดหน้าแน่นขึ้น ===== */
+/* หัวเว็บ: ชื่อบรรทัดเดียว */
+h1{font-size:clamp(1rem,4.6vw,1.35rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* ตัวกรอง 2 แถว: แถวธาตุ / แถวข้อมูล+ซีซั่น ไม่ต้องเลื่อนขวา */
+.filter-row{flex-wrap:wrap;overflow:visible;row-gap:8px}
+.filter-row .divider{display:none}
+#els{flex:1 1 100%;display:flex;gap:5px}
+#els button{flex:1 1 0;min-width:0;justify-content:center;padding:0 4px;gap:3px;font-size:.8rem;min-height:38px}
+#els button img{width:18px;height:18px}
+#dataSeg{flex:1 1 auto}
+#dataSeg button{font-size:.8rem;padding:0 10px}
+#season{flex:none}
+body.has-box .filter-row #dataSeg,body.has-box .filter-row .divider{order:0}
+/* การ์ดเตี้ยลง */
+.team .head{padding:8px 6px}
+.team .head .mons{gap:12px}
+.team .head .m{width:68px;font-size:.78rem}
+.team .head .m img{width:58px;height:58px;border-width:2px;margin-bottom:2px}
+.team{margin-bottom:6px}
+.team .pv{padding:4px 8px}
+.team .pv-t img{width:30px;height:30px}
+@media (min-width:1100px){
+  #list{grid-template-columns:1fr 1fr 1fr}
+  #els{flex:0 1 auto}#els button{flex:none;padding:0 12px}
+}
+#dataSeg{flex:0 1 auto}#season{margin-left:auto}
