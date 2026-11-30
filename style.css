@@ -364,6 +364,5 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 .st-round{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
 .st-round span{font-size:.8rem;color:var(--mute)}
 
-/* กล่องทีมตี: พื้นฟ้าเขียวให้แยกจากการ์ดเด็คตั้งรับ */
-.mu{background:linear-gradient(180deg,#14494b,#0e3336)!important;border:1px solid #3aa7a0!important}
-.mu .guide{background:#0b282b;border-color:#2c7f7a}
+/* กล่องทีมตี: พื้นน้ำเงินกรมท่าให้แยกจากการ์ดเด็คตั้งรับ */
+.mu{background:linear-gradient(180deg,#1b3358,#12233f)!important;border:1px solid #4f86d6!important}
