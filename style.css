@@ -219,3 +219,19 @@ body{background:var(--bg) url(img/art/bg-light.webp) center top/cover fixed}
 /* มีกล่องมอนแล้ว: ย้ายตัวกรองข้อมูล (มีปุ่มฉันมีครบ) ขึ้นหน้าสุดของแถว */
 body.has-box .filter-row #dataSeg{order:-2}
 body.has-box .filter-row .divider{order:-1}
+
+/* แผนตี */
+#planBar{position:fixed;left:8px;right:8px;bottom:8px;z-index:50;background:#142846;color:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:720px;margin:0 auto}
+#planBar .pl-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#planBar .pl-head b{flex:1;font-size:.95rem}
+#planBar button{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer;background:#fff;color:#142846;font-weight:700}
+#planBar button[data-pl="copy"]{background:#2e7d32;color:#fff}
+#planBar .pl-body{max-height:45vh;overflow:auto;margin-top:8px}
+#planBar .pl-row{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border-radius:10px;padding:6px;margin-top:6px}
+#planBar .pl-row .mons{display:flex;gap:2px;flex:none}
+#planBar .pl-row .mons img{width:34px;height:34px}
+#planBar .pl-row .mons .mn,#planBar .pl-row .mons small{display:none}
+#planBar .pl-c{flex:1;font-size:.8rem;line-height:1.35}
+#planBar .pl-row button{background:transparent;color:#fff;padding:2px 8px;font-size:1.1rem}
+body:has(#planBar) .to-top{bottom:84px}
+body:has(#planBar) main{padding-bottom:110px}

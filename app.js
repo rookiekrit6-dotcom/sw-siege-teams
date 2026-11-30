@@ -43,6 +43,48 @@
      อ่านไฟล์ในเบราว์เซอร์เท่านั้น ไม่อัปโหลด เก็บไว้ในเครื่องแค่ "มีมอนตัวไหน + SPD จากรูน" */
   let PATCH = { label: "", m: {} }; // มอนที่โดนบัพ/เนิฟในแพตช์ล่าสุด (data/patch.json)
   const PICON = { nerf: "⬇", buff: "⬆", mix: "↕" };
+  /* ---------- แผนตี (ร่างให้แอดมินคัดลอกไปวางในไลน์ ปักธงในเกมเอง) ---------- */
+  const PLAN_KEY = "plan.v1";
+  let PLAN = []; try { PLAN = JSON.parse(localStorage.getItem(PLAN_KEY) || "[]"); } catch (e) {}
+  const savePlan = () => { try { localStorage.setItem(PLAN_KEY, JSON.stringify(PLAN)); } catch (e) {} renderPlan(); };
+  const planBtn = (t) => `<button type="button" class="link-btn" data-plan="${esc(t.id)}">${PLAN.includes(t.id) ? "✓ อยู่ในแผนตี" : "📋 ใส่แผนตี"}</button>`;
+  // ทีมแก้ที่ดีที่สุด: เรามีครบก่อน → ชนะบ่อย → ล่าสุด
+  function bestCounters(t) {
+    const g = new Map();
+    for (const x of t.mus) { const k = keyOf(x.atk); const e = g.get(k) || { atk: x.atk, n: 0, last: "", spd: x.runes }; e.n++; if ((x.date || "") > e.last) { e.last = x.date || ""; e.spd = x.runes; } g.set(k, e); }
+    return [...g.values()].sort((a, b) => (ownsAll(b.atk) - ownsAll(a.atk)) || b.n - a.n || b.last.localeCompare(a.last)).slice(0, 2);
+  }
+  function planText() {
+    const lines = [`📋 แผนตีสงคราม (${new Date().toLocaleDateString("th-TH", { day: "numeric", month: "short" })})`];
+    PLAN.forEach((id, i) => {
+      const t = BY_ID[id]; if (!t) return;
+      lines.push("", `${i + 1}) เด็ค ${t.m.map(monName).join(" / ")} [บ้าน ${t.base}★]`);
+      const bc = bestCounters(t);
+      if (!bc.length) lines.push("   ยังไม่มีทีมแก้ในเว็บ");
+      bc.forEach((c) => lines.push(`   ⚔️ ${c.atk.map((k, j) => monName(k) + (c.spd && c.spd[j] && c.spd[j].spd != null ? ` +${c.spd[j].spd}` : "")).join(" / ")}${c.n > 1 ? ` (ชนะ ${c.n})` : ""}`));
+    });
+    lines.push("", "รายละเอียดรูน: " + location.origin + location.pathname);
+    return lines.join("\n");
+  }
+  function renderPlan() {
+    let bar = document.getElementById("planBar");
+    if (!PLAN.length) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement("div"); bar.id = "planBar"; document.body.appendChild(bar); }
+    bar.innerHTML = `<div class="pl-head"><b>📋 แผนตี ${PLAN.length} เด็ค</b><button type="button" data-pl="copy">คัดลอกไปวางไลน์</button><button type="button" data-pl="toggle">ดู</button><button type="button" data-pl="clear">ล้าง</button></div>
+      <div class="pl-body" hidden>${PLAN.map((id) => { const t = BY_ID[id]; if (!t) return ""; const bc = bestCounters(t);
+        return `<div class="pl-row"><span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span><span class="pl-c">${bc.length ? bc.map((c) => c.atk.map((k) => esc(monName(k))).join(" / ") + (ownsAll(c.atk) ? " ✓" : "")).join("<br>") : "ยังไม่มีทีมแก้"}</span><button type="button" data-pl-del="${esc(id)}" aria-label="เอาออก">×</button></div>`; }).join("")}</div>`;
+  }
+  document.addEventListener("click", async (e) => {
+    const pb = e.target.closest("button[data-plan]");
+    if (pb) { const id = pb.dataset.plan; PLAN.includes(id) ? PLAN.splice(PLAN.indexOf(id), 1) : PLAN.push(id); savePlan(); pb.textContent = PLAN.includes(id) ? "✓ อยู่ในแผนตี" : "📋 ใส่แผนตี"; return; }
+    const d = e.target.closest("[data-pl-del]");
+    if (d) { PLAN = PLAN.filter((x) => x !== d.dataset.plDel); savePlan(); document.querySelector("#planBar .pl-body")?.removeAttribute("hidden"); return; }
+    const a = e.target.closest("#planBar button[data-pl]");
+    if (!a) return;
+    if (a.dataset.pl === "toggle") { const b = document.querySelector("#planBar .pl-body"); b.hidden = !b.hidden; a.textContent = b.hidden ? "ดู" : "ซ่อน"; }
+    if (a.dataset.pl === "clear") { PLAN = []; savePlan(); }
+    if (a.dataset.pl === "copy") { try { await navigator.clipboard.writeText(planText()); a.textContent = "✓ คัดลอกแล้ว"; } catch (err) { prompt("คัดลอกข้อความนี้", planText()); } setTimeout(() => { a.textContent = "คัดลอกไปวางไลน์"; }, 2000); }
+  });
   const patchTag = (team) => team.filter((k) => PATCH.m[k]).map((k) => {
     const [kind, note] = PATCH.m[k];
     return `<span class="patch ${kind}" title="${esc(PATCH.label + " · " + note)}">${PICON[kind] || "↕"} ${esc(monName(k))}${kind === "nerf" ? " โดนเนิฟ" : kind === "buff" ? " ได้บัพ" : " ถูกปรับ"}</span>`;
@@ -227,7 +269,7 @@
     const mus = musFor(t);
     const title = t.side === "atk" ? `ตีชนะทีมตั้งรับ ${mus.length} ทีม` : `ทีมตีที่ชนะเด็คนี้ ${mus.length} ทีม`;
     return `<div class="det" id="det-${esc(t.id)}"><h3><img class="h3-art" src="img/art/cheer.webp" alt="" width="34" height="34">${title}</h3>${mus.map((x) => matchupHTML(t, x)).join("")}
-      <div class="det-foot"><button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์ทีมนี้</button></div></div>`;
+      <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์ทีมนี้</button></div></div>`;
   }
 
   const seenTag = (t) => (t.seen ? `<span class="tag seen">👀 เจอในสงคราม ${t.seen} ครั้ง</span>` : "");
@@ -241,7 +283,7 @@
       return `<article class="team" id="t-${esc(t.id)}">
       <button type="button" class="head" data-team="${esc(t.id)}" aria-expanded="${open}" aria-controls="det-${esc(t.id)}">${rk}${mons}${t.seen || patchTag(t.m) ? `<span class="badges">${seenTag(t)}${patchTag(t.m)}</span>` : ""}</button>
       ${open ? `<div class="det" id="det-${esc(t.id)}"><p class="nodata"><img class="nd-art" src="img/art/sleep.webp" alt="" width="56" height="44">${msg} ถ้าเคยตีชนะ ส่งภาพหน้าจอมาได้เลย</p>
-        <div class="det-foot"><a class="link-btn" href="${FORM_URL}" target="_blank" rel="noopener">📤 ส่งข้อมูลทีมนี้</a><button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์</button></div></div>` : ""}</article>`;
+        <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<a class="link-btn" href="${FORM_URL}" target="_blank" rel="noopener">📤 ส่งข้อมูลทีมนี้</a><button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์</button></div></div>` : ""}</article>`;
     }
     let label = t.side === "atk" ? `ตีได้ ${mus.length} ทีม` : `มีทีมแก้ ${mus.length} ทีม`;
     let myBadge = "";
@@ -557,8 +599,9 @@
     const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
     try {
       const [monsters, ranked, mu, sg, pt] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/matchups.json"), get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null)]);
-      if (pt && pt.m) PATCH = pt;
+      if (pt && pt.m && !(pt.date && (Date.now() - Date.parse(pt.date)) / 864e5 > (pt.days || 75))) PATCH = pt; // ป้ายแพตช์หายเองเมื่อเกินกำหนด
       build(monsters, ranked, mu, sg);
+      PLAN = PLAN.filter((id) => BY_ID[id]); renderPlan();
     } catch (e) {
       $("#cnt").textContent = "";
       $("#list").innerHTML = '<div class="err">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</div>';
