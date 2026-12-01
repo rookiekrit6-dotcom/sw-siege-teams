@@ -39,7 +39,7 @@
     else if (o && typeof o === "object") { yield o; for (const v of Object.values(o)) yield* walk(v); }
   }
 
-  let BASE_CR_ACC = {};
+  let BASE_CR_ACC = {}, FAM_TH = {};
   /* ---------- รูน (เหมือนเลขสีเขียวในเกม) ---------- */
   function runeSummary(unit) {
     let runes = unit.runes || [];
@@ -128,7 +128,7 @@
     $("#out").innerHTML = ""; $("#dl").innerHTML = "";
     let mons, mu, sg, sw, th, hist;
     try {
-      [BASE_CR_ACC, hist] = await Promise.all([get("data/base_cr_acc.json", {}), get("data/history.json", { rows: [], seen: [] })]);
+      [BASE_CR_ACC, hist, FAM_TH] = await Promise.all([get("data/base_cr_acc.json", {}), get("data/history.json", { rows: [], seen: [] }), get("data/family_th.json", {})]);
       [mons, mu, sg, sw, th] = await Promise.all([get("data/monsters.json"), get("data/matchups.json", { updated: "", matchups: [] }), get("data/sightings.json", { seen: [], decks: {} }), get("data/swarfarm.json"), get("data/th_names.json", {})]);
     } catch (e) {
       log(`<b class="bad">โหลดข้อมูลเว็บไม่ได้ (${esc(e.message)})</b> — ต้องเปิดหน้านี้จากเว็บที่ขึ้น GitHub แล้ว ไม่ใช่ดับเบิลคลิกไฟล์ในเครื่อง`);
@@ -146,6 +146,8 @@
       const nm = th[String(mid)] || r[3];
       k = mons[nm] ? `${nm} (${ELEM[r[4]] || r[4]})` : nm;
       mons[k] = { n: k, el: ELEM[r[4]] || "light", img: ICON(r[1]), id: mid, en: r[3], s: r[2] };
+      const fr = swBy.get(Math.floor(mid / 100) * 100 + (mid % 10)); // ชื่อตระกูล (ก่อนอเวค)
+      if (fr && fr[3] !== r[3] && FAM_TH[fr[3]]) { mons[k].f = FAM_TH[fr[3]]; mons[k].fe = fr[3]; }
       if (!th[String(mid)]) mons[k].th_pending = true;
       byFam.set(fam(mid), k); newMons.push(k);
       return k;

@@ -15,8 +15,19 @@
   const keyOf = (ms) => [...ms].sort().join("|");
   const RECENT_DAYS = 90; // สถิติ "เจอ/ชนะ" นับเฉพาะช่วงนี้นับจากวันล่าสุดในสมุดบันทึก ของเก่ายังเก็บอยู่ในไฟล์
   let ROUNDS = [];
-  const monName = (k) => (MON[k] ? MON[k].n : k);
-  const monMatch = (k, q) => monName(k).toLowerCase().includes(q) || (MON[k] && MON[k].en ? MON[k].en.toLowerCase().includes(q) : false);
+  // ชื่อที่แสดง: ชื่อตระกูลก่อนอเวค + ธาตุ เช่น "ฮาวล์ (น้ำ)" (คนคุ้นกว่าชื่ออเวค) · มอนที่ไม่มีชื่อตระกูล (คอลแลบ ฯลฯ) ใช้ชื่อเดิม + ธาตุ
+  const EL_NAME = { fire: "ไฟ", water: "น้ำ", wind: "ลม", light: "แสง", dark: "มืด" };
+  const monName = (k) => {
+    const v = MON[k];
+    if (!v) return k;
+    const el = EL_NAME[v.el];
+    if (!el) return v.n;
+    if (v.f) return `${v.f} (${el})`;
+    const m = v.n.match(/^(.+?)\s*\((.+)\)$/);
+    return m ? (Object.values(EL_NAME).includes(m[2]) ? `${m[1]} (${el})` : v.n) : `${v.n} (${el})`;
+  };
+  const monAwk = (k) => (MON[k] ? MON[k].n : k); // ชื่อหลังอเวค (ยังใช้ค้นหาได้ และโชว์ตอนแตะค้าง)
+  const monMatch = (k, q) => { const v = MON[k] || {}; return [monName(k), v.n, v.en, v.fe].some((x) => x && x.toLowerCase().includes(q)); };
   const monColor = (k) => (MON[k] && EL[MON[k].el] ? `var(${EL[MON[k].el][1]})` : "var(--line)");
   const bkk = (iso) => new Date(iso + "T00:00:00+07:00").getTime();
   const isOld = (iso) => !!iso && (Date.now() - bkk(iso)) / 864e5 > OLD_DAYS;
@@ -33,7 +44,7 @@
     const m = MON[k];
     const nm = monName(k), sp = nm.match(/^(.+?)\s*(\(.+\))$/);
     const label = sp ? `${esc(sp[1])}<small>${esc(sp[2])}</small>` : esc(nm);
-    return `<span class="m" style="--c:${monColor(k)}" title="${esc(nm)}"><img src="${esc(m ? m.img : "")}" alt="" width="52" height="52" loading="lazy" decoding="async"><span class="nm">${label}</span>${extra ? `<b class="spd-tag">${esc(extra)}</b>` : ""}${extraHtml || ""}</span>`;
+    return `<span class="m" style="--c:${monColor(k)}" title="${esc(nm)}${m && m.f ? " · " + esc(m.n) : ""}"><img src="${esc(m ? m.img : "")}" alt="" width="52" height="52" loading="lazy" decoding="async"><span class="nm">${label}</span>${extra ? `<b class="spd-tag">${esc(extra)}</b>` : ""}${extraHtml || ""}</span>`;
   };
 
   /* ---------- สถิติการใช้งาน (GoatCounter) ----------

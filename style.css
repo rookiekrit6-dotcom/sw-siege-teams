@@ -172,7 +172,7 @@ button.head[aria-expanded="true"] .rk::after{content:"▾"}
 .basetabs{display:flex;gap:6px;margin-top:6px}
 .basetabs button{flex:1;min-height:40px;border:2px solid var(--line);border-radius:8px;background:var(--card);font-weight:800;cursor:pointer;color:var(--mute)}
 .basetabs button[aria-pressed="true"]{border-color:var(--gold);background:var(--gold);color:#1a1405}
-.stats-mode .basetabs{display:none}
+/* (เดิมซ่อนปุ่มบ้านในแท็บสถิติ — เลิกซ่อน เพราะสถิติแยกตามบ้านแล้ว) */
 /* จอกว้าง: 2 คอลัมน์ */
 @media (min-width:900px){
   main{max-width:1180px}
@@ -426,3 +426,25 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 /* ช่องว่างของทีมที่ใช้มอนไม่ครบ 3 ตัว */
 .m.m0 img{border:2px dashed #7a6a55!important;background:transparent!important;box-shadow:none!important}
 .m.m0 .nm{color:#b9a88c!important;background:none!important;text-shadow:none!important}
+
+/* ชื่อตระกูล + ธาตุ: บนไอคอนใหญ่ ชื่อยาวขึ้นบรรทัดใหม่ได้ ธาตุอยู่บรรทัดล่าง */
+.team .head .m .nm{font-size:.66rem;line-height:1.12;white-space:normal;overflow:visible;text-overflow:clip;padding-top:14px;word-break:break-word}
+.team .head .m .nm small{display:block;font-size:.62rem;color:#ffe08a;font-weight:700}
+/* การ์ดรูนแบบในเกมบนจอกว้าง: คอลัมน์ต้องกว้างพอ (อย่างน้อย 300px) และยืดเต็มแถว ไม่เหลือช่องว่าง */
+.runes:has(.gcard){grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.gcard{min-width:0}
+.gc-l{flex:1 1 auto}.gc-r{flex:0 0 172px}
+@media (max-width:380px){.gc-r{flex-basis:156px}}
+/* การ์ดรูน: ปรับตามความกว้างของ "ตัวการ์ดเอง" (ไม่ใช่จอ) จะได้ไม่ทับกันทุกขนาดจอ */
+.runes:has(.gcard){grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
+.gcard{container-type:inline-size}
+.gc-r{flex:0 0 172px}
+@container (max-width:345px){.gr{font-size:.78rem;gap:4px}.gr em{min-width:3.2em}.gc-l{padding:6px}.gc-r{flex-basis:152px}.gwheel{width:112px;height:112px}.gs{width:36px;height:36px;margin:-18px 0 0 -18px}.gs img{width:32px!important;height:32px!important}.ga{width:30px;height:30px}}
+@container (max-width:300px){.gc-b{flex-wrap:wrap;justify-content:center}.gc-l{flex:1 1 100%}.gc-r{flex:0 0 auto;margin-top:6px}}
+
+/* ป้ายยาว (เช่นป้ายแพตช์ที่มีชื่อมอน) ต้องตัดบรรทัดได้ ไม่ดันหน้าจอให้เลื่อนข้าง */
+.badges{flex-wrap:wrap;max-width:100%;min-width:0}
+.patch{white-space:normal;max-width:100%;box-sizing:border-box}
+.gc-h{flex-wrap:wrap;row-gap:2px}
+.gc-h b{white-space:normal;overflow:visible;text-overflow:clip}
+.els{flex-wrap:wrap}
