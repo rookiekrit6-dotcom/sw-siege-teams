@@ -14,6 +14,8 @@
   /* ---------- helpers ---------- */
   const keyOf = (ms) => [...ms].sort().join("|");
   const RECENT_DAYS = 90; // สถิติ "เจอ/ชนะ" นับเฉพาะช่วงนี้นับจากวันล่าสุดในสมุดบันทึก ของเก่ายังเก็บอยู่ในไฟล์
+  const MIN_N = 5; // ต้องมีข้อมูลอย่างน้อยกี่ครั้งถึงจะโชว์เปอร์เซ็นต์ชนะ
+  const pctOf = (w, n) => (n >= MIN_N ? w / n : -1); // ใช้เรียง: รายการที่ข้อมูลยังไม่พอไม่เอา % มาเทียบ
   let ROUNDS = [];
   // ชื่อที่แสดง: ชื่อตระกูลก่อนอเวค + ธาตุ เช่น "ฮาวล์ (น้ำ)" (คนคุ้นกว่าชื่ออเวค) · มอนที่ไม่มีชื่อตระกูล (คอลแลบ ฯลฯ) ใช้ชื่อเดิม + ธาตุ
   const EL_NAME = { fire: "ไฟ", water: "น้ำ", wind: "ลม", light: "แสง", dark: "มืด" };
@@ -185,7 +187,7 @@
     const lastDay = rows.reduce((d, r) => (r.date > d ? r.date : d), "");
     const cut = lastDay ? new Date(Date.parse(lastDay) - RECENT_DAYS * 864e5).toISOString().slice(0, 10) : "";
     const rounds = [...new Set(rows.map((r) => r.round))].sort((a, b) => a - b), rNow = rounds[rounds.length - 1], rPrev = rounds[rounds.length - 2];
-    const DK = new Map(), PR = new Map();
+    const DK = new Map(), PR = new Map(), AT = new Map(); // เด็คตั้งรับ · คู่ทีมตี–เด็ค · ทีมตีโดยรวม
     ROUNDS = rounds.map((id) => { const rs = rows.filter((r) => r.round === id); return { id, date: rs.reduce((d, r) => (r.date > d ? r.date : d), ""), n: rs.length, w: rs.filter((r) => r.win).length, decks: new Set(rs.map((r) => r.base + "|" + keyOf(r.def))).size }; }).reverse();
     for (const r of rows) {
       const dk = r.base + "|" + keyOf(r.def);
@@ -194,14 +196,16 @@
       if (r.date >= cut) { d.n++; d.w += r.win; if (r.date > d.last) d.last = r.date; }
       DK.set(dk, d);
       if (r.date < cut) continue;
-      const pk = dk + "#" + keyOf(r.atk), q = PR.get(pk) || { atk: r.atk, def: r.def, base: r.base, w: 0, last: "" };
-      if (r.win) { q.w++; if (r.date > q.last) q.last = r.date; }
+      const pk = dk + "#" + keyOf(r.atk), q = PR.get(pk) || { atk: r.atk, def: r.def, base: r.base, w: 0, n: 0, last: "" };
+      q.n++; if (r.win) { q.w++; if (r.date > q.last) q.last = r.date; }
       PR.set(pk, q);
+      const ak = r.base + "|" + keyOf(r.atk), a = AT.get(ak) || { w: 0, n: 0 };
+      a.n++; a.w += r.win; AT.set(ak, a);
     }
-    for (const x of mu.matchups) { const q = PR.get(x.base + "|" + keyOf(x.def) + "#" + keyOf(x.atk)); if (q) { x.w = q.w; q.used = 1; } }
+    for (const x of mu.matchups) { const q = PR.get(x.base + "|" + keyOf(x.def) + "#" + keyOf(x.atk)); if (q) { x.w = q.w; x.n = q.n; q.used = 1; } }
     // คู่ที่ชนะในสงครามแต่ยังไม่มีรูน → แสดงเป็นทีมแก้แบบ "ยังไม่มีรูน"
     const hid = (q) => "h" + q.base + "-" + [...q.atk, ...q.def].map((k) => MON[k].id).join("-");
-    for (const q of PR.values()) if (!q.used && q.w) mu.matchups.push({ id: hid(q), src: "log", atk: q.atk, def: q.def, date: q.last, added: q.last, b: q.base, base: q.base, w: q.w, note: "" });
+    for (const q of PR.values()) if (!q.used && q.w) mu.matchups.push({ id: hid(q), src: "log", atk: q.atk, def: q.def, date: q.last, added: q.last, b: q.base, base: q.base, w: q.w, n: q.n, note: "" });
     MUS = mu.matchups;
     // ทีมแยกตามบ้าน: เด็คเดียวกันอยู่ได้ทั้งบ้าน 5★ และ 4★ แต่ละบ้านแสดงเฉพาะเกมที่ตีในบ้านนั้น
     const reg = { def: new Map(), atk: new Map() };
@@ -237,22 +241,23 @@
     for (const [k, d] of DK) {
       if (!reg.def.has(k)) { if (!d.n) continue; reg.def.set(k, { side: "def", base: d.base, id: "def-h" + d.base + "-" + d.ids, rank: null, pop: "", m: d.m, mus: [] }); }
       const t = reg.def.get(k);
-      t.seen = (t.seen || 0) + d.n; t.hit = d.n; t.hitW = d.w;
-      t.hard = d.n >= 5 && d.w * 2 < d.n;
+      // เด็คหนึ่งใบตีแตกได้ครั้งเดียว → จำนวนครั้งที่ชนะ ≈ จำนวนเด็คแบบนี้ที่ศัตรูวางจริง (ใช้เรียงหน้าแรก) · hit = จำนวนครั้งที่เราเข้าตี
+      t.seen = (t.seen || 0) + d.w; t.hit = d.n; t.hitW = d.w;
+      t.hard = d.n >= MIN_N && d.w * 2 < d.n;
       t.hot = rPrev != null && d.now >= 2 && d.now > d.prev;
     }
-    for (const t of reg.atk.values()) t.wins = 0;
+    for (const [k, t] of reg.atk) { const a = AT.get(k); t.use = a ? a.n : 0; t.useW = a ? a.w : 0; }
     BY_ID = {};
     for (const side of ["def", "atk"]) {
       const arr = [...reg[side].values()];
       // ทีมที่ไม่มีในอันดับ SWLens ต่อท้ายเป็นอันดับถัดไป (101, 102, …) ตามลำดับที่ส่งข้อมูลเข้ามา
       let next = Math.max(0, ...arr.filter((t) => t.rank).map((t) => t.rank)) + 1;
       for (const t of arr) if (!t.rank) t.rank = next++;
-      for (const t of arr) t.wins = t.mus.reduce((n, x) => n + (x.w || 0), 0);
+      for (const t of arr) t.wins = t.useW || 0;
       // ตั้งรับ: เด็คที่เจอบ่อยขึ้นก่อน · โจมตี: ทีมที่ชนะในสงครามมากขึ้นก่อน · ที่เหลือเรียงตามอันดับ SWLens
-      arr.sort((a, b) => (side === "def" ? (b.seen || 0) - (a.seen || 0) : b.wins - a.wins) || a.rank - b.rank);
+      arr.sort((a, b) => (side === "def" ? (b.seen || 0) - (a.seen || 0) || (b.hit || 0) - (a.hit || 0) : b.wins - a.wins || pctOf(b.useW, b.use) - pctOf(a.useW, a.use)) || a.rank - b.rank);
       for (const t of arr) {
-        t.mus.sort((a, b) => (b.w || 0) - (a.w || 0) || !!b.runes - !!a.runes || (b.date || "").localeCompare(a.date || ""));
+        t.mus.sort((a, b) => (b.w || 0) - (a.w || 0) || pctOf(b.w, b.n) - pctOf(a.w, a.n) || !!b.runes - !!a.runes || (b.date || "").localeCompare(a.date || ""));
         t.newest = t.mus.reduce((d, x) => (x.added > d ? x.added : d), "");
         t.latest = t.mus.reduce((d, x) => ((x.date || "") > d ? x.date : d), "");
         t.allOld = t.mus.length > 0 && t.mus.every((x) => isOld(x.date));
@@ -305,7 +310,7 @@
     return `<div class="mu${x.runes ? "" : " nr"}">
       <div class="mu-top"><div class="mons">${icons}</div>
         <div class="mu-meta">${mine}${patchTag(x.atk)}${x.season ? `<span class="season">${esc(x.season)}</span>` : ""}${x.date ? `<span>ตีเมื่อ ${esc(thDate(x.date))}</span>` : ""}${isOld(x.date) ? OLD_TAG : ""}${isNew(x.added) && !isOld(x.date) ? '<span class="new">ใหม่</span>' : ""}
-          ${x.w ? `<span class="wl">ชนะ ${x.w} ครั้ง</span>` : ""}${x.runes ? `<button type="button" class="run-btn" data-runes="${esc(rid)}" aria-expanded="${open}">${open ? "ซ่อนรูน" : "ดูรูนทีมตี"}</button>` : '<span class="norune">ยังไม่มีรูน</span>'}</div></div>
+          ${x.n ? rateTag("ชนะ", x.w, x.n, "wl") : ""}${x.runes ? `<button type="button" class="run-btn" data-runes="${esc(rid)}" aria-expanded="${open}">${open ? "ซ่อนรูน" : "ดูรูนทีมตี"}</button>` : '<span class="norune">ยังไม่มีรูน</span>'}</div></div>
       ${atkSpd}${mySpd}${g}${x.note ? `<div class="mu-line note-line">💬 ${esc(x.note)}</div>` : ""}
       ${runes}</div>`;
   }
@@ -366,7 +371,21 @@
       <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์ทีมนี้</button></div></div>`;
   }
 
-  const seenTag = (t) => (t.seen ? `<span class="tag seen">👀 เจอในสงคราม ${t.seen} ครั้ง</span>` : "") + (t.hot ? '<span class="tag hot">🔥 มาแรง</span>' : "") + (t.hard ? `<span class="tag hard">🧱 บ้านแข็ง ชนะ ${t.hitW}/${t.hit}</span>` : "");
+  // เปอร์เซ็นต์ชนะ: โชว์เมื่อมีข้อมูลครบ MIN_N ครั้ง (น้อยกว่านั้นโชว์แค่ ชนะ/ครั้ง กันตัวเลขหลอกจากข้อมูลน้อย) · สี: เขียว ≥70% ทอง 50–69% แดง <50%
+  const rateTag = (label, w, n, cls = "tag") => {
+    if (n < MIN_N) return `<span class="${cls} rate few">${label} ${w}/${n} ครั้ง</span>`;
+    const p = Math.round((w / n) * 100);
+    return `<span class="${cls} rate ${p >= 70 ? "good" : p >= 50 ? "mid" : "bad"}">${label} ${p}% (${w}/${n})</span>`;
+  };
+  // ป้ายฝั่งเด็คตั้งรับ: ตีแตกกี่เด็ค (≈ ศัตรูวางกี่ใบ) + เราตีชนะกี่ % (บ้านแข็ง = ครบ MIN_N ครั้ง ชนะไม่ถึงครึ่ง)
+  const seenTag = (t) => {
+    if (t.side !== "def") return "";
+    let h = "";
+    if (t.hit >= MIN_N) h = (t.hitW ? `<span class="tag seen">👀 ตีแตก ${t.hitW} เด็ค</span>` : "") + rateTag(t.hard ? "🧱 บ้านแข็ง · เราตีชนะ" : "เราตีชนะ", t.hitW, t.hit);
+    else if (t.hit) h = `<span class="tag seen">👀 ตีแตก ${t.hitW} เด็ค · ใช้ ${t.hit} ครั้ง</span>`;
+    else if (t.seen) h = `<span class="tag seen">👀 เจอในสงคราม ${t.seen} ครั้ง</span>`;
+    return h + (t.hot ? '<span class="tag hot">🔥 มาแรง</span>' : "");
+  };
   function teamHTML(t) {
     const rk = "";
     const mons = `<span class="mons">${pad3(t.m).map((k) => (k === null ? EMPTY_MON : monHTML(k))).join("")}</span>`;
@@ -375,7 +394,7 @@
     if (!mus.length) {
       const msg = t.side === "def" ? "ยังไม่มีทีมแก้เด็คนี้" : "ยังไม่มีข้อมูลว่าทีมนี้ตีชนะเด็คไหน";
       return `<article class="team side-${t.side}" id="t-${esc(t.id)}">
-      <button type="button" class="head" data-team="${esc(t.id)}" aria-expanded="${open}" aria-controls="det-${esc(t.id)}">${rk}${mons}${t.seen || patchTag(t.m) ? `<span class="badges">${t.seen ? '<span class="tag need">ยังไม่มีทีมแก้</span>' : ""}${seenTag(t)}${patchTag(t.m)}</span>` : ""}</button>
+      <button type="button" class="head" data-team="${esc(t.id)}" aria-expanded="${open}" aria-controls="det-${esc(t.id)}">${rk}${mons}${t.seen || t.hit || t.use || patchTag(t.m) ? `<span class="badges">${t.seen || t.hit ? '<span class="tag need">ยังไม่มีทีมแก้</span>' : ""}${t.side === "atk" && t.use ? rateTag("ชนะ", t.useW, t.use) : ""}${seenTag(t)}${patchTag(t.m)}</span>` : ""}</button>
       ${open ? `<div class="det" id="det-${esc(t.id)}"><p class="nodata"><img class="nd-art" src="img/art/sleep.webp" alt="" width="56" height="44">${msg} ถ้าเคยตีชนะ ส่งภาพหน้าจอมาได้เลย</p>
         <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<a class="link-btn" href="${FORM_URL}" target="_blank" rel="noopener">📤 ส่งข้อมูลทีมนี้</a><button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์</button></div></div>` : ""}</article>`;
     }
@@ -387,7 +406,7 @@
     }
     return `<article class="team has side-${t.side}" id="t-${esc(t.id)}">
       <button type="button" class="head" data-team="${esc(t.id)}" aria-expanded="${open}" aria-controls="det-${esc(t.id)}">${rk}${mons}
-        ${previewRow(t, mus)}<span class="badges"><span class="tag">${label}</span>${t.side === "atk" && t.wins ? `<span class="tag seen">🏆 ชนะในสงคราม ${t.wins} ครั้ง</span>` : ""}${seenTag(t)}${myBadge}${patchTag(t.m)}</span></button>
+        ${previewRow(t, mus)}<span class="badges"><span class="tag">${label}</span>${t.side === "atk" && t.use ? rateTag(t.use >= MIN_N ? "ทีมนี้ชนะ" : "🏆 ชนะ", t.useW, t.use) : ""}${seenTag(t)}${myBadge}${patchTag(t.m)}</span></button>
       ${open ? detailHTML(t) : ""}</article>`;
   }
 
@@ -434,22 +453,26 @@
     const most = [...defs].sort((a, b) => b.mus.length - a.mus.length || (a.rank ?? 1e9) - (b.rank ?? 1e9)).slice(0, 5);
     const decks = most.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span><span class="tag">${t.mus.length} ทีมแก้</span></a>`).join("");
     // เด็คที่เจอบ่อยแต่ยังไม่มีทีมแก้ (ให้สมาชิกช่วยกันหา)
-    const need = TEAMS.def.filter((t) => !t.mus.length && t.base === state.base && (t.seen || t.swlens))
+    const need = TEAMS.def.filter((t) => !t.mus.length && t.base === state.base && (t.seen || t.hit || t.swlens))
       .sort((a, b) => (b.seen || 0) - (a.seen || 0) || (a.rank ?? 1e9) - (b.rank ?? 1e9)).slice(0, 8);
-    const needHTML = need.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span><span class="tag">${t.seen ? `เจอ ${t.seen} ครั้ง` : "ยอดนิยม"}</span></a>`).join("");
+    const needHTML = need.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span><span class="tag">${t.hit ? `ตี ${t.hit} ครั้ง ยังไม่แตก` : t.seen ? `เจอ ${t.seen} ครั้ง` : "ยอดนิยม"}</span></a>`).join("");
     // ข้อมูลตามปี
     const yrs = {};
     MUS.forEach((x) => { const y = x.date ? String(Number(x.date.slice(0, 4)) + 543) : "ไม่ระบุ"; yrs[y] = (yrs[y] || 0) + 1; });
     const ymax = Math.max(1, ...Object.values(yrs));
     const years = Object.entries(yrs).sort((a, b) => a[0].localeCompare(b[0])).map(([y, n]) => `<div class="st-bar"><span class="st-y">${y === "ไม่ระบุ" ? y : "พ.ศ. " + y}</span><span class="st-track"><span style="width:${Math.max(8, (n / ymax) * 100)}%"></span></span><b>${n}</b></div>`).join("");
     const deckRow = (t, tag) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span><span class="tag">${tag}</span></a>`;
-    const topSeen = TEAMS.def.filter((t) => t.base === state.base && t.hit).sort((a, b) => b.hit - a.hit).slice(0, 10)
-      .map((t) => deckRow(t, `เจอ ${t.hit} · ชนะ ${t.hitW}${t.mus.length ? "" : " · ยังไม่มีทีมแก้"}`)).join("");
-    const hardHTML = TEAMS.def.filter((t) => t.base === state.base && t.hard).sort((a, b) => a.hitW / a.hit - b.hitW / b.hit).map((t) => deckRow(t, `ชนะ ${t.hitW}/${t.hit}`)).join("");
+    const pct = (w, n) => Math.round((w / n) * 100);
+    const topSeen = TEAMS.def.filter((t) => t.base === state.base && t.hit).sort((a, b) => b.hitW - a.hitW || b.hit - a.hit).slice(0, 10)
+      .map((t) => deckRow(t, `ตีแตก ${t.hitW} · ใช้ ${t.hit} ครั้ง${t.hit >= MIN_N ? ` · ${pct(t.hitW, t.hit)}%` : ""}${t.mus.length ? "" : " · ยังไม่มีทีมแก้"}`)).join("");
+    const hardHTML = TEAMS.def.filter((t) => t.base === state.base && t.hard).sort((a, b) => a.hitW / a.hit - b.hitW / b.hit).map((t) => deckRow(t, `เราตีชนะ ${pct(t.hitW, t.hit)}% (${t.hitW}/${t.hit})`)).join("");
+    const trustHTML = TEAMS.atk.filter((t) => t.base === state.base && t.use >= MIN_N).sort((a, b) => b.useW / b.use - a.useW / a.use || b.use - a.use).slice(0, 10)
+      .map((t) => deckRow(t, `ชนะ ${pct(t.useW, t.use)}% (${t.useW}/${t.use})`)).join("");
     const roundHTML = ROUNDS.slice(0, 12).map((r) => `<div class="st-round"><b>${esc(thDate(r.date))}</b><span>ตี ${r.n} ครั้ง · ชนะ ${r.w} (${Math.round((r.w / r.n) * 100)}%) · เจอ ${r.decks} เด็ค</span></div>`).join("");
     $("#list").innerHTML = `
       ${roundHTML ? `<h2 class="sec">สรุปสงครามรายรอบ (กิลด์เรา)</h2><div class="st-list">${roundHTML}</div>` : ""}
-      ${topSeen ? `<h2 class="sec">เด็คที่เจอบ่อยที่สุด บ้าน ${state.base}★ (${RECENT_DAYS} วันล่าสุด)</h2><div class="st-list">${topSeen}</div>` : ""}
+      ${topSeen ? `<h2 class="sec">เด็คที่ศัตรูวางบ่อยที่สุด บ้าน ${state.base}★ (${RECENT_DAYS} วันล่าสุด)</h2><div class="st-list">${topSeen}</div>` : ""}
+      ${trustHTML ? `<h2 class="sec">ทีมตีที่ไว้ใจได้ บ้าน ${state.base}★ (ใช้ตี ${MIN_N} ครั้งขึ้นไป เรียงตาม % ชนะ)</h2><div class="st-list">${trustHTML}</div>` : ""}
       ${hardHTML ? `<h2 class="sec">🧱 บ้านแข็ง บ้าน ${state.base}★ (โดนตี 5 ครั้งขึ้นไป ชนะไม่ถึงครึ่ง)</h2><div class="st-list">${hardHTML}</div>` : ""}
       <h2 class="sec">ข้อมูลทีมแก้</h2>
       <div class="st-grid">${box(MUS.length, "คู่ทีมตีชนะ")}${box(defs.length, "เด็คตั้งรับที่มีทีมแก้")}${box(`${rankedDef}/${totalRankedDef}`, "เด็คอันดับ SWLens ที่มีทีมแก้")}${box(latest ? thDate(latest) : "-", "ข้อมูลล่าสุดตีเมื่อ")}</div>

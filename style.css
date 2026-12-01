@@ -448,3 +448,11 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 .gc-h{flex-wrap:wrap;row-gap:2px}
 .gc-h b{white-space:normal;overflow:visible;text-overflow:clip}
 .els{flex-wrap:wrap}
+
+/* ป้ายเปอร์เซ็นต์ชนะ: เขียว ≥70% · ทอง 50–69% · แดง <50% · เทา = ข้อมูลยังไม่ถึง 5 ครั้ง */
+.rate.good{color:#0d2412;background:#7ddc8a;border-color:#7ddc8a;font-weight:700}
+.rate.mid{color:#1d1408;background:#e9c46a;border-color:#e9c46a;font-weight:700}
+.rate.bad{color:#fff;background:#8f2a27;border-color:#e0605c;font-weight:700}
+.tag.rate.few{background:#2a1d12;border-color:#a88440;color:#f6d88a}
+.wl.rate.few{background:#e9c46a;color:#1d1408}
+.wl.rate{white-space:nowrap}
