@@ -18,7 +18,7 @@ SET = {1: "Energy", 2: "Guard", 3: "Swift", 4: "Blade", 5: "Rage", 6: "Focus", 7
 FOUR = {3, 5, 8, 10, 11, 13, 17, 18}  # ชุด 4 ชิ้น
 EFF = {1: "HP", 2: "HP%", 3: "ATK", 4: "ATK%", 5: "DEF", 6: "DEF%", 8: "SPD", 9: "CR", 10: "CD", 11: "RES", 12: "ACC"}
 try:
-    BASE_CR_ACC = json.load(open(os.path.join(ROOT, "tools", "base_cr_acc.json")))
+    BASE_CR_ACC = json.load(open(os.path.join(D, "base_cr_acc.json")))
 except Exception:
     BASE_CR_ACC = {}
 BKK = datetime.timezone(datetime.timedelta(hours=7))
@@ -95,7 +95,7 @@ def rune_summary(unit):
             slots[r["slot_no"] - 1] = SET.get(r["set_id"], str(r["set_id"]))
     cra = BASE_CR_ACC.get(str(unit.get("unit_master_id")))
     base = {"hp": base_hp, "atk": base_atk, "def": base_def, "spd": base_spd, "res": unit.get("resist", 15), "cd": 50}
-    if cra:  # CRI Rate / แม่นยำพื้นฐาน เกมไม่ส่งมาในรีเพลย์ ใช้ตาราง tools/base_cr_acc.json (ไม่มี = แสดงเฉพาะค่าที่บวก)
+    if cra:  # CRI Rate / แม่นยำพื้นฐาน เกมไม่ส่งมาในรีเพลย์ ใช้ตาราง data/base_cr_acc.json (ไม่มี = แสดงเฉพาะค่าที่บวก)
         base["cr"], base["acc"] = cra
     return {"sets": [SET.get(s, str(s)) for s in full], "main": [mains.get(2, "-"), mains.get(4, "-"), mains.get(6, "-")], "st": st, "n": len(runes),
             "slots": slots, "base": base, "lv": unit.get("unit_level"), "cls": unit.get("class"), "art": arts, "sk": unit.get("skills") or []}

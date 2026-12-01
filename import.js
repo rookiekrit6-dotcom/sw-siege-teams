@@ -3,6 +3,7 @@
    - อ่านไฟล์ในเครื่องเท่านั้น ไม่ส่งไฟล์ไปที่ไหน (ไฟล์มีรหัสเข้าเกม ห้ามแชร์)
    - รีเพลย์สงครามที่ "ตีชนะ" → data/matchups.json (ทีมตี ทีมตั้งรับ รูน SPD และเทิร์นแรกกดสกิลอะไร)
    - เด็คตั้งรับของกิลด์ศัตรูที่กดดู → data/sightings.json (นับจำนวนครั้งที่เจอ)
+   - หน้าบันทึกการต่อสู้ของกิลด์ → data/history.json (สมุดบันทึกการตี แพ้/ชนะทุกครั้ง ใช้เรียงลำดับและทำสถิติ)
    - มอนที่เว็บยังไม่มี → data/monsters.json (ชื่ออังกฤษ + ไอคอนจาก SWARFARM, ชื่อไทยใส่ใน data/th_names.json)
    ไม่เก็บชื่อผู้เล่นหรือชื่อกิลด์ ไม่นำเข้าเด็คของกิลด์ตัวเองและหน้าทดลองต่อสู้ */
 (() => {
@@ -38,6 +39,7 @@
     else if (o && typeof o === "object") { yield o; for (const v of Object.values(o)) yield* walk(v); }
   }
 
+  let BASE_CR_ACC = {};
   /* ---------- รูน (เหมือนเลขสีเขียวในเกม) ---------- */
   function runeSummary(unit) {
     let runes = unit.runes || [];
@@ -71,7 +73,18 @@
       res: (tot[11] || 0) + 20 * cnt(7),
       acc: (tot[12] || 0) + 20 * cnt(6),
     };
-    return { sets: full.map((s) => SET[s] || String(s)), main: [mains[2] || "-", mains[4] || "-", mains[6] || "-"], st, n: runes.length };
+    // อาร์ติแฟค: ค่าหลัก (HP/ATK/DEF) นับรวมในเลขที่บวกเหมือนในเกม · ออปชันรองเก็บเป็น [รหัส, ค่า]
+    const art = [...(unit.artifacts || [])].sort((a, b) => (a.slot || 0) - (b.slot || 0)).map((a) => {
+      const pe = a.pri_effect || [0, 0], k = { 100: "hp", 101: "atk", 102: "def" }[pe[0]];
+      if (k) st[k] += pe[1];
+      return { t: a.type === 1 ? "el" : "ar", k: a.type === 1 ? a.attribute : a.unit_style, main: (k || "").toUpperCase(), v: pe[1], sub: (a.sec_effects || []).map((e) => [e[0], e[1]]) };
+    });
+    const slots = [null, null, null, null, null, null];
+    for (const r of runes) if (r.slot_no >= 1 && r.slot_no <= 6) slots[r.slot_no - 1] = SET[r.set_id] || String(r.set_id);
+    const base = { hp: bHp, atk: bAtk, def: bDef, spd: bSpd, res: unit.resist ?? 15, cd: 50 };
+    const cra = BASE_CR_ACC[String(unit.unit_master_id)]; // CRI Rate/แม่นยำพื้นฐาน เกมไม่ส่งมาในรีเพลย์ (ไม่มีในตาราง = การ์ดแสดงเฉพาะค่าที่บวก)
+    if (cra) { base.cr = cra[0]; base.acc = cra[1]; }
+    return { sets: full.map((s) => SET[s] || String(s)), main: [mains[2] || "-", mains[4] || "-", mains[6] || "-"], st, n: runes.length, slots, base, lv: unit.unit_level, cls: unit.class, art, sk: unit.skills || [] };
   }
 
   /* ---------- เทิร์นแรกของทีมตี (รวมเทิร์นพิเศษที่ได้ต่อทันที) ----------
@@ -113,8 +126,9 @@
 
   async function run(files) {
     $("#out").innerHTML = ""; $("#dl").innerHTML = "";
-    let mons, mu, sg, sw, th;
+    let mons, mu, sg, sw, th, hist;
     try {
+      [BASE_CR_ACC, hist] = await Promise.all([get("data/base_cr_acc.json", {}), get("data/history.json", { rows: [], seen: [] })]);
       [mons, mu, sg, sw, th] = await Promise.all([get("data/monsters.json"), get("data/matchups.json", { updated: "", matchups: [] }), get("data/sightings.json", { seen: [], decks: {} }), get("data/swarfarm.json"), get("data/th_names.json", {})]);
     } catch (e) {
       log(`<b class="bad">โหลดข้อมูลเว็บไม่ได้ (${esc(e.message)})</b> — ต้องเปิดหน้านี้จากเว็บที่ขึ้น GitHub แล้ว ไม่ใช่ดับเบิลคลิกไฟล์ในเครื่อง`);
@@ -140,6 +154,7 @@
 
     const baseType = new Map(), ridBase = new Map();
     const own = new Set();
+    const battleLogs = new Map(); // log_id → บันทึกการตีของกิลด์เรา (สำหรับสมุดบันทึก history.json)
     const replays = []; // {ref, atk ids, def ids, runes, j, date, win}
     const found = [];   // เด็คศัตรู {s, did, b, g, ms, date}
     let siegeId = null, nBlocks = 0;
@@ -169,7 +184,11 @@
         nBlocks++;
         // ประเภทฐานจริงจากเกม: base_type 3 = บ้าน 4★ · รีเพลย์ผูกกับฐานผ่านบันทึกการต่อสู้
         for (const x of resp.base_list || []) baseType.set(x.siege_id + "|" + x.base_number, x.base_type);
-        if (name === "GetGuildSiegeBattleLog") for (const L of resp.log_list || []) for (const e of (L && L.battle_log_list) || []) if (e.replay_rid_ref) ridBase.set("s" + e.replay_rid_ref, [e.siege_id + "|" + e.base_number, e.log_timestamp]);
+        if (name === "GetGuildSiegeBattleLog") for (const L of resp.log_list || []) for (const e of (L && L.battle_log_list) || []) {
+          if (e.replay_rid_ref) ridBase.set("s" + e.replay_rid_ref, [e.siege_id + "|" + e.base_number, e.log_timestamp]);
+          const v = e.view_battle_deck_info || [];
+          if (e.log_type === 1 && v.length === 2 && v[0].length === 3 && v[1].length === 3) battleLogs.set(e.log_id, e);
+        }
         const pi = resp.participation_info || {};
         if (pi.guild_id) own.add(pi.guild_id);
         if (pi.siege_id) siegeId = pi.siege_id;
@@ -275,17 +294,38 @@
       addS++;
     }
 
+    /* บันทึกการตีของกิลด์ (แพ้/ชนะทุกครั้ง) → history.json: [วันที่, รอบ, บ้าน, id ทีมตี, id ตั้งรับ, ชนะ] ไม่เก็บชื่อ */
+    const hSeen = new Set(hist.seen || []);
+    hist.rows = hist.rows || [];
+    let addH = 0;
+    for (const [lid, e] of [...battleLogs].sort((a, b) => a[0] - b[0])) {
+      if (hSeen.has(lid)) continue;
+      if ([...e.view_battle_deck_info[0], ...e.view_battle_deck_info[1]].some((m) => !m)) continue; // เด็ควางมอนไม่ครบ 3 ตัว
+      const ak = e.view_battle_deck_info[0].map(nameOf), dk = e.view_battle_deck_info[1].map(nameOf);
+      if (ak.includes(null) || dk.includes(null)) continue;
+      const bty = baseType.get(e.siege_id + "|" + e.base_number);
+      const base = bty !== undefined ? (bty === 3 ? "4" : "5") : e.view_battle_deck_info[1].every((m) => stars(m) <= 4) ? "4" : "5";
+      hist.rows.push([bkkDate(e.log_timestamp), e.siege_id, base, ak.map((k) => mons[k].id), dk.map((k) => mons[k].id), e.win_lose === 1 ? 1 : 0]);
+      hSeen.add(lid); addH++;
+    }
+    hist.rows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : (a[1] || 0) - (b[1] || 0)));
+
     /* สรุป */
     log(`รีเพลย์สงครามในไฟล์ <b>${replays.length}</b> · <b class="good">เพิ่มทีมตีใหม่ ${addM}</b> · นับเกมเพิ่มให้ทีมเดิม ${addG} · แพ้ (ไม่เก็บ) ${lost} · มีอยู่แล้ว ${dup}`);
     log(`เด็คตั้งรับที่เจอ <b>${found.length}</b> · <b class="good">นับเพิ่ม ${addS}</b> · ของกิลด์ตัวเอง (ไม่เก็บ) ${ownN}`);
+    log(`บันทึกการตีของกิลด์ในไฟล์ <b>${battleLogs.size}</b> ครั้ง · <b class="good">เพิ่มเข้าสมุดบันทึก ${addH}</b> · สะสมทั้งหมด ${hist.rows.length} ครั้ง`);
     if (addM || addG) log(`บ้านที่ตี: ${(($("#baseSel") || {}).value || "auto") === "auto" ? `อัตโนมัติ (รู้บ้านจริงจากเกม ${nReal} เกม · ที่เหลือดูจากดาวมอนตั้งรับ)` : "บ้าน " + $("#baseSel").value + "★ ทุกเกม"}`);
     if (newMons.length) log(`มอนใหม่ ${newMons.length} ตัว: ${newMons.map((k) => esc(k) + (mons[k].th_pending ? " <small>(ยังไม่มีชื่อไทย)</small>" : "")).join(", ")}`);
     if (missing.size) log(`<b class="bad">ไม่รู้จักมอนรหัส</b> ${[...missing].join(", ")} — มอนใหม่มาก อัปเดต data/swarfarm.json ก่อน`);
-    if (!replays.length && !found.length) log('<b class="bad">ไม่มีรีเพลย์หรือเด็คศัตรูเลย</b> — ในเกมต้องกด ▶ ดูรีเพลย์ หรือกดเข้าไปดูฐานศัตรู ตอนที่ SWEX เปิด Proxy อยู่');
+    if (!replays.length && !found.length && !battleLogs.size) log('<b class="bad">ไม่มีรีเพลย์หรือเด็คศัตรูเลย</b> — ในเกมต้องกด ▶ ดูรีเพลย์ หรือกดเข้าไปดูฐานศัตรู ตอนที่ SWEX เปิด Proxy อยู่');
 
     const out = [];
     if (addM || addG) { mu.updated = today(); out.push(["matchups.json", JSON.stringify(mu, null, 1)]); }
     if (addS) { sg.seen = [...seen].sort(); sg.updated = today(); out.push(["sightings.json", JSON.stringify(sg, null, 1)]); }
+    if (addH) {
+      hist.seen = [...hSeen].sort((a, b) => a - b); hist.updated = today();
+      out.push(["history.json", `{"updated":${JSON.stringify(hist.updated)},\n"rows":[\n${hist.rows.map((r) => JSON.stringify(r)).join(",\n")}\n],\n"seen":${JSON.stringify(hist.seen)}}\n`]);
+    }
     if (newMons.length) out.push(["monsters.json", JSON.stringify(mons)]);
     if (!out.length) { log("ไม่มีอะไรใหม่ ไม่ต้องอัปโหลด"); return; }
     $("#dl").innerHTML = `<p><b>ขั้นต่อไป:</b> กดดาวน์โหลดทุกไฟล์ด้านล่าง แล้วอัปโหลดเข้าโฟลเดอร์ <code>data</code> ใน GitHub ทับไฟล์เดิม</p>` +
