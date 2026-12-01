@@ -306,11 +306,39 @@
   function runeCard(r) {
     if (r.img) return `<figure${r.w ? ' class="wide"' : ""}><img src="${esc(r.img)}" alt="รูน ${esc(monName(r.m))}" loading="eager" decoding="async" width="${r.w || 720}" height="${r.h || 361}"><figcaption>${esc(monName(r.m))}${r.spd ? ` · SPD +${r.spd}` : ""}</figcaption></figure>`;
     const rs = r.rs || {}, st = rs.st || {};
+    if (rs.slots && rs.base) return gameCard(r);
     const row = (l, v, pre = "+") => (v ? `<span><i>${l}</i>${pre}${v}</span>` : "");
     return `<div class="rcard"><div class="rc-head">${monHTML(r.m)}<div><b>${(rs.sets || []).map(runeSet).join(" ") || "ไม่ครบชุด"}</b>
       <small>ช่อง 2/4/6: ${esc((rs.main || []).join(" / "))}</small></div></div>
       <div class="rc-st">${row("SPD", st.spd)}${row("HP", st.hp)}${row("ATK", st.atk)}${row("DEF", st.def)}${row("CR", st.cr)}${row("CD", st.cd)}${row("RES", st.res)}${row("ACC", st.acc)}</div>
       <small class="rc-note">ค่าที่บวกจากรูน${rs.n && rs.n < 6 ? ` · ใส่รูน ${rs.n}/6` : ""}</small></div>`;
+  }
+  // การ์ดรูนแบบหน้าจอในเกม (วาดจากข้อมูล SWEX): ตารางค่าพื้นฐาน +ค่าจากรูน/อาร์ติแฟค · วงรูน 6 ช่อง · อาร์ติแฟค 2 ชิ้น
+  const ART_EL = { 1: "water", 2: "fire", 3: "wind", 4: "light", 5: "dark" }, ART_ST = { 1: "โจมตี", 2: "ป้องกัน", 3: "HP", 4: "สนับสนุน" };
+  const EL_TH2 = { fire: "ไฟ", water: "น้ำ", wind: "ลม", light: "แสง", dark: "มืด" };
+  const ART_SUB = { 200: "ATK เพิ่มตาม HP ที่เสีย สูงสุด {}%", 201: "DEF เพิ่มตาม HP ที่เสีย สูงสุด {}%", 202: "SPD เพิ่มตาม HP ที่เสีย สูงสุด {}%", 203: "SPD ขณะติดสถานะทำอะไรไม่ได้ +{}%",
+    204: "ผลบัฟ ATK +{}%", 205: "ผลบัฟ DEF +{}%", 206: "ผลบัฟ SPD +{}%", 207: "ผลบัฟ CRI Rate +{}%", 208: "ดาเมจโต้กลับ +{}%", 209: "ดาเมจโจมตีร่วม +{}%", 210: "ดาเมจระเบิด +{}%", 211: "ดาเมจสะท้อน +{}%",
+    212: "ดาเมจโจมตีบดขยี้ +{}%", 213: "ดาเมจที่ได้รับขณะทำอะไรไม่ได้ -{}%", 214: "CRI Dmg ที่ได้รับ -{}%", 215: "ดูดเลือด +{}%", 216: "HP ตอนฟื้นคืนชีพ +{}%", 217: "เกจโจมตีตอนฟื้นคืนชีพ +{}%",
+    218: "ดาเมจเพิ่ม {}% ของ HP", 219: "ดาเมจเพิ่ม {}% ของ ATK", 220: "ดาเมจเพิ่ม {}% ของ DEF", 221: "ดาเมจเพิ่ม {}% ของ SPD", 222: "CRI Dmg สูงสุด +{}% ยิ่ง HP ศัตรูเหลือมาก", 223: "CRI Dmg สูงสุด +{}% ยิ่ง HP ศัตรูเหลือน้อย",
+    224: "CRI Dmg สกิลเป้าเดี่ยวในเทิร์นตัวเอง +{}%", 225: "ดาเมจโต้กลับ/โจมตีร่วม +{}%", 226: "ผลบัฟ ATK/DEF +{}%",
+    300: "ดาเมจใส่ธาตุไฟ +{}%", 301: "ดาเมจใส่ธาตุน้ำ +{}%", 302: "ดาเมจใส่ธาตุลม +{}%", 303: "ดาเมจใส่ธาตุแสง +{}%", 304: "ดาเมจใส่ธาตุมืด +{}%",
+    305: "ดาเมจที่ได้รับจากธาตุไฟ -{}%", 306: "ดาเมจที่ได้รับจากธาตุน้ำ -{}%", 307: "ดาเมจที่ได้รับจากธาตุลม -{}%", 308: "ดาเมจที่ได้รับจากธาตุแสง -{}%", 309: "ดาเมจที่ได้รับจากธาตุมืด -{}%",
+    400: "CRI Dmg สกิล 1 +{}%", 401: "CRI Dmg สกิล 2 +{}%", 402: "CRI Dmg สกิล 3 +{}%", 403: "CRI Dmg สกิล 4 +{}%", 404: "ฟื้นฟูสกิล 1 +{}%", 405: "ฟื้นฟูสกิล 2 +{}%", 406: "ฟื้นฟูสกิล 3 +{}%",
+    407: "แม่นยำสกิล 1 +{}%", 408: "แม่นยำสกิล 2 +{}%", 409: "แม่นยำสกิล 3 +{}%", 410: "CRI Dmg สกิล 3/4 +{}%", 411: "CRI Dmg การโจมตีครั้งแรก +{}%" };
+  function gameCard(r) {
+    const rs = r.rs, st = rs.st || {}, b = rs.base || {}, v = MON[r.m] || {};
+    const two = (l, k) => `<div class="gr"><i>${l}</i><b>${b[k] || 0}</b><em>${st[k] ? "+" + st[k] : ""}</em></div>`;
+    const pc = (l, k) => `<div class="gr"><i>${l}</i><b>${b[k] == null ? "+" + (st[k] || 0) : b[k] + (st[k] || 0)}%</b><em></em></div>`;
+    const slot = (n, i) => `<span class="gs s${i + 1}${n ? "" : " empty"}" title="ช่อง ${i + 1}${n ? " · " + (RUNE_TH[n] || n) : " · ว่าง"}">${n ? `<img src="img/rune/${esc(n)}.webp" alt="${esc(RUNE_TH[n] || n)}" width="40" height="40" onerror="this.remove()">` : ""}</span>`;
+    const art = (a) => { const el = a.t === "el" ? ART_EL[a.k] : ""; return `<span class="ga ${a.t}" title="อาร์ติแฟค${a.t === "el" ? "ธาตุ" + (EL_TH2[el] || "") : "สาย" + (ART_ST[a.k] || "")}">${el ? `<img src="img/el/${el}.webp" alt="" width="22" height="22">` : `<u>${esc(ART_ST[a.k] || "?")}</u>`}<small>${esc(a.main)}</small></span>`; };
+    const artLine = (a) => `<p><b>อาร์ติแฟค${a.t === "el" ? "ธาตุ" + (EL_TH2[ART_EL[a.k]] || "") : "สาย" + (ART_ST[a.k] || "")}</b> (${esc(a.main)} +${a.v}): ${a.sub.map(([id, val]) => esc((ART_SUB[id] || "ออปชัน " + id + " {}").replace("{}", val))).join(" · ")}</p>`;
+    const arts = rs.art || [];
+    return `<div class="gcard">
+      <div class="gc-h">${v.el ? `<img src="img/el/${esc(v.el)}.webp" alt="" width="18" height="18">` : ""}<span>Lv.${rs.lv || 40}</span><b>${esc(monName(r.m))}</b><span class="gstar">${"★".repeat(rs.cls || 6)}</span></div>
+      <div class="gc-b"><div class="gc-l">${two("HP", "hp")}${two("ATK", "atk")}${two("DEF", "def")}${two("SPD", "spd")}<div class="gsep"></div>${pc("CRI Rate", "cr")}${pc("CRI Dmg", "cd")}${pc("ต้านทาน", "res")}${pc("แม่นยำ", "acc")}</div>
+      <div class="gc-r"><div class="garts">${arts.map(art).join("")}</div><div class="gwheel">${(rs.slots || []).map(slot).join("")}<img class="gmon" src="${esc(v.img || "")}" alt="" loading="lazy"></div></div></div>
+      <div class="gc-f"><b>${(rs.sets || []).map(runeSet).join(" ") || "ไม่ครบชุด"}</b><small>ช่อง 2/4/6: ${esc((rs.main || []).join(" / "))}${rs.n && rs.n < 6 ? ` · ใส่รูน ${rs.n}/6` : ""}</small></div>
+      ${arts.length ? `<details class="gc-art"><summary>ออปชันอาร์ติแฟค</summary>${arts.map(artLine).join("")}</details>` : ""}</div>`;
   }
 
   function detailHTML(t) {

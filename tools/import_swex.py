@@ -17,6 +17,10 @@ SET = {1: "Energy", 2: "Guard", 3: "Swift", 4: "Blade", 5: "Rage", 6: "Focus", 7
        20: "Determination", 21: "Enhance", 22: "Accuracy", 23: "Tolerance", 24: "Seal", 25: "Intangible", 99: "Immemorial"}
 FOUR = {3, 5, 8, 10, 11, 13, 17, 18}  # ชุด 4 ชิ้น
 EFF = {1: "HP", 2: "HP%", 3: "ATK", 4: "ATK%", 5: "DEF", 6: "DEF%", 8: "SPD", 9: "CR", 10: "CD", 11: "RES", 12: "ACC"}
+try:
+    BASE_CR_ACC = json.load(open(os.path.join(ROOT, "tools", "base_cr_acc.json")))
+except Exception:
+    BASE_CR_ACC = {}
 BKK = datetime.timezone(datetime.timedelta(hours=7))
 
 
@@ -76,7 +80,25 @@ def rune_summary(unit):
         "res": tot.get(11, 0) + 20 * full.count(7),
         "acc": tot.get(12, 0) + 20 * full.count(6),
     }
-    return {"sets": [SET.get(s, str(s)) for s in full], "main": [mains.get(2, "-"), mains.get(4, "-"), mains.get(6, "-")], "st": st, "n": len(runes)}
+    # อาร์ติแฟค: ค่าหลัก (HP/ATK/DEF) นับรวมในเลขสีเขียวเหมือนในเกม · ออปชันรองเก็บเป็น [รหัส, ค่า]
+    arts = []
+    for a in sorted(unit.get("artifacts") or [], key=lambda a: a.get("slot", 0)):
+        pe = a.get("pri_effect") or [0, 0]
+        k = {100: "hp", 101: "atk", 102: "def"}.get(pe[0])
+        if k:
+            st[k] += pe[1]
+        arts.append({"t": "el" if a.get("type") == 1 else "ar", "k": a.get("attribute") if a.get("type") == 1 else a.get("unit_style"),
+                     "main": (k or "").upper(), "v": pe[1], "sub": [[e[0], e[1]] for e in a.get("sec_effects") or []]})
+    slots = [None] * 6
+    for r in runes:
+        if 1 <= r["slot_no"] <= 6:
+            slots[r["slot_no"] - 1] = SET.get(r["set_id"], str(r["set_id"]))
+    cra = BASE_CR_ACC.get(str(unit.get("unit_master_id")))
+    base = {"hp": base_hp, "atk": base_atk, "def": base_def, "spd": base_spd, "res": unit.get("resist", 15), "cd": 50}
+    if cra:  # CRI Rate / แม่นยำพื้นฐาน เกมไม่ส่งมาในรีเพลย์ ใช้ตาราง tools/base_cr_acc.json (ไม่มี = แสดงเฉพาะค่าที่บวก)
+        base["cr"], base["acc"] = cra
+    return {"sets": [SET.get(s, str(s)) for s in full], "main": [mains.get(2, "-"), mains.get(4, "-"), mains.get(6, "-")], "st": st, "n": len(runes),
+            "slots": slots, "base": base, "lv": unit.get("unit_level"), "cls": unit.get("class"), "art": arts, "sk": unit.get("skills") or []}
 
 
 SKILL_NOTE = "action_data: [ลำดับ, ชนิด(0=กดสกิล), สกิล(0=S1), ตัวเรา(0-2 ตามช่อง), เป้า(0-2 ฝั่งเรา, 3-5 ศัตรูตามช่อง), ?, สุ่ม]"
@@ -153,6 +175,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("logs", nargs="+")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--refresh", action="store_true", help="คำนวณข้อมูลรูนของคู่ที่มีอยู่แล้วใหม่จาก log (ใช้เมื่อเพิ่มช่องข้อมูล)")
     ap.add_argument("--practice", action="store_true", help="นำเข้ารีเพลย์หน้าทดลองต่อสู้ด้วย (ปกติข้าม)")
     a = ap.parse_args()
     mons = json.load(open(os.path.join(D, "monsters.json"), encoding="utf-8"))
@@ -206,6 +229,18 @@ def main():
                         replays[ref].update(siege=True, win=win, j=j,
                                             date=datetime.datetime.fromtimestamp(resp.get("tvalue") or 0, BKK).date().isoformat())
     data = json.load(open(os.path.join(D, "matchups.json"), encoding="utf-8"))
+    refreshed = 0
+    if a.refresh:
+        for x in data["matchups"]:
+            ref = x.get("ref")
+            if x.get("src") != "swex" or ref not in runes:
+                continue
+            summ = {by_fam.get(fam(mid)): s for mid, s in runes[ref]}
+            for r in x.get("runes") or []:
+                if r.get("rs") and r["m"] in summ:
+                    r["rs"], r["spd"] = summ[r["m"]], summ[r["m"]]["st"]["spd"]
+            refreshed += 1
+        print("คำนวณรูนใหม่", refreshed, "คู่")
     have = {r for x in data["matchups"] for r in ([x.get("ref")] + (x.get("refs") or [])) if r}
     n = 1 + max([int(x["id"][1:]) for x in data["matchups"] if x["id"][1:].isdigit()] or [0])
     today = datetime.date.today().isoformat()
@@ -286,7 +321,7 @@ def main():
         print("เพิ่มมอนใหม่:", ", ".join(f"{k} ({mons[k]['en']}){' ← ยังไม่มีชื่อไทย' if mons[k].get('th_pending') else ''}" for k in new_mons))
         if not a.dry:
             open(os.path.join(D, "monsters.json"), "w", encoding="utf-8").write(json.dumps(mons, ensure_ascii=False, separators=(",", ":")))
-    if added and not a.dry:
+    if (added or refreshed) and not a.dry:
         data["updated"] = today
         json.dump(data, open(os.path.join(D, "matchups.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
