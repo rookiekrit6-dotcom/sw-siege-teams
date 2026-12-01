@@ -26,6 +26,9 @@
     try { return new Date(bkk(iso)).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Bangkok" }); }
     catch (e) { return iso; }
   };
+  // ทีมที่ใช้มอนไม่ครบ 3 ตัว (เช่น ตี 2 ตัว): เติมช่องว่างให้เห็นชัด
+  const pad3 = (ms) => [...ms, ...Array(Math.max(0, 3 - ms.length)).fill(null)];
+  const EMPTY_MON = '<span class="m m0" title="ช่องว่าง (ไม่ใช้มอน)"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="52" height="52"><span class="nm">ว่าง</span></span>';
   const monHTML = (k, extra, extraHtml) => {
     const m = MON[k];
     const nm = monName(k), sp = nm.match(/^(.+?)\s*(\(.+\))$/);
@@ -270,7 +273,7 @@
     const rid = `${t.id}:${x.id}`;
     const open = state.runesOpen.has(rid);
     const spdOf = Object.fromEntries((x.runes || []).map((r) => [r.m, r.spd]));
-    const icons = x[otherSide].map((k) => monHTML(k, otherSide === "atk" && spdOf[k] ? `SPD +${spdOf[k]}` : "", otherSide === "atk" ? boxTag(k, spdOf[k]) : "")).join("");
+    const icons = pad3(x[otherSide]).map((k) => k === null ? EMPTY_MON : monHTML(k, otherSide === "atk" && spdOf[k] ? `SPD +${spdOf[k]}` : "", otherSide === "atk" ? boxTag(k, spdOf[k]) : "")).join("");
     const miss = BOX ? x.atk.filter((k) => !boxHas(k)) : [];
     const mine = BOX ? (miss.length ? `<span class="my-sum no">ขาด ${miss.length} ตัว</span>` : '<span class="my-sum ok">✓ มีครบ</span>') : "";
     const mySpd = BOX && t.side === "atk" ? `<div class="mu-line">ของคุณ: ${x.atk.map((k) => { const v = boxSpd(k); return `${esc(monName(k))} ${v === undefined ? "ไม่มี" : "+" + v}`; }).join(" · ")}</div>` : "";
@@ -351,7 +354,7 @@
   const seenTag = (t) => (t.seen ? `<span class="tag seen">👀 เจอในสงคราม ${t.seen} ครั้ง</span>` : "") + (t.hot ? '<span class="tag hot">🔥 มาแรง</span>' : "") + (t.hard ? `<span class="tag hard">🧱 บ้านแข็ง ชนะ ${t.hitW}/${t.hit}</span>` : "");
   function teamHTML(t) {
     const rk = "";
-    const mons = `<span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span>`;
+    const mons = `<span class="mons">${pad3(t.m).map((k) => (k === null ? EMPTY_MON : monHTML(k))).join("")}</span>`;
     const mus = musFor(t);
     const open = state.open.has(t.id);
     if (!mus.length) {

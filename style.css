@@ -422,3 +422,7 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 .gr i{white-space:nowrap}
 .gc-b{flex-wrap:nowrap}.gc-r{overflow:visible}
 @media (max-width:380px){.gs img{width:32px!important;height:32px!important}}
+
+/* ช่องว่างของทีมที่ใช้มอนไม่ครบ 3 ตัว */
+.m.m0 img{border:2px dashed #7a6a55!important;background:transparent!important;box-shadow:none!important}
+.m.m0 .nm{color:#b9a88c!important;background:none!important;text-shadow:none!important}

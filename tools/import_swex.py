@@ -251,7 +251,8 @@ def main():
             continue
         if not rp.get("siege") and not a.practice:
             continue
-        if ref not in runes or len(runes[ref]) != 3:
+        na = len(rp["atk"])
+        if ref not in runes or na not in (2, 3) or len(runes[ref]) != na or not rp["def"]:
             skipped += 1
             continue
         keys = []
@@ -267,7 +268,9 @@ def main():
         if None in keys:
             skipped += 1
             continue
-        atk, dfn = keys[:3], keys[3:]
+        atk, dfn = keys[:na], keys[na:]
+        if na < 3 and rp.get("siege"):  # ทีมตี 2 ตัว: ยังไม่ทำไกด์เทิร์นแรก (ลำดับช่องในรีเพลย์ไม่แน่นอน)
+            rp["j"] = {"action_data": []}
         if rp.get("siege") and rp.get("win") != 1:
             skipped += 1
             continue

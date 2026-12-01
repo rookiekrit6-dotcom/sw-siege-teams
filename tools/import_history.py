@@ -32,7 +32,7 @@ def main():
                 for L in resp.get("log_list") or []:
                     for e in (L.get("battle_log_list") or []) if isinstance(L, dict) else []:
                         v = e.get("view_battle_deck_info") or []
-                        if e.get("log_type") == 1 and len(v) == 2 and len(v[0]) == 3 and len(v[1]) == 3:
+                        if e.get("log_type") == 1 and len(v) == 2:
                             logs[e["log_id"]] = e
     new_mons = []
     def ids(ms):  # แปลงเป็น id หลักของมอนในเว็บ (ตัวเดียวกันทั้งร่างตื่น/ไม่ตื่น)
@@ -47,7 +47,10 @@ def main():
     added = 0
     for lid, e in sorted(logs.items()):
         if lid in seen: continue
-        atk, dfn = ids(e["view_battle_deck_info"][0]), ids(e["view_battle_deck_info"][1])
+        # ช่องว่าง (0) ตัดทิ้ง · ทีมตี 2 ตัวเก็บ (บางทีมตี 2 ตัวชนะได้) · ทีมตีตัวเดียว = เข้าไปโยน ไม่เก็บ
+        am, dm = [m for m in e["view_battle_deck_info"][0] if m], [m for m in e["view_battle_deck_info"][1] if m]
+        if len(am) < 2 or not dm: continue
+        atk, dfn = ids(am), ids(dm)
         if None in atk or None in dfn: continue
         bt = btype.get((e.get("siege_id"), e.get("base_number")), btype.get(e.get("base_number")))
         stars = {v["id"]: v.get("s") or 9 for v in mons.values()}

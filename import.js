@@ -187,7 +187,7 @@
         if (name === "GetGuildSiegeBattleLog") for (const L of resp.log_list || []) for (const e of (L && L.battle_log_list) || []) {
           if (e.replay_rid_ref) ridBase.set("s" + e.replay_rid_ref, [e.siege_id + "|" + e.base_number, e.log_timestamp]);
           const v = e.view_battle_deck_info || [];
-          if (e.log_type === 1 && v.length === 2 && v[0].length === 3 && v[1].length === 3) battleLogs.set(e.log_id, e);
+          if (e.log_type === 1 && v.length === 2) battleLogs.set(e.log_id, e);
         }
         const pi = resp.participation_info || {};
         if (pi.guild_id) own.add(pi.guild_id);
@@ -239,8 +239,10 @@
       seenRef.add(rp.ref);
       if (rp.win !== 1) { lost++; continue; }
       const keys = [...rp.atk, ...rp.def].map(nameOf);
-      if (keys.includes(null) || keys.length !== 6 || rp.runes.length !== 3) continue;
-      const atk = keys.slice(0, 3), def = keys.slice(3);
+      const na = rp.atk.length;
+      if (keys.includes(null) || na < 2 || na > 3 || rp.def.length < 1 || rp.runes.length !== na) continue;
+      const atk = keys.slice(0, na), def = keys.slice(na);
+      if (na < 3) rp.moves = () => []; // ทีมตี 2 ตัว: ยังไม่ทำไกด์เทิร์นแรก (ลำดับช่องในรีเพลย์ไม่แน่นอน)
       const sel = ($("#baseSel") || {}).value || "auto";
       const rb = ridBase.get(rp.ref), bty = rb ? baseType.get(rb[0]) : undefined;
       const real = bty !== undefined && sel === "auto";
@@ -300,11 +302,13 @@
     let addH = 0;
     for (const [lid, e] of [...battleLogs].sort((a, b) => a[0] - b[0])) {
       if (hSeen.has(lid)) continue;
-      if ([...e.view_battle_deck_info[0], ...e.view_battle_deck_info[1]].some((m) => !m)) continue; // เด็ควางมอนไม่ครบ 3 ตัว
-      const ak = e.view_battle_deck_info[0].map(nameOf), dk = e.view_battle_deck_info[1].map(nameOf);
+      // ช่องว่าง (0) ตัดทิ้ง · ทีมตี 2 ตัวเก็บ · ทีมตีตัวเดียว = เข้าไปโยน ไม่เก็บ
+      const am = e.view_battle_deck_info[0].filter(Boolean), dm = e.view_battle_deck_info[1].filter(Boolean);
+      if (am.length < 2 || !dm.length) continue;
+      const ak = am.map(nameOf), dk = dm.map(nameOf);
       if (ak.includes(null) || dk.includes(null)) continue;
       const bty = baseType.get(e.siege_id + "|" + e.base_number);
-      const base = bty !== undefined ? (bty === 3 ? "4" : "5") : e.view_battle_deck_info[1].every((m) => stars(m) <= 4) ? "4" : "5";
+      const base = bty !== undefined ? (bty === 3 ? "4" : "5") : dm.every((m) => stars(m) <= 4) ? "4" : "5";
       hist.rows.push([bkkDate(e.log_timestamp), e.siege_id, base, ak.map((k) => mons[k].id), dk.map((k) => mons[k].id), e.win_lose === 1 ? 1 : 0]);
       hSeen.add(lid); addH++;
     }
