@@ -456,3 +456,12 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 .tag.rate.few{background:#2a1d12;border-color:#a88440;color:#f6d88a}
 .wl.rate.few{background:#e9c46a;color:#1d1408}
 .wl.rate{white-space:nowrap}
+
+/* ข้อความแจ้ง (เช่น คัดลอกลิงก์แล้ว) ต้องอยู่เหนือแถบแผนตี */
+.toast{z-index:60}
+/* ปุ่มดูทีมแก้เพิ่ม */
+.more-btn{display:block;width:100%;margin:8px 0 4px;padding:10px;border-radius:10px;border:1px dashed #a88440;background:#2a1d12;color:#f6d88a;font:inherit;font-weight:700;cursor:pointer}
+/* ป้ายในวงอาร์ติแฟค: ไม่ล้นวง */
+.ga{overflow:hidden}
+.ga u{font-size:.42rem;letter-spacing:-.02em;white-space:nowrap;max-width:30px}
+.toast{white-space:nowrap;max-width:calc(100vw - 24px)}

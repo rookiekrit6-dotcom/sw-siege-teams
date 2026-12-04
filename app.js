@@ -8,12 +8,13 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const state = { mode: "def", q: "", el: "", data: "", base: (() => { try { return localStorage.getItem("base.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })(), season: "", pick: [], pq: "", pel: "", open: new Set(), runesOpen: new Set() };
+  const state = { mode: "def", q: "", el: "", data: "", base: (() => { try { return localStorage.getItem("base.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })(), season: "", pick: [], pq: "", pel: "", open: new Set(), runesOpen: new Set(), more: new Set() };
   let MON = {}, TEAMS = { def: [], atk: [] }, BY_ID = {}, UPDATED = "", SEASONS = [], MUS = [];
 
   /* ---------- helpers ---------- */
   const keyOf = (ms) => [...ms].sort().join("|");
   const RECENT_DAYS = 90; // สถิติ "เจอ/ชนะ" นับเฉพาะช่วงนี้นับจากวันล่าสุดในสมุดบันทึก ของเก่ายังเก็บอยู่ในไฟล์
+  const SHOW_FIRST = 5; // เด็คที่มีทีมแก้เยอะ โชว์ก่อนกี่ทีม ที่เหลือกด "ดูอีก N ทีม"
   const MIN_N = 5; // ต้องมีข้อมูลอย่างน้อยกี่ครั้งถึงจะโชว์เปอร์เซ็นต์ชนะ
   const pctOf = (w, n) => (n >= MIN_N ? w / n : -1); // ใช้เรียง: รายการที่ข้อมูลยังไม่พอไม่เอา % มาเทียบ
   let ROUNDS = [];
@@ -367,7 +368,9 @@
   function detailHTML(t) {
     const mus = musFor(t);
     const title = t.side === "atk" ? `ตีชนะทีมตั้งรับ ${mus.length} ทีม` : `ทีมตีที่ชนะเด็คนี้ ${mus.length} ทีม`;
-    return `<div class="det" id="det-${esc(t.id)}"><h3><img class="h3-art" src="img/art/cheer.webp" alt="" width="34" height="34">${title}</h3>${mus.map((x) => matchupHTML(t, x)).join("")}
+    const all = state.more.has(t.id), shown = all ? mus : mus.slice(0, SHOW_FIRST), rest = mus.length - shown.length;
+    return `<div class="det" id="det-${esc(t.id)}"><h3><img class="h3-art" src="img/art/cheer.webp" alt="" width="34" height="34">${title}</h3>${shown.map((x) => matchupHTML(t, x)).join("")}
+      ${rest > 0 ? `<button type="button" class="more-btn" data-more="${esc(t.id)}">ดูอีก ${rest} ทีม ▾</button>` : ""}
       <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์ทีมนี้</button></div></div>`;
   }
 
@@ -466,13 +469,13 @@
     const topSeen = TEAMS.def.filter((t) => t.base === state.base && t.hit).sort((a, b) => b.hitW - a.hitW || b.hit - a.hit).slice(0, 10)
       .map((t) => deckRow(t, `ตีแตก ${t.hitW} · ใช้ ${t.hit} ครั้ง${t.hit >= MIN_N ? ` · ${pct(t.hitW, t.hit)}%` : ""}${t.mus.length ? "" : " · ยังไม่มีทีมแก้"}`)).join("");
     const hardHTML = TEAMS.def.filter((t) => t.base === state.base && t.hard).sort((a, b) => a.hitW / a.hit - b.hitW / b.hit).map((t) => deckRow(t, `เราตีชนะ ${pct(t.hitW, t.hit)}% (${t.hitW}/${t.hit})`)).join("");
-    const trustHTML = TEAMS.atk.filter((t) => t.base === state.base && t.use >= MIN_N).sort((a, b) => b.useW / b.use - a.useW / a.use || b.use - a.use).slice(0, 10)
+    const trustHTML = TEAMS.atk.filter((t) => t.base === state.base && t.use >= MIN_N && t.useW / t.use >= 0.7).sort((a, b) => b.useW / b.use - a.useW / a.use || b.use - a.use).slice(0, 10)
       .map((t) => deckRow(t, `ชนะ ${pct(t.useW, t.use)}% (${t.useW}/${t.use})`)).join("");
     const roundHTML = ROUNDS.slice(0, 12).map((r) => `<div class="st-round"><b>${esc(thDate(r.date))}</b><span>ตี ${r.n} ครั้ง · ชนะ ${r.w} (${Math.round((r.w / r.n) * 100)}%) · เจอ ${r.decks} เด็ค</span></div>`).join("");
     $("#list").innerHTML = `
       ${roundHTML ? `<h2 class="sec">สรุปสงครามรายรอบ (กิลด์เรา)</h2><div class="st-list">${roundHTML}</div>` : ""}
       ${topSeen ? `<h2 class="sec">เด็คที่ศัตรูวางบ่อยที่สุด บ้าน ${state.base}★ (${RECENT_DAYS} วันล่าสุด)</h2><div class="st-list">${topSeen}</div>` : ""}
-      ${trustHTML ? `<h2 class="sec">ทีมตีที่ไว้ใจได้ บ้าน ${state.base}★ (ใช้ตี ${MIN_N} ครั้งขึ้นไป เรียงตาม % ชนะ)</h2><div class="st-list">${trustHTML}</div>` : ""}
+      ${trustHTML ? `<h2 class="sec">ทีมตีที่ไว้ใจได้ บ้าน ${state.base}★ (ใช้ตี ${MIN_N} ครั้งขึ้นไป ชนะ 70% ขึ้นไป)</h2><div class="st-list">${trustHTML}</div>` : ""}
       ${hardHTML ? `<h2 class="sec">🧱 บ้านแข็ง บ้าน ${state.base}★ (โดนตี 5 ครั้งขึ้นไป ชนะไม่ถึงครึ่ง)</h2><div class="st-list">${hardHTML}</div>` : ""}
       <h2 class="sec">ข้อมูลทีมแก้</h2>
       <div class="st-grid">${box(MUS.length, "คู่ทีมตีชนะ")}${box(defs.length, "เด็คตั้งรับที่มีทีมแก้")}${box(`${rankedDef}/${totalRankedDef}`, "เด็คอันดับ SWLens ที่มีทีมแก้")}${box(latest ? thDate(latest) : "-", "ข้อมูลล่าสุดตีเมื่อ")}</div>
@@ -544,6 +547,8 @@
 
   function toast(msg) {
     const t = $("#toast");
+    const bar = document.getElementById("planBar"); // ถ้ามีแถบแผนตีอยู่ล่างจอ ยกข้อความขึ้นเหนือแถบ ไม่ให้ถูกบัง
+    t.style.bottom = bar ? `${bar.offsetHeight + 18}px` : "";
     t.textContent = msg; t.hidden = false;
     clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 2400);
   }
@@ -644,6 +649,8 @@
       if (img) { openLightbox(img.src, img.alt); return; }
       const rb = e.target.closest("button[data-runes]");
       if (rb) { const r = rb.dataset.runes; state.runesOpen.has(r) ? state.runesOpen.delete(r) : state.runesOpen.add(r); rerenderTeam(r.split(":")[0]); return; }
+      const mb = e.target.closest("button[data-more]");
+      if (mb) { state.more.add(mb.dataset.more); render(); return; }
       const sb = e.target.closest("button[data-share]");
       if (sb) { share(sb.dataset.share); return; }
       const hb = e.target.closest("button[data-team]");
