@@ -255,10 +255,10 @@
       let next = Math.max(0, ...arr.filter((t) => t.rank).map((t) => t.rank)) + 1;
       for (const t of arr) if (!t.rank) t.rank = next++;
       for (const t of arr) t.wins = t.useW || 0;
-      // ตั้งรับ: เด็คที่เจอบ่อยขึ้นก่อน · โจมตี: ทีมที่ชนะในสงครามมากขึ้นก่อน · ที่เหลือเรียงตามอันดับ SWLens
-      arr.sort((a, b) => (side === "def" ? (b.seen || 0) - (a.seen || 0) || (b.hit || 0) - (a.hit || 0) : b.wins - a.wins || pctOf(b.useW, b.use) - pctOf(a.useW, a.use)) || a.rank - b.rank);
+      // ตั้งรับ: เด็คที่เจอบ่อยขึ้นก่อน · โจมตี: ทีมที่ชนะในสงครามมากขึ้นก่อน (ชนะเท่ากัน → ตีน้อยครั้งกว่า = แพ้น้อยกว่า ขึ้นก่อน) · ที่เหลือเรียงตามอันดับ SWLens
+      arr.sort((a, b) => (side === "def" ? (b.seen || 0) - (a.seen || 0) || (b.hit || 0) - (a.hit || 0) : b.wins - a.wins || (a.use || 0) - (b.use || 0)) || a.rank - b.rank);
       for (const t of arr) {
-        t.mus.sort((a, b) => (b.w || 0) - (a.w || 0) || pctOf(b.w, b.n) - pctOf(a.w, a.n) || !!b.runes - !!a.runes || (b.date || "").localeCompare(a.date || ""));
+        t.mus.sort((a, b) => (b.w || 0) - (a.w || 0) || (a.n || 0) - (b.n || 0) || !!b.runes - !!a.runes || (b.date || "").localeCompare(a.date || ""));
         t.newest = t.mus.reduce((d, x) => (x.added > d ? x.added : d), "");
         t.latest = t.mus.reduce((d, x) => ((x.date || "") > d ? x.date : d), "");
         t.allOld = t.mus.length > 0 && t.mus.every((x) => isOld(x.date));
