@@ -96,7 +96,7 @@
     if (!bar) { bar = document.createElement("div"); bar.id = "planBar"; document.body.appendChild(bar); }
     bar.innerHTML = `<div class="pl-head"><b>📋 แผนตี ${PLAN.length} เด็ค</b><button type="button" data-pl="copy">คัดลอกไปวางไลน์</button><button type="button" data-pl="toggle">ดู</button><button type="button" data-pl="clear">ล้าง</button></div>
       <div class="pl-body" hidden>${PLAN.map((id) => { const t = BY_ID[id]; if (!t) return ""; const bc = bestCounters(t);
-        return `<div class="pl-row"><span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span><span class="pl-c">${bc.length ? bc.map((c) => c.atk.map((k) => esc(monName(k))).join(" / ") + (ownsAll(c.atk) ? " ✓" : "")).join("<br>") : "ยังไม่มีทีมแก้"}</span><button type="button" data-pl-del="${esc(id)}" aria-label="เอาออก">×</button></div>`; }).join("")}</div>`;
+        return `<div class="pl-row"><span class="mons">${t.m.map((k, i) => monHTML(k, "", i === 0 && t.lead ? LEAD : "")).join("")}</span><span class="pl-c">${bc.length ? bc.map((c) => c.atk.map((k) => esc(monName(k))).join(" / ") + (ownsAll(c.atk) ? " ✓" : "")).join("<br>") : "ยังไม่มีทีมแก้"}</span><button type="button" data-pl-del="${esc(id)}" aria-label="เอาออก">×</button></div>`; }).join("")}</div>`;
   }
   document.addEventListener("click", async (e) => {
     const pb = e.target.closest("button[data-plan]");
@@ -211,10 +211,13 @@
     // ลำดับจริงในเกม: ช่องแรก = หัวหน้า (ลีดเดอร์) — ข้อมูลจาก SWEX (รีเพลย์/บันทึกการต่อสู้) เรียงตามช่องในเกมเสมอ
     // (ตรวจกับรีเพลย์ 113 เกมแล้ว: ช่อง 1 = leader ทุกเกม) · ข้อมูลจาก SWLens/คลิป/ฟอร์ม ไม่รู้ว่าใครเป็นหัวหน้า
     const ORD = new Map();
-    const addOrd = (base, side, ms) => { const k = side + base + "|" + keyOf(ms), o = ORD.get(k) || new Map(), s = ms.join("|"); o.set(s, (o.get(s) || 0) + 1); ORD.set(k, o); };
-    for (const x of mu.matchups) if (x.src === "swex") { addOrd(x.base, "atk", x.atk); addOrd(x.base, "def", x.def); }
-    for (const r of rows) { addOrd(r.base, "atk", r.atk); addOrd(r.base, "def", r.def); }
-    const realOrder = (side, base, ms) => { const o = ORD.get(side + base + "|" + keyOf(ms)); return o ? [...o].sort((a, b) => b[1] - a[1])[0][0].split("|") : null; };
+    // นับจากบันทึกการต่อสู้ (ครบทุกเกม) ก่อน ถ้าทีมไหนไม่มีค่อยใช้รีเพลย์ · ถ้าคนวางหัวหน้าต่างกัน เลือกแบบที่ชนะบ่อยสุด
+    const addOrd = (base, side, ms, w) => { const k = side + base + "|" + keyOf(ms), o = ORD.get(k) || new Map(), s = ms.join("|"), c = o.get(s) || [0, 0]; c[0] += w; c[1]++; o.set(s, c); ORD.set(k, o); };
+    for (const r of rows) { addOrd(r.base, "atk", r.atk, r.win); addOrd(r.base, "def", r.def, r.win); }
+    for (const x of mu.matchups) if (x.src === "swex") for (const side of ["atk", "def"]) if (!ORD.has(side + x.base + "|" + keyOf(x[side]))) addOrd(x.base, side, x[side], 1);
+    // เด็คศัตรูที่กดดูฐานในเกม (เรียงตามช่องจริงเหมือนกัน) — ใช้เมื่อยังไม่เคยตีเด็คนั้น
+    for (const e of Object.values((sg && sg.decks) || {})) { const b = e.b === "4" ? "4" : "5"; if (e.m.every((k) => MON[k]) && !ORD.has("def" + b + "|" + keyOf(e.m))) addOrd(b, "def", e.m, 0); }
+    const realOrder = (side, base, ms) => { const o = ORD.get(side + base + "|" + keyOf(ms)); return o ? [...o].sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1])[0][0].split("|") : null; };
     for (const x of mu.matchups) for (const side of ["atk", "def"]) { const o = realOrder(side, x.base, x[side]); if (o) { x[side] = o; x["lead_" + side] = true; } }
     MUS = mu.matchups;
     // ทีมแยกตามบ้าน: เด็คเดียวกันอยู่ได้ทั้งบ้าน 5★ และ 4★ แต่ละบ้านแสดงเฉพาะเกมที่ตีในบ้านนั้น
@@ -464,17 +467,17 @@
     const bars = top.map(([k, n]) => `<div class="st-bar">${monHTML(k)}<span class="st-track"><span style="width:${Math.max(8, (n / max) * 100)}%"></span></span><b>${n}</b></div>`).join("");
     // เด็คที่มีทีมแก้มากสุด
     const most = [...defs].sort((a, b) => b.mus.length - a.mus.length || (a.rank ?? 1e9) - (b.rank ?? 1e9)).slice(0, 5);
-    const decks = most.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span><span class="tag">${t.mus.length} ทีมแก้</span></a>`).join("");
+    const decks = most.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k, i) => monHTML(k, "", i === 0 && t.lead ? LEAD : "")).join("")}</span><span class="tag">${t.mus.length} ทีมแก้</span></a>`).join("");
     // เด็คที่เจอบ่อยแต่ยังไม่มีทีมแก้ (ให้สมาชิกช่วยกันหา)
     const need = TEAMS.def.filter((t) => !t.mus.length && t.base === state.base && (t.seen || t.hit || t.swlens))
       .sort((a, b) => (b.seen || 0) - (a.seen || 0) || (a.rank ?? 1e9) - (b.rank ?? 1e9)).slice(0, 8);
-    const needHTML = need.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span><span class="tag">${t.hit ? `ตี ${t.hit} ครั้ง ยังไม่แตก` : t.seen ? `เจอ ${t.seen} ครั้ง` : "ยอดนิยม"}</span></a>`).join("");
+    const needHTML = need.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k, i) => monHTML(k, "", i === 0 && t.lead ? LEAD : "")).join("")}</span><span class="tag">${t.hit ? `ตี ${t.hit} ครั้ง ยังไม่แตก` : t.seen ? `เจอ ${t.seen} ครั้ง` : "ยอดนิยม"}</span></a>`).join("");
     // ข้อมูลตามปี
     const yrs = {};
     MUS.forEach((x) => { const y = x.date ? String(Number(x.date.slice(0, 4)) + 543) : "ไม่ระบุ"; yrs[y] = (yrs[y] || 0) + 1; });
     const ymax = Math.max(1, ...Object.values(yrs));
     const years = Object.entries(yrs).sort((a, b) => a[0].localeCompare(b[0])).map(([y, n]) => `<div class="st-bar"><span class="st-y">${y === "ไม่ระบุ" ? y : "พ.ศ. " + y}</span><span class="st-track"><span style="width:${Math.max(8, (n / ymax) * 100)}%"></span></span><b>${n}</b></div>`).join("");
-    const deckRow = (t, tag) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k) => monHTML(k)).join("")}</span><span class="tag">${tag}</span></a>`;
+    const deckRow = (t, tag) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k, i) => monHTML(k, "", i === 0 && t.lead ? LEAD : "")).join("")}</span><span class="tag">${tag}</span></a>`;
     const pct = (w, n) => Math.round((w / n) * 100);
     const topSeen = TEAMS.def.filter((t) => t.base === state.base && t.hit).sort((a, b) => b.hitW - a.hitW || b.hit - a.hit).slice(0, 10)
       .map((t) => deckRow(t, `ตีแตก ${t.hitW} · ใช้ ${t.hit} ครั้ง${t.hit >= MIN_N ? ` · ${pct(t.hitW, t.hit)}%` : ""}${t.mus.length ? "" : " · ยังไม่มีทีมแก้"}`)).join("");
