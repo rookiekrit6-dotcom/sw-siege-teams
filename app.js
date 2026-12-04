@@ -785,15 +785,19 @@
       if (!r.ok) return;
       const v = String((await r.json()).v || "");
       if (!v || v === window.APP_V) return;
-      let done = "";
-      try { done = sessionStorage.getItem("reloadedFor") || ""; } catch (e) {}
-      if (done === v) return;
-      try { sessionStorage.setItem("reloadedFor", v); } catch (e) {}
+      // กันวน: โหลดใหม่ได้สูงสุด 3 ครั้งต่อเวอร์ชัน ห่างกันอย่างน้อย 45 วิ (เผื่อเซิร์ฟเวอร์ยังส่งหน้าเก่าอยู่ช่วงไม่กี่นาทีหลังอัป)
+      let g = {};
+      try { g = JSON.parse(sessionStorage.getItem("reloadedFor2") || "{}"); } catch (e) {}
+      if (g.v === v && (g.n >= 3 || Date.now() - g.t < 45000)) return;
+      g = { v, n: g.v === v ? g.n + 1 : 1, t: Date.now() };
+      try { sessionStorage.setItem("reloadedFor2", JSON.stringify(g)); } catch (e) {}
       const u = new URL(location.href);
-      u.searchParams.set("v", v);
+      u.searchParams.set("v", v + (g.n > 1 ? "-" + g.n : ""));
       location.replace(u.toString());
     } catch (e) {}
   }
+  // เปิดค้างไว้นานก็ได้เวอร์ชันใหม่: เช็กทุก 2 นาทีขณะหน้าเว็บอยู่บนจอ
+  setInterval(() => { if (document.visibilityState === "visible") checkVersion(); }, 120000);
   // กดรีเฟรชแล้วเริ่มที่บนสุดเสมอ (ไม่ค้างที่ตำแหน่งเดิม)
   try { history.scrollRestoration = "manual"; } catch (e) {}
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkVersion(); });
