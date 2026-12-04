@@ -465,3 +465,8 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 .ga{overflow:hidden}
 .ga u{font-size:.42rem;letter-spacing:-.02em;white-space:nowrap;max-width:30px}
 .toast{white-space:nowrap;max-width:calc(100vw - 24px)}
+
+/* มงกุฎหัวหน้า (ลีดเดอร์) มุมซ้ายบนของไอคอนช่องแรก */
+.m{position:relative}
+.m .lead{position:absolute;left:-4px;top:-6px;font-size:.95rem;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8));pointer-events:none;z-index:2}
+.team .head .m .lead{left:-6px;top:-10px;font-size:1.5rem}

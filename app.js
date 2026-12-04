@@ -45,6 +45,7 @@
     catch (e) { return iso; }
   };
   // ทีมที่ใช้มอนไม่ครบ 3 ตัว (เช่น ตี 2 ตัว): เติมช่องว่างให้เห็นชัด
+  const LEAD = '<b class="lead" title="หัวหน้า (ลีดเดอร์) วางช่องแรก">👑</b>';
   const pad3 = (ms) => [...ms, ...Array(Math.max(0, 3 - ms.length)).fill(null)];
   const EMPTY_MON = '<span class="m m0" title="ช่องว่าง (ไม่ใช้มอน)"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="52" height="52"><span class="nm">ว่าง</span></span>';
   const monHTML = (k, extra, extraHtml) => {
@@ -74,19 +75,19 @@
   // ทีมแก้ที่ดีที่สุด: เรามีครบก่อน → ชนะบ่อย → ล่าสุด
   function bestCounters(t) {
     const g = new Map();
-    for (const x of t.mus) { const k = keyOf(x.atk); const e = g.get(k) || { atk: x.atk, n: 0, last: "", spd: x.runes }; e.n++; if ((x.date || "") > e.last) { e.last = x.date || ""; e.spd = x.runes; } g.set(k, e); }
+    for (const x of t.mus) { const k = keyOf(x.atk); const e = g.get(k) || { atk: x.atk, lead: x.lead_atk, n: 0, last: "", spd: x.runes }; e.n++; if ((x.date || "") > e.last) { e.last = x.date || ""; e.spd = x.runes; } g.set(k, e); }
     return [...g.values()].sort((a, b) => (ownsAll(b.atk) - ownsAll(a.atk)) || b.n - a.n || b.last.localeCompare(a.last)).slice(0, 2);
   }
   function planText() {
     const lines = [`📋 แผนตีสงคราม (${new Date().toLocaleDateString("th-TH", { day: "numeric", month: "short" })})`];
     PLAN.forEach((id, i) => {
       const t = BY_ID[id]; if (!t) return;
-      lines.push("", `${i + 1}) เด็ค ${t.m.map(monName).join(" / ")} [บ้าน ${t.base}★]`);
+      lines.push("", `${i + 1}) เด็ค ${t.m.map((k, j) => (j === 0 && t.lead ? "👑" : "") + monName(k)).join(" / ")} [บ้าน ${t.base}★]`);
       const bc = bestCounters(t);
       if (!bc.length) lines.push("   ยังไม่มีทีมแก้ในเว็บ");
-      bc.forEach((c) => lines.push(`   ⚔️ ${c.atk.map((k, j) => monName(k) + (c.spd && c.spd[j] && c.spd[j].spd != null ? ` +${c.spd[j].spd}` : "")).join(" / ")}${c.n > 1 ? ` (ชนะ ${c.n})` : ""}`));
+      bc.forEach((c) => lines.push(`   ⚔️ ${c.atk.map((k, j) => { const r = (c.spd || []).find((x) => x.m === k); return (j === 0 && c.lead ? "👑" : "") + monName(k) + (r && r.spd != null ? ` +${r.spd}` : ""); }).join(" / ")}${c.n > 1 ? ` (ชนะ ${c.n})` : ""}`));
     });
-    lines.push("", "รายละเอียดรูน: " + location.origin + location.pathname);
+    lines.push("", "👑 = หัวหน้า วางช่องแรก", "รายละเอียดรูน: " + location.origin + location.pathname);
     return lines.join("\n");
   }
   function renderPlan() {
@@ -207,6 +208,14 @@
     // คู่ที่ชนะในสงครามแต่ยังไม่มีรูน → แสดงเป็นทีมแก้แบบ "ยังไม่มีรูน"
     const hid = (q) => "h" + q.base + "-" + [...q.atk, ...q.def].map((k) => MON[k].id).join("-");
     for (const q of PR.values()) if (!q.used && q.w) mu.matchups.push({ id: hid(q), src: "log", atk: q.atk, def: q.def, date: q.last, added: q.last, b: q.base, base: q.base, w: q.w, n: q.n, note: "" });
+    // ลำดับจริงในเกม: ช่องแรก = หัวหน้า (ลีดเดอร์) — ข้อมูลจาก SWEX (รีเพลย์/บันทึกการต่อสู้) เรียงตามช่องในเกมเสมอ
+    // (ตรวจกับรีเพลย์ 113 เกมแล้ว: ช่อง 1 = leader ทุกเกม) · ข้อมูลจาก SWLens/คลิป/ฟอร์ม ไม่รู้ว่าใครเป็นหัวหน้า
+    const ORD = new Map();
+    const addOrd = (base, side, ms) => { const k = side + base + "|" + keyOf(ms), o = ORD.get(k) || new Map(), s = ms.join("|"); o.set(s, (o.get(s) || 0) + 1); ORD.set(k, o); };
+    for (const x of mu.matchups) if (x.src === "swex") { addOrd(x.base, "atk", x.atk); addOrd(x.base, "def", x.def); }
+    for (const r of rows) { addOrd(r.base, "atk", r.atk); addOrd(r.base, "def", r.def); }
+    const realOrder = (side, base, ms) => { const o = ORD.get(side + base + "|" + keyOf(ms)); return o ? [...o].sort((a, b) => b[1] - a[1])[0][0].split("|") : null; };
+    for (const x of mu.matchups) for (const side of ["atk", "def"]) { const o = realOrder(side, x.base, x[side]); if (o) { x[side] = o; x["lead_" + side] = true; } }
     MUS = mu.matchups;
     // ทีมแยกตามบ้าน: เด็คเดียวกันอยู่ได้ทั้งบ้าน 5★ และ 4★ แต่ละบ้านแสดงเฉพาะเกมที่ตีในบ้านนั้น
     const reg = { def: new Map(), atk: new Map() };
@@ -248,6 +257,7 @@
       t.hot = rPrev != null && d.now >= 2 && d.now > d.prev;
     }
     for (const [k, t] of reg.atk) { const a = AT.get(k); t.use = a ? a.n : 0; t.useW = a ? a.w : 0; }
+    for (const side of ["def", "atk"]) for (const t of reg[side].values()) { const o = realOrder(side, t.base, t.m); if (o) { t.m = o; t.lead = true; } }
     BY_ID = {};
     for (const side of ["def", "atk"]) {
       const arr = [...reg[side].values()];
@@ -294,7 +304,7 @@
     const rid = `${t.id}:${x.id}`;
     const open = state.runesOpen.has(rid);
     const spdOf = Object.fromEntries((x.runes || []).map((r) => [r.m, r.spd]));
-    const icons = pad3(x[otherSide]).map((k) => k === null ? EMPTY_MON : monHTML(k, otherSide === "atk" && spdOf[k] ? `SPD +${spdOf[k]}` : "", otherSide === "atk" ? boxTag(k, spdOf[k]) : "")).join("");
+    const icons = pad3(x[otherSide]).map((k, i) => k === null ? EMPTY_MON : monHTML(k, otherSide === "atk" && spdOf[k] ? `SPD +${spdOf[k]}` : "", (i === 0 && x["lead_" + otherSide] ? LEAD : "") + (otherSide === "atk" ? boxTag(k, spdOf[k]) : ""))).join("");
     const miss = BOX ? x.atk.filter((k) => !boxHas(k)) : [];
     const mine = BOX ? (miss.length ? `<span class="my-sum no">ขาด ${miss.length} ตัว</span>` : '<span class="my-sum ok">✓ มีครบ</span>') : "";
     const mySpd = BOX && t.side === "atk" ? `<div class="mu-line">ของคุณ: ${x.atk.map((k) => { const v = boxSpd(k); return `${esc(monName(k))} ${v === undefined ? "ไม่มี" : "+" + v}`; }).join(" · ")}</div>` : "";
@@ -391,7 +401,7 @@
   };
   function teamHTML(t) {
     const rk = "";
-    const mons = `<span class="mons">${pad3(t.m).map((k) => (k === null ? EMPTY_MON : monHTML(k))).join("")}</span>`;
+    const mons = `<span class="mons">${pad3(t.m).map((k, i) => (k === null ? EMPTY_MON : monHTML(k, "", i === 0 && t.lead ? LEAD : ""))).join("")}</span>`;
     const mus = musFor(t);
     const open = state.open.has(t.id);
     if (!mus.length) {
