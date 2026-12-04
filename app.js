@@ -45,7 +45,7 @@
     catch (e) { return iso; }
   };
   // ทีมที่ใช้มอนไม่ครบ 3 ตัว (เช่น ตี 2 ตัว): เติมช่องว่างให้เห็นชัด
-  const LEAD = '<b class="lead" title="หัวหน้า (ลีดเดอร์) วางช่องแรก">👑</b>';
+  const LEAD = ""; // ไม่แสดงมงกุฎ (ผู้ใช้ไม่เอา) — ลำดับยังเรียงตามช่องจริงในเกม ช่องแรก = หัวหน้า
   const pad3 = (ms) => [...ms, ...Array(Math.max(0, 3 - ms.length)).fill(null)];
   const EMPTY_MON = '<span class="m m0" title="ช่องว่าง (ไม่ใช้มอน)"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="52" height="52"><span class="nm">ว่าง</span></span>';
   const monHTML = (k, extra, extraHtml) => {
@@ -82,12 +82,12 @@
     const lines = [`📋 แผนตีสงคราม (${new Date().toLocaleDateString("th-TH", { day: "numeric", month: "short" })})`];
     PLAN.forEach((id, i) => {
       const t = BY_ID[id]; if (!t) return;
-      lines.push("", `${i + 1}) เด็ค ${t.m.map((k, j) => (j === 0 && t.lead ? "👑" : "") + monName(k)).join(" / ")} [บ้าน ${t.base}★]`);
+      lines.push("", `${i + 1}) เด็ค ${t.m.map(monName).join(" / ")} [บ้าน ${t.base}★]`);
       const bc = bestCounters(t);
       if (!bc.length) lines.push("   ยังไม่มีทีมแก้ในเว็บ");
-      bc.forEach((c) => lines.push(`   ⚔️ ${c.atk.map((k, j) => { const r = (c.spd || []).find((x) => x.m === k); return (j === 0 && c.lead ? "👑" : "") + monName(k) + (r && r.spd != null ? ` +${r.spd}` : ""); }).join(" / ")}${c.n > 1 ? ` (ชนะ ${c.n})` : ""}`));
+      bc.forEach((c) => lines.push(`   ⚔️ ${c.atk.map((k, j) => { const r = (c.spd || []).find((x) => x.m === k); return monName(k) + (r && r.spd != null ? ` +${r.spd}` : ""); }).join(" / ")}${c.n > 1 ? ` (ชนะ ${c.n})` : ""}`));
     });
-    lines.push("", "👑 = หัวหน้า วางช่องแรก", "รายละเอียดรูน: " + location.origin + location.pathname);
+    lines.push("", "รายละเอียดรูน: " + location.origin + location.pathname);
     return lines.join("\n");
   }
   function renderPlan() {
