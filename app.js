@@ -242,7 +242,7 @@
       if (!reg.def.has(k)) { if (!d.n) continue; reg.def.set(k, { side: "def", base: d.base, id: "def-h" + d.base + "-" + d.ids, rank: null, pop: "", m: d.m, mus: [] }); }
       const t = reg.def.get(k);
       // เด็คหนึ่งใบตีแตกได้ครั้งเดียว → จำนวนครั้งที่ชนะ ≈ จำนวนเด็คแบบนี้ที่ศัตรูวางจริง (ใช้เรียงหน้าแรก) · hit = จำนวนครั้งที่เราเข้าตี
-      t.seen = (t.seen || 0) + d.w; t.hit = d.n; t.hitW = d.w;
+      t.seen = Math.max(t.seen || 0, d.w); t.hit = d.n; t.hitW = d.w; // ไม่บวกซ้ำกับจำนวนที่กดดูฐาน (เด็คที่ตีแตกส่วนใหญ่ก็ถูกกดดูด้วย)
       t.hard = d.n >= MIN_N && d.w * 2 < d.n;
       t.hot = rPrev != null && d.now >= 2 && d.now > d.prev;
     }
