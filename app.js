@@ -34,7 +34,15 @@
     return m ? (Object.values(EL_NAME).includes(m[2]) ? `${m[1]} (${el})` : v.n) : `${v.n} (${el})`;
   };
   const monAwk = (k) => (MON[k] ? MON[k].n : k); // ชื่อหลังอเวค (ยังใช้ค้นหาได้ และโชว์ตอนแตะค้าง)
-  const monMatch = (k, q) => { const v = MON[k] || {}; return [monName(k), v.n, v.en, v.fe, USE_FAMILY ? v.f : ""].some((x) => x && x.toLowerCase().includes(q)); };
+  // ค้นหาแบบอภัยการพิมพ์: ไม่สนวรรณยุกต์ ไม้ไต่คู้ การันต์ สระสั้น/ยาว (ิ ี / ึ ื / ุ ู) ใ/ไ และช่องว่าง เช่น "ฟิโอนา" เจอ "ฟีโอน่า"
+  const norm = (x) => String(x || "").toLowerCase().replace(/[\u0E47-\u0E4E\s\-_.()]/g, "").replace(/\u0E35/g, "\u0E34").replace(/\u0E37/g, "\u0E36").replace(/\u0E39/g, "\u0E38").replace(/\u0E43/g, "\u0E44");
+  const NORM = new Map();
+  const monMatch = (k, q) => {
+    let n = NORM.get(k);
+    if (!n) { const v = MON[k] || {}; n = [monName(k), v.n, v.en, v.fe, USE_FAMILY ? v.f : ""].filter(Boolean).map(norm); NORM.set(k, n); }
+    const nq = norm(q);
+    return !!nq && n.some((x) => x.includes(nq));
+  };
   const monColor = (k) => (MON[k] && EL[MON[k].el] ? `var(${EL[MON[k].el][1]})` : "var(--line)");
   const bkk = (iso) => new Date(iso + "T00:00:00+07:00").getTime();
   const isOld = (iso) => !!iso && (Date.now() - bkk(iso)) / 864e5 > OLD_DAYS;
@@ -283,6 +291,12 @@
     SEASONS = [...new Set(mu.matchups.map((x) => x.season).filter(Boolean))].sort((a, b) => seasonKey(b) - seasonKey(a));
   }
 
+  // รายละเอียดรูนแยกไฟล์ (data/rs.json) โหลดตอนกดดูรูนครั้งแรก เว็บจะเปิดเร็วขึ้น
+  let RS = null;
+  async function loadRS() {
+    try { RS = await (await fetch("data/rs.json?v=" + (window.APP_V || ""))).json(); } catch (e) { RS = {}; }
+    for (const x of MUS) { const m = RS[x.id]; if (m && x.runes) for (const r of x.runes) if (m[r.m]) r.rs = m[r.m]; }
+  }
   const musFor = (t) => (state.season ? t.mus.filter((x) => x.season === state.season) : t.mus);
 
   /* ---------- filtering ---------- */
@@ -294,7 +308,7 @@
     if (state.data === "mine" && !(BOX && (t.side === "atk" ? mus.length && ownsAll(t.m) : mus.some((x) => ownsAll(x.atk))))) return false;
     if (state.season && !mus.length) return false;
     if (state.el && !t.m.some((k) => MON[k] && MON[k].el === state.el)) return false;
-    if (state.q && !t.m.some((k) => monMatch(k, state.q))) return false;
+    if (state.q && !t.m.some((k) => monMatch(k, state.q)) && !mus.some((x) => x[t.side === "def" ? "atk" : "def"].some((k) => monMatch(k, state.q)))) return false;
     if (!ignorePick && state.pick.length && !state.pick.every((k) => t.m.includes(k))) return false;
     return true;
   }
@@ -397,10 +411,12 @@
   const seenTag = (t) => {
     if (t.side !== "def") return "";
     let h = "";
-    if (t.hit >= MIN_N) h = (t.hitW ? `<span class="tag seen">👀 ตีแตก ${t.hitW} เด็ค</span>` : "") + rateTag(t.hard ? "🧱 บ้านแข็ง · เราตีชนะ" : "เราตีชนะ", t.hitW, t.hit);
-    else if (t.hit) h = `<span class="tag seen">👀 ตีแตก ${t.hitW} เด็ค · ใช้ ${t.hit} ครั้ง</span>`;
-    else if (t.seen) h = `<span class="tag seen">👀 เจอในสงคราม ${t.seen} ครั้ง</span>`;
-    return h + (t.hot ? '<span class="tag hot">🔥 มาแรง</span>' : "");
+    // มาแรง = เจอรอบล่าสุดมากกว่ารอบก่อน → เปลี่ยนไอคอน 👀 เป็น 🔥 ในป้ายเดิม (ไม่เพิ่มป้าย ไม่รก)
+    const eye = t.hot ? '<span class="tag seen hot" title="มาแรง: รอบล่าสุดเจอมากกว่ารอบก่อน">🔥 ' : '<span class="tag seen">👀 ';
+    if (t.hit >= MIN_N) h = (t.hitW ? `${eye}ตีแตก ${t.hitW} เด็ค</span>` : "") + rateTag(t.hard ? "🧱 บ้านแข็ง · เราตีชนะ" : "เราตีชนะ", t.hitW, t.hit);
+    else if (t.hit) h = `${eye}ตีแตก ${t.hitW} เด็ค · ใช้ ${t.hit} ครั้ง</span>`;
+    else if (t.seen) h = `${eye}เจอในสงคราม ${t.seen} ครั้ง</span>`;
+    return h;
   };
   function teamHTML(t) {
     const rk = "";
@@ -657,11 +673,16 @@
       const k = b.dataset.unpick;
       state.pick = k === "*" ? [] : state.pick.filter((x) => x !== k); render(); renderPicker();
     });
-    $("#list").addEventListener("click", (e) => {
+    $("#list").addEventListener("click", async (e) => {
       const img = e.target.closest(".runes img");
       if (img) { openLightbox(img.src, img.alt); return; }
       const rb = e.target.closest("button[data-runes]");
-      if (rb) { const r = rb.dataset.runes; state.runesOpen.has(r) ? state.runesOpen.delete(r) : state.runesOpen.add(r); rerenderTeam(r.split(":")[0]); return; }
+      if (rb) {
+        const r = rb.dataset.runes;
+        if (state.runesOpen.has(r)) state.runesOpen.delete(r);
+        else { if (!RS) { rb.textContent = "กำลังโหลดรูน…"; await loadRS(); } state.runesOpen.add(r); }
+        rerenderTeam(r.split(":")[0]); return;
+      }
       const mb = e.target.closest("button[data-more]");
       if (mb) { state.more.add(mb.dataset.more); render(); return; }
       const sb = e.target.closest("button[data-share]");
@@ -747,7 +768,7 @@
   async function load() {
     const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
     try {
-      const [monsters, ranked, mu, sg, pt, hist] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/matchups.json"), get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get("data/history.json").catch(() => null)]);
+      const [monsters, ranked, mu, sg, pt, hist] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/mu.json"), get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get("data/history.json").catch(() => null)]);
       if (pt && pt.m && !(pt.date && (Date.now() - Date.parse(pt.date)) / 864e5 > (pt.days || 75))) PATCH = pt; // ป้ายแพตช์หายเองเมื่อเกินกำหนด
       build(monsters, ranked, mu, sg, hist);
       PLAN = PLAN.filter((id) => BY_ID[id]); renderPlan();

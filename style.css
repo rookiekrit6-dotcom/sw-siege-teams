@@ -470,3 +470,5 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 .m{position:relative}
 .m .lead{position:absolute;left:-4px;top:-6px;font-size:.95rem;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8));pointer-events:none;z-index:2}
 .team .head .m .lead{left:-6px;top:-10px;font-size:1.5rem}
+
+.tag.seen.hot{color:#1d1408;background:#f0914f;border-color:#f0914f;font-weight:700}
