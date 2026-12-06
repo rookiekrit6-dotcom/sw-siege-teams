@@ -39,7 +39,7 @@
   const NORM = new Map();
   const monMatch = (k, q) => {
     let n = NORM.get(k);
-    if (!n) { const v = MON[k] || {}; n = [monName(k), v.n, v.en, v.fe, USE_FAMILY ? v.f : ""].filter(Boolean).map(norm); NORM.set(k, n); }
+    if (!n) { const v = MON[k] || {}; n = [monName(k), v.n, v.en, v.fe, USE_FAMILY ? v.f : "", ...(v.alt || [])].filter(Boolean).map(norm); NORM.set(k, n); }
     const nq = norm(q);
     return !!nq && n.some((x) => x.includes(nq));
   };
@@ -181,8 +181,37 @@
   const TH_M = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
   const seasonOf = (d) => `${TH_M[+d.slice(5, 7) - 1]} ${(+d.slice(0, 4) + 543) % 100}`;
   const seasonKey = (s) => { const [m, y] = s.split(" "); return +y * 100 + TH_M.indexOf(m); };
+  // สกินคอลแลบ = มอนต้นฉบับ SW (สกิลชุดเดียวกัน ข้อมูลจาก SWARFARM skill_group) → รวมสถิติเป็นตัวเดียว แสดงชื่อต้นฉบับ
+  // ตระกูลคอลแลบ → ตระกูลต้นฉบับ (เลขตระกูล = id ÷ 100 ปัดลง, ธาตุเดียวกัน)
+  const COLLAB = { 240: 245, 244: 249, 263: 268, 265: 270, 266: 271, 274: 279, 275: 280, 276: 281, 277: 282, 293: 297, 294: 298, 303: 309, 304: 310, 305: 311, 306: 312, 317: 324, 318: 325, 319: 326, 322: 329, 331: 336, 333: 338, 334: 339, 344: 350, 346: 352, 347: 353, 357: 363, 358: 364, 359: 365 };
+  function mergeCollab(mu, ranked, sg, byId) {
+    const AL = {};
+    for (const [k, v] of Object.entries(MON)) {
+      const tf = v.id && COLLAB[Math.floor(v.id / 100)], tk = tf && byId[tf * 100 + (v.id % 100)];
+      if (!tk || tk === k) continue;
+      AL[k] = tk; byId[v.id] = tk;
+      const t = MON[tk]; t.alt = [...(t.alt || []), v.n, v.en].filter(Boolean); // ค้นชื่อคอลแลบก็เจอ
+    }
+    const c = (k) => AL[k] || k, ca = (a) => a && a.map(c);
+    for (const x of mu.matchups) {
+      x.atk = ca(x.atk); x.def = ca(x.def);
+      for (const r of x.runes || []) { r.m0 = r.m; r.m = c(r.m); }
+      for (const f of (x.guide && x.guide.first) || []) { f.m = c(f.m); for (const st of f.steps || []) if (st.t) st.t = c(st.t); }
+    }
+    for (const side of ["def", "atk"]) for (const t of ranked[side] || []) t.m = ca(t.m);
+    for (const b of ["base4", "base4_atk"]) if (ranked[b]) ranked[b] = ranked[b].map((x) => keyOf(x.split("|").map(c)));
+    if (sg && sg.decks) {
+      const nd = {};
+      for (const e of Object.values(sg.decks)) {
+        const m = ca(e.m), k = (e.b || "") + "|" + [...m].sort().join("|");
+        if (nd[k]) { nd[k].n += e.n; if ((e.last || "") > (nd[k].last || "")) nd[k].last = e.last; } else nd[k] = { ...e, m };
+      }
+      sg.decks = nd;
+    }
+  }
   function build(monsters, ranked, mu, sg, hist) {
     MON = monsters;
+    { const b = {}; for (const [k, v] of Object.entries(MON)) if (v.id) b[v.id] = k; mergeCollab(mu, ranked, sg, b); build.byId = b; }
     UPDATED = mu.updated || "";
     MUS = mu.matchups;
     const B4 = new Set(ranked.base4 || []);
@@ -191,7 +220,7 @@
     const only4 = (team) => team.every((k) => MON[k] && MON[k].s && MON[k].s <= 4);
     for (const x of mu.matchups) x.base = x.b === "4" || x.b === "5" ? x.b : B4.has(keyOf(x.def)) || only4(x.def) ? "4" : "5";
     // สมุดบันทึกการตี (data/history.json): [วันที่, รอบ, บ้าน, id ทีมตี, id ตั้งรับ, ชนะ] — สถิติทั้งหมดคิดจากช่วง RECENT_DAYS ล่าสุด
-    const byId = {}; for (const [k, v] of Object.entries(MON)) if (v.id) byId[v.id] = k;
+    const byId = build.byId; // id คอลแลบชี้ไปมอนต้นฉบับแล้ว
     const rows = ((hist && hist.rows) || []).map((r) => ({ date: r[0], round: r[1], base: r[2] === "4" ? "4" : "5", atk: r[3].map((i) => byId[i]), def: r[4].map((i) => byId[i]), di: r[4], win: r[5] }))
       .filter((r) => r.atk.every(Boolean) && r.def.every(Boolean));
     const lastDay = rows.reduce((d, r) => (r.date > d ? r.date : d), "");
@@ -295,7 +324,7 @@
   let RS = null;
   async function loadRS() {
     try { RS = await (await fetch("data/rs.json?v=" + (window.APP_V || ""))).json(); } catch (e) { RS = {}; }
-    for (const x of MUS) { const m = RS[x.id]; if (m && x.runes) for (const r of x.runes) if (m[r.m]) r.rs = m[r.m]; }
+    for (const x of MUS) { const m = RS[x.id]; if (m && x.runes) for (const r of x.runes) if (m[r.m0 || r.m]) r.rs = m[r.m0 || r.m]; }
   }
   const musFor = (t) => (state.season ? t.mus.filter((x) => x.season === state.season) : t.mus);
 
