@@ -10,6 +10,9 @@
 
   const state = { mode: "def", q: "", el: "", data: "", base: (() => { try { return localStorage.getItem("base.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })(), season: "", pick: [], pq: "", pel: "", open: new Set(), runesOpen: new Set(), more: new Set() };
   let MON = {}, TEAMS = { def: [], atk: [] }, BY_ID = {}, UPDATED = "", SEASONS = [], MUS = [];
+  // สกินคอลแลบ = มอนต้นฉบับ SW (สกิลชุดเดียวกัน ข้อมูลจาก SWARFARM skill_group) → รวมสถิติเป็นตัวเดียว แสดงชื่อต้นฉบับ
+  // ตระกูลคอลแลบ → ตระกูลต้นฉบับ (เลขตระกูล = id ÷ 100 ปัดลง, ธาตุเดียวกัน)
+  const COLLAB = { 240: 245, 241: 246, 242: 247, 243: 248, 244: 249, 262: 267, 263: 268, 264: 269, 265: 270, 266: 271, 273: 278, 274: 279, 275: 280, 276: 281, 277: 282, 292: 296, 293: 297, 294: 298, 295: 299, 303: 309, 304: 310, 305: 311, 306: 312, 317: 324, 318: 325, 319: 326, 321: 328, 322: 329, 330: 335, 331: 336, 332: 337, 333: 338, 334: 339, 344: 350, 345: 351, 346: 352, 347: 353, 348: 354, 357: 363, 358: 364, 359: 365, 360: 366 };
 
   /* ---------- helpers ---------- */
   const keyOf = (ms) => [...ms].sort().join("|");
@@ -126,7 +129,7 @@
   try { BOX = JSON.parse(localStorage.getItem(BOX_KEY) || "null"); } catch (e) { BOX = null; }
   // ล้างข้อมูลจากโหมด "เลือกมอนเอง" ที่เคยมีช่วงสั้นๆ (ไม่มีค่า SPD)
   if (BOX && (BOX.src === "manual" || !BOX.u || Object.values(BOX.u).some((v) => typeof v !== "number"))) { BOX = null; try { localStorage.removeItem(BOX_KEY); } catch (e) {} }
-  const famKey = (id) => (id >= 1000000 ? `h${Math.floor(id / 100)}-${id % 10}` : `${Math.floor(id / 100)}-${id % 10}`);
+  const famKey = (id) => { const f = Math.floor(id / 100); return id >= 1000000 ? `h${f}-${id % 10}` : `${COLLAB[f] || f}-${id % 10}`; }; // คอลแลบนับเป็นตัวต้นฉบับ
   const boxSpd = (k) => (BOX && MON[k] && MON[k].id ? BOX.u[famKey(MON[k].id)] : undefined);
   const boxHas = (k) => boxSpd(k) !== undefined;
   const ownsAll = (team) => !!BOX && team.every(boxHas);
@@ -181,9 +184,6 @@
   const TH_M = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
   const seasonOf = (d) => `${TH_M[+d.slice(5, 7) - 1]} ${(+d.slice(0, 4) + 543) % 100}`;
   const seasonKey = (s) => { const [m, y] = s.split(" "); return +y * 100 + TH_M.indexOf(m); };
-  // สกินคอลแลบ = มอนต้นฉบับ SW (สกิลชุดเดียวกัน ข้อมูลจาก SWARFARM skill_group) → รวมสถิติเป็นตัวเดียว แสดงชื่อต้นฉบับ
-  // ตระกูลคอลแลบ → ตระกูลต้นฉบับ (เลขตระกูล = id ÷ 100 ปัดลง, ธาตุเดียวกัน)
-  const COLLAB = { 240: 245, 244: 249, 263: 268, 265: 270, 266: 271, 274: 279, 275: 280, 276: 281, 277: 282, 293: 297, 294: 298, 303: 309, 304: 310, 305: 311, 306: 312, 317: 324, 318: 325, 319: 326, 322: 329, 331: 336, 333: 338, 334: 339, 344: 350, 346: 352, 347: 353, 357: 363, 358: 364, 359: 365 };
   function mergeCollab(mu, ranked, sg, byId) {
     const AL = {};
     for (const [k, v] of Object.entries(MON)) {
