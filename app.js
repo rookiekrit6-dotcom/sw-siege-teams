@@ -59,11 +59,16 @@
   const LEAD = ""; // ไม่แสดงมงกุฎ (ผู้ใช้ไม่เอา) — ลำดับยังเรียงตามช่องจริงในเกม ช่องแรก = หัวหน้า
   const pad3 = (ms) => [...ms, ...Array(Math.max(0, 3 - ms.length)).fill(null)];
   const EMPTY_MON = '<span class="m m0" title="ช่องว่าง (ไม่ใช้มอน)"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="52" height="52"><span class="nm">ว่าง</span></span>';
+  // รูปมอน: ถ้ารวมกับร่างคอลแลบ → แบ่งครึ่งทแยง (ซ้ายบน = ร่างปกติ, ขวาล่าง = คอลแลบ)
+  const dimg = (k, attrs) => {
+    const v = MON[k] || {}, one = `<img src="${esc(v.img || "")}" ${attrs}>`;
+    return v.cimg ? `<span class="dual" title="${esc(v.n)} / ${esc(v.cn)}">${one}<img class="d2 ${/class="([^"]*)"/.exec(attrs)?.[1] || ""}" src="${esc(v.cimg)}" alt="" loading="lazy" decoding="async"></span>` : one;
+  };
   const monHTML = (k, extra, extraHtml) => {
     const m = MON[k];
-    const nm = monName(k), sp = nm.match(/^(.+?)\s*(\(.+\))$/);
-    const label = sp ? `${esc(sp[1])}<small>${esc(sp[2])}</small>` : esc(nm);
-    return `<span class="m" style="--c:${monColor(k)}" title="${esc(nm)}${USE_FAMILY && m && m.f ? " · " + esc(m.n) : ""}"><img src="${esc(m ? m.img : "")}" alt="" width="52" height="52" loading="lazy" decoding="async"><span class="nm">${label}</span>${extra ? `<b class="spd-tag">${esc(extra)}</b>` : ""}${extraHtml || ""}</span>`;
+    const nm = monName(k) + (m && m.cn ? " / " + m.cn : ""), sp = monName(k).match(/^(.+?)\s*(\(.+\))$/);
+    const label = sp ? `${esc(sp[1])}<small>${esc(sp[2])}</small>` : esc(monName(k));
+    return `<span class="m" style="--c:${monColor(k)}" title="${esc(nm)}${USE_FAMILY && m && m.f ? " · " + esc(m.n) : ""}">${dimg(k, 'alt="" width="52" height="52" loading="lazy" decoding="async"')}<span class="nm">${label}</span>${extra ? `<b class="spd-tag">${esc(extra)}</b>` : ""}${extraHtml || ""}</span>`;
   };
 
   /* ---------- สถิติการใช้งาน (GoatCounter) ----------
@@ -189,7 +194,7 @@
     for (const [k, v] of Object.entries(MON)) {
       const tf = v.id && COLLAB[Math.floor(v.id / 100)], tk = tf && byId[tf * 100 + (v.id % 100)];
       if (!tk || tk === k) continue;
-      AL[k] = tk; byId[v.id] = tk;
+      AL[k] = tk; byId[v.id] = tk; MON[tk].cimg = v.img; MON[tk].cn = /^unk\d/.test(v.n) ? v.en : v.n;
       const t = MON[tk]; t.alt = [...(t.alt || []), v.n, v.en].filter(Boolean); // ค้นชื่อคอลแลบก็เจอ
     }
     const c = (k) => AL[k] || k, ca = (a) => a && a.map(c);
@@ -359,7 +364,7 @@
       ? `<div class="mu-line">SPD ทีมตี: ${x.runes.map((r) => `${esc(monName(r.m))} ${r.spd != null ? "+" + r.spd : "-"}`).join(" · ")}</div>` : "";
     const g = x.guide && x.guide.first && x.guide.first.length
       ? `<div class="guide"><b>🎯 เทิร์นแรกกดสกิลอะไร</b> <small>(จาก ${x.guide.games} เกม)</small>${x.guide.first.map((f, i) =>
-          `<div class="g-row"><span class="g-n">${i + 1}</span><img src="${esc((MON[f.m] || {}).img || "")}" alt="" width="28" height="28"><span>${esc(monName(f.m))} ${(f.steps || [f]).map((st) => `<b>S${st.s}</b>${st.t ? ` ใส่${esc(monName(st.t))}` : ""}`).join(" → ")}${x.guide.games > 1 ? ` <small class="g-cnt">${f.n || 1}/${x.guide.games} เกม</small>` : ""}</span></div>`).join("")}</div>`
+          `<div class="g-row"><span class="g-n">${i + 1}</span>${dimg(f.m, 'alt="" width="28" height="28"')}<span>${esc(monName(f.m))} ${(f.steps || [f]).map((st) => `<b>S${st.s}</b>${st.t ? ` ใส่${esc(monName(st.t))}` : ""}`).join(" → ")}${x.guide.games > 1 ? ` <small class="g-cnt">${f.n || 1}/${x.guide.games} เกม</small>` : ""}</span></div>`).join("")}</div>`
       : "";
     const runes = open && x.runes
       ? (x.runes.some((r) => r.img) ? '<p class="hint tap">แตะรูปเพื่อขยาย</p>' : "") + `<div class="runes">${x.runes.map(runeCard).join("")}</div>`
@@ -379,7 +384,7 @@
     const seen = new Set(), rows = [];
     for (const x of mus) { const team = t.side === "def" ? x.atk : x.def, k = keyOf(team); if (seen.has(k)) continue; seen.add(k); rows.push(team); }
     if (!rows.length) return "";
-    const ic = (k) => { const v = MON[k] || {}; return `<img src="${esc(v.img || "")}" alt="${esc(monName(k))}" title="${esc(monName(k))}" class="el-${esc(v.el || "")}" loading="lazy">`; };
+    const ic = (k) => { const v = MON[k] || {}; return dimg(k, `alt="${esc(monName(k))}" title="${esc(monName(k))}" class="el-${esc(v.el || "")}" loading="lazy"`); };
     return `<span class="pv"><span class="pv-l">${t.side === "def" ? "⚔️ ตีด้วย" : "🛡️ ชนะ"}</span><span class="pv-t">${rows[0].map(ic).join("")}</span>${rows.length > 1 ? `<span class="pv-more">+${rows.length - 1}</span>` : ""}</span>`;
   }
   // การ์ดรูน: แบบภาพหน้าจอ (ข้อมูลเก่า) หรือแบบตัวหนังสือ (นำเข้าจาก SWEX)
@@ -406,7 +411,7 @@
     400: "CRI Dmg สกิล 1 +{}%", 401: "CRI Dmg สกิล 2 +{}%", 402: "CRI Dmg สกิล 3 +{}%", 403: "CRI Dmg สกิล 4 +{}%", 404: "ฟื้นฟูสกิล 1 +{}%", 405: "ฟื้นฟูสกิล 2 +{}%", 406: "ฟื้นฟูสกิล 3 +{}%",
     407: "แม่นยำสกิล 1 +{}%", 408: "แม่นยำสกิล 2 +{}%", 409: "แม่นยำสกิล 3 +{}%", 410: "CRI Dmg สกิล 3/4 +{}%", 411: "CRI Dmg การโจมตีครั้งแรก +{}%" };
   function gameCard(r) {
-    const rs = r.rs, st = rs.st || {}, b = rs.base || {}, v = MON[r.m] || {};
+    const rs = r.rs, st = rs.st || {}, b = rs.base || {}, v = MON[r.m0 || r.m] || MON[r.m] || {};
     const two = (l, k) => `<div class="gr"><i>${l}</i><b>${b[k] || 0}</b><em>${st[k] ? "+" + st[k] : ""}</em></div>`;
     const pc = (l, k) => `<div class="gr"><i>${l}</i><b>${b[k] == null ? "+" + (st[k] || 0) : b[k] + (st[k] || 0)}%</b><em></em></div>`;
     const slot = (n, i) => `<span class="gs s${i + 1}${n ? "" : " empty"}" title="ช่อง ${i + 1}${n ? " · " + (RUNE_TH[n] || n) : " · ว่าง"}">${n ? `<img src="img/rune/${esc(n)}.webp" alt="${esc(RUNE_TH[n] || n)}" width="40" height="40" onerror="this.remove()">` : ""}</span>`;
@@ -414,7 +419,7 @@
     const artLine = (a) => `<p><b>อาร์ติแฟค${a.t === "el" ? "ธาตุ" + (EL_TH2[ART_EL[a.k]] || "") : "สาย" + (ART_ST[a.k] || "")}</b> (${esc(a.main)} +${a.v}): ${a.sub.map(([id, val]) => esc((ART_SUB[id] || "ออปชัน " + id + " {}").replace("{}", val))).join(" · ")}</p>`;
     const arts = rs.art || [];
     return `<div class="gcard">
-      <div class="gc-h">${v.el ? `<img src="img/el/${esc(v.el)}.webp" alt="" width="18" height="18">` : ""}<span>Lv.${rs.lv || 40}</span><b>${esc(monName(r.m))}</b><span class="gstar">${"★".repeat(rs.cls || 6)}</span></div>
+      <div class="gc-h">${v.el ? `<img src="img/el/${esc(v.el)}.webp" alt="" width="18" height="18">` : ""}<span>Lv.${rs.lv || 40}</span><b>${esc(monName(r.m))}${r.m0 && r.m0 !== r.m ? ` <small>(${esc((MON[r.m] || {}).cn || "")})</small>` : ""}</b><span class="gstar">${"★".repeat(rs.cls || 6)}</span></div>
       <div class="gc-b"><div class="gc-l">${two("HP", "hp")}${two("ATK", "atk")}${two("DEF", "def")}${two("SPD", "spd")}<div class="gsep"></div>${pc("CRI Rate", "cr")}${pc("CRI Dmg", "cd")}${pc("ต้านทาน", "res")}${pc("แม่นยำ", "acc")}</div>
       <div class="gc-r"><div class="garts">${arts.map(art).join("")}</div><div class="gwheel">${(rs.slots || []).map(slot).join("")}<img class="gmon" src="${esc(v.img || "")}" alt="" loading="lazy"></div></div></div>
       <div class="gc-f"><b>${(rs.sets || []).map(runeSet).join(" ") || "ไม่ครบชุด"}</b><small>ช่อง 2/4/6: ${esc((rs.main || []).join(" / "))}${rs.n && rs.n < 6 ? ` · ใส่รูน ${rs.n}/6` : ""}</small></div>
@@ -586,7 +591,7 @@
     const pq = state.pq, pel = state.pel;
     const list = pickCandidates().filter((k) => state.pick.includes(k) || ((!pq || monMatch(k, pq)) && (!pel || (MON[k] && MON[k].el === pel))));
     $("#pickGrid").innerHTML = list
-      .map((k) => `<button type="button" data-pick="${esc(k)}" aria-pressed="${state.pick.includes(k)}" style="--c:${monColor(k)}"><img src="${esc(MON[k].img)}" alt="" width="44" height="44" loading="lazy" decoding="async">${esc(monName(k))}</button>`)
+      .map((k) => `<button type="button" data-pick="${esc(k)}" aria-pressed="${state.pick.includes(k)}" style="--c:${monColor(k)}">${dimg(k, 'alt="" width="44" height="44" loading="lazy" decoding="async"')}${esc(monName(k))}</button>`)
       .join("") || '<div class="hint">ไม่พบมอนที่ตรงกับตัวกรอง</div>';
     $("#pickHint").textContent = state.pick.length
       ? `แสดงเฉพาะตัวที่เคยอยู่ทีมเดียวกับ ${state.pick.map(monName).join(" + ")} (${list.length - state.pick.length} ตัว)`

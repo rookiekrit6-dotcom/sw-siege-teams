@@ -472,3 +472,10 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 .team .head .m .lead{left:-6px;top:-10px;font-size:1.5rem}
 
 .tag.seen.hot{color:#1d1408;background:#f0914f;border-color:#f0914f;font-weight:700}
+/* มอนรวมร่างคอลแลบ: รูปแบ่งครึ่งทแยง */
+.dual{position:relative;display:inline-block;vertical-align:middle;line-height:0}
+.m .dual,.pick-grid .dual{display:block;width:fit-content;margin:0 auto 2px}
+.dual img{margin:0!important}
+.dual .d2{position:absolute!important;left:0;top:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.dual::after{content:"";position:absolute;inset:4px;pointer-events:none;background:linear-gradient(to bottom right,transparent calc(50% - 1.5px),rgba(0,0,0,.45) calc(50% - .75px),rgba(0,0,0,.45) calc(50% + .75px),transparent calc(50% + 1.5px))}
+.team .head .m .dual{margin:0 auto 4px}
