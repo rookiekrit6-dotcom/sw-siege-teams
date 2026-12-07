@@ -59,7 +59,7 @@
   const LEAD = ""; // ไม่แสดงมงกุฎ (ผู้ใช้ไม่เอา) — ลำดับยังเรียงตามช่องจริงในเกม ช่องแรก = หัวหน้า
   const pad3 = (ms) => [...ms, ...Array(Math.max(0, 3 - ms.length)).fill(null)];
   const EMPTY_MON = '<span class="m m0" title="ช่องว่าง (ไม่ใช้มอน)"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="52" height="52"><span class="nm">ว่าง</span></span>';
-  // รูปมอน: ถ้ารวมกับร่างคอลแลบ → แบ่งครึ่งทแยง (ซ้ายบน = ร่างปกติ, ขวาล่าง = คอลแลบ)
+  // รูปมอน: ถ้ารวมกับร่างคอลแลบ → ผ่าครึ่งแนวตั้ง (ซ้าย = ร่างปกติ, ขวา = คอลแลบ)
   const dimg = (k, attrs) => {
     const v = MON[k] || {}, one = `<img src="${esc(v.img || "")}" ${attrs}>`;
     return v.cimg ? `<span class="dual" title="${esc(v.n)} / ${esc(v.cn)}">${one}<img class="d2 ${/class="([^"]*)"/.exec(attrs)?.[1] || ""}" src="${esc(v.cimg)}" alt="" loading="lazy" decoding="async"></span>` : one;
