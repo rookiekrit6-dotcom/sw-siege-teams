@@ -138,9 +138,9 @@ a{color:var(--gold)}
   }
 
   // 2) ใครออกตาก่อน (SPD จริงจากรูนที่คนตีชนะ · โหลดข้อมูลรูนเฉพาะตอนเล่นเกมนี้)
-  let RS = null;
+  let RS = null, RSP = null;
   async function speed() {
-    if (!RS) { $("#game").innerHTML = `<div class="load">กำลังโหลดข้อมูลรูน…</div>`; RS = await get("data/rs.json"); }
+    if (!RS) { $("#game").innerHTML = `<div class="load">กำลังโหลดข้อมูลรูน…</div>`; RS = await (RSP = RSP || get("data/rs.json")); if (game !== "speed") return; } // ผู้เล่นสลับแท็บระหว่างโหลด → ไม่ทับเกมอื่น
     const cand = mu.matchups.filter((x) => RS[x.id] && x.runes && x.runes.length === 3 && x.runes.every((r) => RS[x.id][r.m] && RS[x.id][r.m].base) && clean(x.runes.map((r) => c(r.m))));
     let x, team;
     for (let t = 0; t < 30; t++) { // หาทีมที่ SPD ไม่เท่ากัน
@@ -161,7 +161,7 @@ a{color:var(--gold)}
       if (pick.length === 3) {
         $("#sp").querySelectorAll(".spd").forEach((s) => s.hidden = false);
         $("#sp").querySelectorAll(".pickable").forEach((s) => s.classList.remove("done"));
-        const ok = pick.every((k, i) => k === right[i]);
+        const sp = pick.map((k) => team.find((y) => y.k === k).spd), ok = sp.every((v, i) => i === 0 || sp[i - 1] >= v); // SPD เท่ากันสลับกันได้
         done(ok, `ลำดับจริง: ${right.map((k, i) => `${i + 1}. ${esc(name(k))}`).join(" → ")}`);
       }
     });
