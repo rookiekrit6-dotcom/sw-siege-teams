@@ -94,17 +94,25 @@ a{color:var(--gold)}
   const teamHTML = (t) => `<div class="team">${t.map((k) => monHTML(k)).join("")}</div>`;
 
   // คู่ที่ตีชนะจริง (จากบันทึกการตี + การ์ดทีมแก้)
-  const WIN = new Map(); // เด็ค → Set ทีมตีที่ชนะ
-  const add = (def, atk) => { if (def.length < 1 || atk.length < 2 || ![...def, ...atk].every((k) => MON[k])) return; const d = key(def); if (!WIN.has(d)) WIN.set(d, { def, atks: new Map() }); WIN.get(d).atks.set(key(atk), atk); };
-  for (const r of hist.rows || []) if (r[5]) add(r[4].map((i) => byId[i]).filter(Boolean), r[3].map((i) => byId[i]).filter(Boolean));
-  for (const x of mu.matchups) add(x.def.map(c), x.atk.map(c));
+  const WIN = new Map(); // เด็ค → { def, atks: Map(ทีมตี → ทีม), wins: Map(ทีมตี → ชนะกี่ครั้ง) }
+  const add = (def, atk, w) => { if (def.length < 1 || atk.length < 2 || ![...def, ...atk].every((k) => MON[k])) return; const d = key(def), a = key(atk); if (!WIN.has(d)) WIN.set(d, { def, atks: new Map(), wins: new Map() }); const e = WIN.get(d); e.atks.set(a, atk); e.wins.set(a, Math.max(e.wins.get(a) || 0, 0) + w); };
+  const SEEN = new Map(); // เด็ค → เจอกี่ครั้งในบันทึกการตี (ทั้งชนะและแพ้)
+  for (const r of hist.rows || []) {
+    const def = r[4].map((i) => byId[i]).filter(Boolean);
+    SEEN.set(key(def), (SEEN.get(key(def)) || 0) + 1);
+    if (r[5]) add(def, r[3].map((i) => byId[i]).filter(Boolean), 1);
+  }
+  for (const x of mu.matchups) { const d = WIN.get(key(x.def.map(c))); if (!d || !d.wins.has(key(x.atk.map(c)))) add(x.def.map(c), x.atk.map(c), 1); }
   const EN = (k) => { const v = MON[k] || {}; return v.n === v.en && !/^[0-9A-Z-]+$/.test(v.n || ""); }; // ยังไม่มีชื่อไทย
   const clean = (t) => t.every((k) => !EN(k));
   // รอบล่าสุดของกิลด์ (จากบันทึกการตี)
   const rows = hist.rows || [], lastRound = Math.max(0, ...rows.map((r) => r[1]));
   const lastRows = rows.filter((r) => r[1] === lastRound), lastFrom = lastRows.reduce((d, r) => (!d || r[0] < d ? r[0] : d), "");
   const RECENT = new Set(lastRows.map((r) => key(r[4].map((i) => byId[i]).filter(Boolean))));
-  const DECKS = [...WIN.values()].filter((d) => d.def.length === 3 && clean(d.def)).map((d) => ({ ...d, atks: new Map([...d.atks].filter(([, a]) => clean(a))) })).filter((d) => d.atks.size);
+  const DECKS_ALL = [...WIN.values()].filter((d) => d.def.length === 3 && clean(d.def)).map((d) => ({ ...d, atks: new Map([...d.atks].filter(([, a]) => clean(a))) })).filter((d) => d.atks.size);
+  // โจทย์เน้นเด็คที่กิลด์เจอบ่อย (3 ครั้งขึ้นไป) ถ้ามีน้อยเกินไปค่อยใช้ทั้งหมด
+  const OFTEN = DECKS_ALL.filter((d) => (SEEN.get(key(d.def)) || 0) >= 3);
+  const DECKS = OFTEN.length >= 15 ? OFTEN : DECKS_ALL;
   // สุ่มแบบ: ประมาณครึ่งหนึ่งจากรอบล่าสุด + ไม่ซ้ำ 10 ข้อล่าสุด
   const seen = { counter: [], speed: [] };
   const pickQ = (g, all, isNew, id) => {
@@ -123,8 +131,10 @@ a{color:var(--gold)}
 
   // 1) ทายทีมแก้
   function counter() {
-    const d = pickQ("counter", DECKS, (x) => RECENT.has(key(x.def)), (x) => key(x.def)), isNew = RECENT.has(key(d.def)), right = rnd([...d.atks.values()]);
-    const wrong = shuffle(ATKS.filter((a) => !d.atks.has(key(a)))).slice(0, 3);
+    const d = pickQ("counter", DECKS, (x) => RECENT.has(key(x.def)), (x) => key(x.def)), isNew = RECENT.has(key(d.def));
+    // เฉลย = ทีมที่ตีเด็คนี้ชนะบ่อยที่สุด (เท่ากันสุ่ม)
+    const top = Math.max(...[...d.atks.keys()].map((a) => d.wins.get(a) || 0)), right = rnd([...d.atks].filter(([a]) => (d.wins.get(a) || 0) === top).map(([, t]) => t)), rw = top;
+    const wrong = shuffle(ATKS.filter((a) => !d.atks.has(key(a)))).slice(0, 1); // 2 ตัวเลือก
     const opts = shuffle([right, ...wrong]);
     $("#game").innerHTML = `${head()}<p class="q">เด็คศัตรูนี้ ทีมไหนเคยตีชนะ?${isNew ? '<span class="newq">🆕 รอบล่าสุด</span>' : ""}</p><div class="enemy"><span class="tagx">🛡️ เด็คศัตรู</span>${teamHTML(d.def)}</div><p class="hint" style="margin:10px 0 0">⚔️ เลือกทีมตี</p>
       <div class="opts">${opts.map((a, i) => `<button type="button" class="opt" data-i="${i}">${a.map((k) => monHTML(k)).join("")}</button>`).join("")}</div>
@@ -133,7 +143,7 @@ a{color:var(--gold)}
       const ok = opts[+b.dataset.i] === right;
       $("#game").querySelector(".opts").classList.add("answered"); $("#game").querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (opts[+x.dataset.i] === right) x.classList.add("ok"); });
       if (!ok) b.classList.add("bad");
-      done(ok, `กิลด์เราเคยตีเด็คนี้ชนะด้วย ${d.atks.size} ทีม · <a href="./">ไปดูทีมแก้ทั้งหมดในหน้าหลัก</a>`);
+      done(ok, `ทีมนี้ตีเด็คนี้ชนะ <b>${rw}</b> ครั้ง · กิลด์เราเคยตีเด็คนี้ชนะด้วย ${d.atks.size} ทีม<br><a href="./">ไปดูทีมแก้ทั้งหมดในหน้าหลัก</a>`);
     });
   }
 
