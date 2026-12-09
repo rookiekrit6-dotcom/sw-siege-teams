@@ -12,7 +12,9 @@
   let MON = {}, TEAMS = { def: [], atk: [] }, BY_ID = {}, UPDATED = "", SEASONS = [], MUS = [];
   // สกินคอลแลบ = มอนต้นฉบับ SW (สกิลชุดเดียวกัน ข้อมูลจาก SWARFARM skill_group) → รวมสถิติเป็นตัวเดียว แสดงชื่อต้นฉบับ
   // ตระกูลคอลแลบ → ตระกูลต้นฉบับ (เลขตระกูล = id ÷ 100 ปัดลง, ธาตุเดียวกัน)
-  const COLLAB = { 240: 245, 241: 246, 242: 247, 243: 248, 244: 249, 262: 267, 263: 268, 264: 269, 265: 270, 266: 271, 273: 278, 274: 279, 275: 280, 276: 281, 277: 282, 292: 296, 293: 297, 294: 298, 295: 299, 303: 309, 304: 310, 305: 311, 306: 312, 317: 324, 318: 325, 319: 326, 321: 328, 322: 329, 330: 335, 331: 336, 332: 337, 333: 338, 334: 339, 344: 350, 345: 351, 346: 352, 347: 353, 348: 354, 357: 363, 358: 364, 359: 365, 360: 366 };
+  let COLLAB = {}; // โหลดจาก data/collab.json (ตารางเดียว ใช้ร่วมกับเครื่องมือ Python)
+  let MU_ALIAS = {}; // id การ์ดที่ถูกรวม → id การ์ดที่เหลือ (จาก mu.json)
+  const ID_ALIAS = {}; // id มอนคอลแลบ → id มอนต้นฉบับ (ใช้แปลงลิงก์เก่า)
 
   /* ---------- helpers ---------- */
   const keyOf = (ms) => [...ms].sort().join("|");
@@ -134,8 +136,14 @@
   try { BOX = JSON.parse(localStorage.getItem(BOX_KEY) || "null"); } catch (e) { BOX = null; }
   // ล้างข้อมูลจากโหมด "เลือกมอนเอง" ที่เคยมีช่วงสั้นๆ (ไม่มีค่า SPD)
   if (BOX && (BOX.src === "manual" || !BOX.u || Object.values(BOX.u).some((v) => typeof v !== "number"))) { BOX = null; try { localStorage.removeItem(BOX_KEY); } catch (e) {} }
-  const famKey = (id) => { const f = Math.floor(id / 100); return id >= 1000000 ? `h${f}-${id % 10}` : `${COLLAB[f] || f}-${id % 10}`; }; // คอลแลบนับเป็นตัวต้นฉบับ
-  const boxSpd = (k) => (BOX && MON[k] && MON[k].id ? BOX.u[famKey(MON[k].id)] : undefined);
+  const famKey = (id) => (id >= 1000000 ? `h${Math.floor(id / 100)}-${id % 10}` : `${Math.floor(id / 100)}-${id % 10}`);
+  // ค้นในกล่องทั้งร่างปกติและร่างคอลแลบ (รองรับกล่องที่บันทึกด้วยเลขแบบไหนก็ได้) เอาตัวที่เร็วกว่า
+  const boxSpd = (k) => {
+    const v = BOX && MON[k]; if (!v || !v.id) return undefined;
+    let best;
+    for (const id of [v.id, ...(v.cids || [])]) for (const key of [famKey(id), `${COLLAB[Math.floor(id / 100)] || ""}-${id % 10}`]) { const x = BOX.u[key]; if (typeof x === "number" && (best === undefined || x > best)) best = x; }
+    return best;
+  };
   const boxHas = (k) => boxSpd(k) !== undefined;
   const ownsAll = (team) => !!BOX && team.every(boxHas);
 
@@ -194,7 +202,7 @@
     for (const [k, v] of Object.entries(MON)) {
       const tf = v.id && COLLAB[Math.floor(v.id / 100)], tk = tf && byId[tf * 100 + (v.id % 100)];
       if (!tk || tk === k) continue;
-      AL[k] = tk; byId[v.id] = tk; MON[tk].cimg = v.img; MON[tk].cn = /^unk\d/.test(v.n) ? v.en : v.n;
+      AL[k] = tk; byId[v.id] = tk; ID_ALIAS[v.id] = MON[tk].id; MON[tk].cids = [...(MON[tk].cids || []), v.id]; MON[tk].cimg = v.img; MON[tk].cn = /^unk\d/.test(v.n) ? v.en : v.n;
       const t = MON[tk]; t.alt = [...(t.alt || []), v.n, v.en].filter(Boolean); // ค้นชื่อคอลแลบก็เจอ
     }
     const c = (k) => AL[k] || k, ca = (a) => a && a.map(c);
@@ -204,14 +212,16 @@
       for (const f of (x.guide && x.guide.first) || []) { f.m = c(f.m); for (const st of f.steps || []) if (st.t) st.t = c(st.t); }
     }
     for (const side of ["def", "atk"]) for (const t of ranked[side] || []) t.m = ca(t.m);
-    // หลังรวมร่าง ทีมตีเดียวกันเจอเด็คเดียวกันอาจมีหลายการ์ด → เหลือการ์ดเดียว เลือกชุดรูนดีสุด (มีรูนครบกว่า แล้ว SPD รวมสูงกว่า)
-    { const best = new Map(), score = (x) => { const r = x.runes || []; return [r.filter((y) => y.hasrs).length, r.reduce((t, y) => t + (y.spd || 0), 0)]; };
+    // ด่านสำรอง: ปกติ tools/build_data.py ตัดการ์ดซ้ำหลังรวมร่างไว้แล้ว (เลือกรูนจากสถิติแนวรูน)
+    // ถ้ายังเหลือซ้ำ (เช่น ไฟล์เก่าในแคช) → เหลือใบเดียว: มีรูนครบกว่า → ตีล่าสุด → นำเข้าทีหลัง
+    { const best = new Map(), num = (x) => +(String(x.id).match(/\d+$/) || [0])[0], score = (x) => [(x.runes || []).filter((y) => y.hasrs).length, x.date || "", num(x)];
       for (const x of mu.matchups) {
         const k = (x.b || "") + "|" + [...x.atk].sort().join("|") + "#" + [...x.def].sort().join("|"), o = best.get(k);
         if (!o) { best.set(k, x); continue; }
-        const [a1, a2] = score(x), [b1, b2] = score(o), win = a1 > b1 || (a1 === b1 && a2 > b2) ? x : o, lose = win === x ? o : x;
+        const [a1, a2] = score(x), [b1, b2] = score(o), win = a1 > b1 || (a1 === b1 && (a2 > b2 || (a2 === b2 && score(x)[2] > score(o)[2]))) ? x : o, lose = win === x ? o : x;
         if ((lose.date || "") > (win.date || "")) win.date = lose.date; // วันที่ตีล่าสุดของคู่นี้
         if (!win.guide && lose.guide) win.guide = lose.guide;
+        MU_ALIAS[lose.id] = win.id;
         best.set(k, win);
       }
       mu.matchups = [...best.values()]; }
@@ -227,6 +237,7 @@
   }
   function build(monsters, ranked, mu, sg, hist) {
     MON = monsters;
+    MU_ALIAS = { ...(mu.alias || {}) };
     { const b = {}; for (const [k, v] of Object.entries(MON)) if (v.id) b[v.id] = k; mergeCollab(mu, ranked, sg, b); build.byId = b; }
     UPDATED = mu.updated || "";
     MUS = mu.matchups;
@@ -246,7 +257,7 @@
     ROUNDS = rounds.map((id) => { const rs = rows.filter((r) => r.round === id); return { id, date: rs.reduce((d, r) => (r.date > d ? r.date : d), ""), n: rs.length, w: rs.filter((r) => r.win).length, decks: new Set(rs.map((r) => r.base + "|" + keyOf(r.def))).size }; }).reverse();
     for (const r of rows) {
       const dk = r.base + "|" + keyOf(r.def);
-      const d = DK.get(dk) || { m: r.def, base: r.base, n: 0, w: 0, now: 0, prev: 0, all: 0, last: "", ids: [...r.di].sort().join("-") };
+      const d = DK.get(dk) || { m: r.def, base: r.base, n: 0, w: 0, now: 0, prev: 0, all: 0, last: "", ids: r.def.map((k) => MON[k].id).sort().join("-") }; // ใช้ id ร่างต้นฉบับ เลขเด็คจะไม่เปลี่ยนตามว่าแถวแรกเป็นร่างไหน
       d.all++; if (r.round === rNow) d.now++; if (r.round === rPrev) d.prev++;
       if (r.date >= cut) { d.n++; d.w += r.win; if (r.date > d.last) d.last = r.date; }
       DK.set(dk, d);
@@ -646,10 +657,19 @@
     setPressed("#els button", "el", ""); setPressed("#pels button", "el", ""); setPressed("#dataSeg button", "d", "");
   }
 
+  // ลิงก์เก่า: เด็คที่มีร่างคอลแลบ (เลข id เปลี่ยนหลังรวมร่าง) / การ์ดที่ถูกรวมเข้ากับการ์ดอื่น
+  function oldId(id) {
+    let m = id.match(/^(atk|def)-x-(.+)$/);
+    if (m && MU_ALIAS[m[2]]) return `${m[1]}-x-${MU_ALIAS[m[2]]}`;
+    if (m && /^h\d-[\d-]+$/.test(m[2])) return `${m[1]}-x-` + m[2].replace(/\d{5,}/g, (n) => ID_ALIAS[n] || n);
+    m = id.match(/^(atk|def)-h(\d)-([\d-]+)$/);
+    if (m) return `${m[1]}-h${m[2]}-` + m[3].split("-").map((n) => ID_ALIAS[n] || n).sort().join("-");
+    return "";
+  }
   function openFromHash() {
     const id = decodeURIComponent(location.hash.slice(1));
     if (id === "stats") { setMode("stats"); render(); window.scrollTo(0, 0); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} return; }
-    const t = BY_ID[id];
+    const t = BY_ID[id] || BY_ID[oldId(id)];
     if (!t) return;
     setMode(t.side); resetFilters(); setBase(t.base);
     state.open.add(t.id);
@@ -813,7 +833,8 @@
   async function load() {
     const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
     try {
-      const [monsters, ranked, mu, sg, pt, hist] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/mu.json"), get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get("data/history.json").catch(() => null)]);
+      const [monsters, ranked, mu, sg, pt, hist, cb] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/mu.json"), get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get("data/history.json").catch(() => null), get("data/collab.json").catch(() => ({}))]);
+      COLLAB = Object.fromEntries(Object.entries(cb || {}).map(([a, b]) => [+a, +b]));
       if (pt && pt.m && !(pt.date && (Date.now() - Date.parse(pt.date)) / 864e5 > (pt.days || 75))) PATCH = pt; // ป้ายแพตช์หายเองเมื่อเกินกำหนด
       build(monsters, ranked, mu, sg, hist);
       PLAN = PLAN.filter((id) => BY_ID[id]); renderPlan();
@@ -834,6 +855,7 @@
     pickOrder = Object.keys(MON).filter((k) => freq[k]).sort((a, b) => freq[b] - freq[a] || monName(a).localeCompare(monName(b), "th"));
     render(); renderPicker();
     if (location.hash) openFromHash();
+    window.__swdbg = { boxSpd, oldId, has: (id) => !!BY_ID[id], ids: () => Object.keys(BY_ID) }; // ใช้กับ tools/audit.py
   }
 
   if (window.GC_CODE) {
