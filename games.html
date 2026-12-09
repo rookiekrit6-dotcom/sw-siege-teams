@@ -78,7 +78,7 @@ a{color:var(--gold)}
   const rnd = (a) => a[Math.floor(Math.random() * a.length)];
   const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => r.json());
-  const [MON, mu, hist, cb] = await Promise.all([get("data/monsters.json"), get("data/mu.json"), get("data/history.json"), get("data/collab.json").catch(() => ({}))]);
+  const [MON, mu, hist, cb, skip] = await Promise.all([get("data/monsters.json"), get("data/mu.json"), get("data/history.json"), get("data/collab.json").catch(() => ({})), get("data/speed_skip.json").catch(() => ({ ids: [] }))]);
 
   // รวมร่างคอลแลบ (กฎเดียวกับหน้าหลัก)
   const byId = {}; for (const [k, v] of Object.entries(MON)) if (v.id) byId[v.id] = k;
@@ -149,9 +149,10 @@ a{color:var(--gold)}
 
   // 2) ใครออกตาก่อน (SPD จริงจากรูนที่คนตีชนะ · โหลดข้อมูลรูนเฉพาะตอนเล่นเกมนี้)
   let RS = null, RSP = null;
+  const SKIP = new Set((skip && skip.ids) || []); // data/speed_skip.json: สกิลเปลี่ยนลำดับออกตา (เช่น ลีโอ)
   async function speed() {
     if (!RS) { $("#game").innerHTML = `<div class="load">กำลังโหลดข้อมูลรูน…</div>`; RS = await (RSP = RSP || get("data/rs.json")); if (game !== "speed") return; } // ผู้เล่นสลับแท็บระหว่างโหลด → ไม่ทับเกมอื่น
-    const cand = mu.matchups.filter((x) => RS[x.id] && x.runes && x.runes.length === 3 && x.runes.every((r) => RS[x.id][r.m] && RS[x.id][r.m].base) && clean(x.runes.map((r) => c(r.m))));
+    const cand = mu.matchups.filter((x) => RS[x.id] && x.runes && x.runes.length === 3 && x.runes.every((r) => RS[x.id][r.m] && RS[x.id][r.m].base) && clean(x.runes.map((r) => c(r.m))) && !x.runes.some((r) => SKIP.has((MON[c(r.m)] || {}).id) || SKIP.has((MON[r.m] || {}).id)));
     let x, team;
     for (let t = 0; t < 30; t++) { // หาทีมที่ SPD ไม่เท่ากัน
       x = pickQ("speed", cand, (y) => (y.date || "") >= lastFrom, (y) => key(y.runes.map((r) => c(r.m))));
