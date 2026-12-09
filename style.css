@@ -479,3 +479,8 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 .dual .d2{position:absolute!important;left:0;top:0;clip-path:inset(0 0 0 50%)}
 .dual::after{content:"";position:absolute;inset:4px;pointer-events:none;background:linear-gradient(to right,transparent calc(50% - 1.5px),rgba(0,0,0,.45) calc(50% - .75px),rgba(0,0,0,.45) calc(50% + .75px),transparent calc(50% + 1.5px))}
 .team .head .m .dual{margin:0 auto 4px}
+
+/* ปุ่มมินิเกม */
+.game-btn{display:inline-flex;align-items:center;text-decoration:none}
+@media (max-width:520px){.hdr{flex-wrap:wrap}.hdr-text{flex:1 1 60%}.hdr-btns{width:100%}.hdr-btns>*{flex:1;justify-content:center;text-align:center}}
+@media (max-width:400px){.tabs button{padding:0 4px;white-space:nowrap;font-size:.86rem}.tabs .ti{width:20px;height:20px;margin-right:3px}}

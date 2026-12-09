@@ -6,6 +6,7 @@
 - หน้าสถิติไม่มีเด็คซ้ำ · ไม่มี error ในหน้า
 - กล่องฉันแบบเก่า (บันทึกด้วยเลขร่างคอลแลบ) ยังหาตัวต้นฉบับเจอ
 - ลิงก์เก่า (เด็คที่มีร่างคอลแลบ / การ์ดที่ถูกรวม) ยังเปิดเด็คที่ถูกต้อง
+- มินิเกม (games.html) เปิดและเล่นได้ ไม่มีชื่ออังกฤษหลุด
 - กันผ่านหลอก: ถ้าเจอทีม/การ์ดน้อยผิดปกติ ถือว่าตรวจไม่ได้ = ไม่ผ่าน"""
 import asyncio, json, os, socket, subprocess, sys, time
 from collections import Counter
@@ -107,6 +108,21 @@ async def run(url):
                 res = await pg.evaluate("(o) => window.__swdbg.oldId(o)", f"{side}-x-{lose}")
                 if res != f"{side}-x-{win}": probs.append(f"ลิงก์การ์ดที่ถูกรวม {lose} → {res}")
         print(f"  กล่องแบบเก่า ตรวจ 1 คู่ · ลิงก์เด็คเก่า ตรวจ {tested} · ลิงก์การ์ดที่ถูกรวม ตรวจ {len(alias)}", flush=True)
+        # มินิเกม: เปิดได้ เล่นได้เกมละ 10 ข้อ ไม่มีชื่ออังกฤษหลุด
+        await pg.goto(url + "/games.html")
+        await pg.wait_for_selector(".opt", timeout=20000)
+        import re as _re
+        for g in ("counter", "speed"):
+            await pg.click(f"button[data-g={g}]")
+            for _ in range(10):
+                await pg.wait_for_selector(".opt, .pickable", timeout=20000)
+                if _re.search(r"\b[A-Z][a-z]{2,}", await pg.inner_text("#game")): probs.append(f"มินิเกม {g}: มีชื่ออังกฤษหลุด")
+                if g == "speed":
+                    for i in range(3): await pg.click(f".pickable >> nth={i}")
+                else:
+                    await pg.click(".opt >> nth=0")
+                await pg.click("#next")
+        print("  มินิเกม 2 เกม เล่นเกมละ 10 ข้อ", flush=True)
         if errs: probs += [f"error ในหน้า: {e}" for e in errs[:5]]
         await b.close()
     return probs
