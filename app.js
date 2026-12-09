@@ -204,6 +204,17 @@
       for (const f of (x.guide && x.guide.first) || []) { f.m = c(f.m); for (const st of f.steps || []) if (st.t) st.t = c(st.t); }
     }
     for (const side of ["def", "atk"]) for (const t of ranked[side] || []) t.m = ca(t.m);
+    // หลังรวมร่าง ทีมตีเดียวกันเจอเด็คเดียวกันอาจมีหลายการ์ด → เหลือการ์ดเดียว เลือกชุดรูนดีสุด (มีรูนครบกว่า แล้ว SPD รวมสูงกว่า)
+    { const best = new Map(), score = (x) => { const r = x.runes || []; return [r.filter((y) => y.hasrs).length, r.reduce((t, y) => t + (y.spd || 0), 0)]; };
+      for (const x of mu.matchups) {
+        const k = (x.b || "") + "|" + [...x.atk].sort().join("|") + "#" + [...x.def].sort().join("|"), o = best.get(k);
+        if (!o) { best.set(k, x); continue; }
+        const [a1, a2] = score(x), [b1, b2] = score(o), win = a1 > b1 || (a1 === b1 && a2 > b2) ? x : o, lose = win === x ? o : x;
+        if ((lose.date || "") > (win.date || "")) win.date = lose.date; // วันที่ตีล่าสุดของคู่นี้
+        if (!win.guide && lose.guide) win.guide = lose.guide;
+        best.set(k, win);
+      }
+      mu.matchups = [...best.values()]; }
     for (const b of ["base4", "base4_atk"]) if (ranked[b]) ranked[b] = ranked[b].map((x) => keyOf(x.split("|").map(c)));
     if (sg && sg.decks) {
       const nd = {};
