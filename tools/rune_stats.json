@@ -1,286 +1,371 @@
 {
  "หมายเหตุ": "สถิติแนวรูนที่ใช้ตีชนะ (เซ็ต | ค่าหลักช่อง 2/4/6) นับรวมร่างคอลแลบ · ใช้เลือกชุดรูนของการ์ดที่ซ้ำ ไม่ขึ้นเว็บ",
  "มอน": {
-  "เตตร้า": {
-   "Nemesis+Violent | SPD/HP%/HP%": 12,
-   "Violent+Will | SPD/HP%/HP%": 5,
-   "Nemesis+Violent | HP%/HP%/HP%": 2,
-   "Nemesis+Violent | SPD/HP%/RES": 1,
-   "Endure+Violent | SPD/HP%/HP%": 1
-  },
   "มิฮยาง": {
-   "Energy+Swift | SPD/CD/ATK%": 3,
+   "Violent+Will | SPD/CD/ATK%": 8,
+   "Swift | SPD/CD/ATK%": 5,
+   "Energy+Swift | SPD/CD/ATK%": 4,
+   "Blade+Swift | SPD/CD/ATK%": 4,
+   "Swift+Will | SPD/CD/ATK%": 4,
    "Nemesis+Violent | SPD/CD/ATK%": 3,
-   "Blade+Swift | SPD/CD/ATK%": 3,
-   "Violent+Will | SPD/CD/ATK%": 2,
-   "Swift | SPD/CD/ATK%": 2,
+   "Shield+Swift | SPD/CD/ATK%": 2,
    "Blade+Violent | SPD/CD/ATK%": 2,
    "Nemesis+Violent | SPD/CD/HP%": 2,
-   "Swift+Will | SPD/CD/ATK%": 2,
-   "Shield+Swift | SPD/CD/ATK%": 1,
    "Fatal+Will | SPD/CD/HP%": 1
   },
-  "ไรลีย์": {
+  "เตตร้า": {
+   "Nemesis+Violent | SPD/HP%/HP%": 13,
    "Violent+Will | SPD/HP%/HP%": 10,
-   "Violent+Will | SPD/HP%/RES": 5,
+   "Nemesis+Violent | HP%/HP%/HP%": 3,
+   "Nemesis+Violent | SPD/HP%/RES": 1,
+   "Endure+Violent | SPD/HP%/HP%": 1,
+   "Enhance+Violent | SPD/HP%/HP%": 1
+  },
+  "ไรลีย์": {
+   "Violent+Will | SPD/HP%/HP%": 14,
+   "Violent+Will | SPD/HP%/RES": 6,
    "Violent | SPD/HP%/HP%": 2,
-   "Shield+Violent | SPD/HP%/HP%": 1
+   "Shield+Violent | SPD/HP%/HP%": 1,
+   "Endure+Violent | SPD/HP%/HP%": 1
+  },
+  "ลีโอ": {
+   "Nemesis+Violent | HP%/CD/HP%": 6,
+   "Nemesis+Vampire | HP%/CD/HP%": 2,
+   "Fight+Fight+Fight | ATK%/CD/ATK%": 2,
+   "Nemesis+Violent | ATK%/CD/HP%": 2,
+   "Nemesis+Violent | HP%/DEF%/HP%": 2,
+   "Endure+Energy | HP%/HP%/HP%": 1,
+   "Despair+Endure | ATK%/CD/HP%": 1,
+   "Guard+Violent | HP%/HP%/HP%": 1,
+   "Nemesis+Vampire | ATK%/CD/HP%": 1
   },
   "ราคูนี่": {
-   "Nemesis+Violent | SPD/HP%/HP%": 7,
+   "Nemesis+Violent | SPD/HP%/HP%": 12,
    "Nemesis+Violent | SPD/HP%/RES": 1,
    "Violent+Will | SPD/HP%/HP%": 1,
    "Violent | SPD/HP%/HP%": 1,
    "Violent | SPD/HP%/ATK%": 1,
    "Nemesis+Violent | HP%/HP%/HP%": 1
   },
-  "ลีโอ": {
-   "Nemesis+Violent | HP%/CD/HP%": 3,
-   "Fight+Fight+Fight | ATK%/CD/ATK%": 2,
-   "Nemesis+Vampire | HP%/CD/HP%": 1,
-   "Endure+Energy | HP%/HP%/HP%": 1,
-   "Nemesis+Violent | ATK%/CD/HP%": 1,
-   "Nemesis+Violent | HP%/DEF%/HP%": 1,
-   "Despair+Endure | ATK%/CD/HP%": 1,
-   "Guard+Violent | HP%/HP%/HP%": 1
-  },
   "ชิลลิ่ง": {
-   "Swift+Will | SPD/CD/ATK%": 5,
+   "Swift+Will | SPD/CD/ATK%": 6,
+   "Swift+Will | SPD/HP%/HP%": 4,
+   "Swift+Will | SPD/CD/ACC": 3,
+   "Swift+Will | SPD/CD/HP%": 1,
+   "Swift+Will | SPD/CR/RES": 1,
+   "Swift+Will | SPD/HP%/ATK%": 1,
+   "Swift | SPD/CD/ATK%": 1
+  },
+  "อาเดรียนา": {
+   "Swift | SPD/ATK%/ACC": 3,
+   "Swift | SPD/HP%/DEF": 3,
    "Swift+Will | SPD/HP%/HP%": 3,
-   "Swift+Will | SPD/CD/ACC": 2,
-   "Swift+Will | SPD/CD/HP%": 1
+   "Swift+Will | SPD/CR/RES": 2,
+   "Fight+Swift | SPD/HP%/ACC": 1,
+   "Swift | SPD/DEF%/HP": 1,
+   "Focus+Swift | SPD/DEF/DEF%": 1,
+   "Swift | SPD/CR/RES": 1
+  },
+  "ลูเชน": {
+   "Blade+Rage | ATK%/CD/ATK%": 11,
+   "Blade+Fatal | ATK%/CD/ATK%": 2,
+   "Rage | ATK%/CD/ATK%": 1
+  },
+  "แฮกัง": {
+   "Despair+Will | SPD/HP%/HP%": 8,
+   "Despair+Will | SPD/DEF%/ACC": 3,
+   "Despair+Will | SPD/HP%/DEF%": 1,
+   "Despair+Will | SPD/HP%/ACC": 1
+  },
+  "คามิลล่า": {
+   "Nemesis+Violent | SPD/CD/HP%": 3,
+   "Violent | SPD/CD/HP%": 3,
+   "Violent | SPD/HP%/HP%": 3,
+   "Violent+Will | HP%/CD/HP%": 2,
+   "Violent+Will | SPD/HP%/HP%": 1,
+   "Nemesis+Violent | SPD/HP%/HP%": 1
+  },
+  "ไรเจล": {
+   "Vampire | ATK%/CR/HP%": 3,
+   "Vampire | HP%/HP%/HP%": 2,
+   "Violent+Will | HP%/CD/HP%": 2,
+   "Violent | HP%/CD/HP%": 2,
+   "Violent+Will | SPD/HP%/HP%": 1,
+   "Vampire | SPD/CR/HP%": 1,
+   "Violent+Will | ATK%/CD/HP%": 1,
+   "Vampire | SPD/HP%/HP%": 1
   },
   "กัลเลออน": {
    "Violent+Will | SPD/ATK%/ACC": 2,
+   "Fight+Fight+Will | SPD/ATK%/ACC": 2,
    "Violent+Will | SPD/DEF%/ACC": 2,
    "Fight+Fight+Will | SPD/HP%/ACC": 2,
    "Violent+Will | SPD/CR/ACC": 2,
    "Fight+Violent | SPD/CR/ACC": 1,
-   "Fight+Fight+Will | SPD/ATK%/ACC": 1,
-   "Fight+Swift | SPD/CR/ACC": 1
+   "Fight+Swift | SPD/CR/ACC": 1,
+   "Shield+Swift | SPD/HP%/ACC": 1
   },
   "เทซาเรียน": {
-   "Violent+Will | SPD/CD/ATK%": 3,
-   "Violent+Will | SPD/CR/HP%": 3,
+   "Violent+Will | SPD/CD/ATK%": 4,
+   "Violent+Will | SPD/CR/HP%": 4,
    "Violent | ATK%/CR/HP%": 1,
    "Violent | SPD/CR/HP%": 1,
    "Violent | SPD/CD/HP%": 1,
    "Violent | SPD/CD/ATK%": 1
   },
-  "แฮกัง": {
-   "Despair+Will | SPD/HP%/HP%": 6,
-   "Despair+Will | SPD/DEF%/ACC": 2,
-   "Despair+Will | SPD/HP%/DEF%": 1,
-   "Despair+Will | SPD/HP%/ACC": 1
-  },
-  "เทียน่า": {
-   "Swift | SPD/CD/DEF": 2,
-   "Swift | SPD/CD/ATK%": 2,
-   "Swift | SPD/HP%/HP%": 2,
+  "โดว่า": {
+   "Swift | SPD/HP%/HP%": 5,
+   "Fight+Swift | SPD/ATK%/RES": 2,
+   "Swift | SPD/CR/HP%": 1,
+   "Swift | SPD/DEF%/DEF": 1,
    "Swift | SPD/CD/ACC": 1,
-   "Swift | SPD/HP%/ATK%": 1,
-   "Swift | SPD/DEF%/ATK%": 1,
-   "Swift+Will | SPD/HP%/HP%": 1
-  },
-  "ไรเจล": {
-   "Vampire | HP%/HP%/HP%": 2,
-   "Vampire | ATK%/CR/HP%": 2,
-   "Violent+Will | SPD/HP%/HP%": 1,
-   "Violent+Will | HP%/CD/HP%": 1,
-   "Violent | HP%/CD/HP%": 1,
-   "Vampire | SPD/CR/HP%": 1,
-   "Violent+Will | ATK%/CD/HP%": 1
-  },
-  "ลูเชน": {
-   "Blade+Rage | ATK%/CD/ATK%": 7,
-   "Blade+Fatal | ATK%/CD/ATK%": 2
-  },
-  "อาเดรียนา": {
-   "Swift | SPD/ATK%/ACC": 3,
-   "Swift | SPD/HP%/DEF": 2,
-   "Fight+Swift | SPD/HP%/ACC": 1,
-   "Swift+Will | SPD/CR/RES": 1,
-   "Swift | SPD/DEF%/HP": 1,
-   "Swift+Will | SPD/HP%/HP%": 1
-  },
-  "เทรียน่า": {
-   "Violent+Will | SPD/HP%/HP%": 4,
-   "Violent+Will | SPD/HP%/RES": 3,
-   "Shield+Violent | SPD/HP%/RES": 1
-  },
-  "คามิลล่า": {
-   "Nemesis+Violent | SPD/CD/HP%": 3,
-   "Violent | SPD/HP%/HP%": 2,
-   "Violent+Will | SPD/HP%/HP%": 1,
-   "Violent+Will | HP%/CD/HP%": 1,
-   "Violent | SPD/CD/HP%": 1
+   "Swift | SPD/DEF%/HP%": 1,
+   "Swift | SPD/HP%/DEF%": 1
   },
   "ริกนาร์": {
-   "Swift | SPD/CD/ATK%": 5,
+   "Swift | SPD/CD/ATK%": 9,
    "Fight+Swift | SPD/CD/ATK%": 1,
    "Nemesis+Swift | SPD/CD/ATK%": 1,
    "Swift+Will | SPD/CD/ATK%": 1
   },
+  "เทียน่า": {
+   "Swift | SPD/CD/ATK%": 3,
+   "Swift | SPD/CD/DEF": 2,
+   "Swift | SPD/HP%/HP%": 2,
+   "Swift+Will | SPD/HP%/HP%": 2,
+   "Swift | SPD/CD/ACC": 1,
+   "Swift | SPD/HP%/ATK%": 1,
+   "Swift | SPD/DEF%/ATK%": 1
+  },
+  "จูลทัน": {
+   "Will | HP%/HP%/HP%": 3,
+   "Revenge | SPD/HP%/HP%": 3,
+   "Energy+Shield+Will | SPD/HP%/HP%": 2,
+   "Endure+Will | HP%/HP%/RES": 2,
+   "Energy+Shield | HP%/CD/HP%": 1
+  },
+  "ยอนฮวา": {
+   "Energy+Shield+Will | HP%/HP%/HP%": 3,
+   "Violent+Will | HP%/HP%/HP%": 2,
+   "Violent+Will | SPD/HP%/HP%": 1,
+   "Endure+Energy+Will | DEF%/HP%/HP%": 1,
+   "Endure+Energy+Will | HP%/HP%/HP%": 1,
+   "Endure+Shield+Will | HP%/HP%/HP%": 1,
+   "Energy+Shield+Will | SPD/HP%/HP%": 1
+  },
   "เบ็ตต้า": {
-   "Violent+Will | SPD/HP%/HP%": 6,
-   "Violent+Will | HP%/HP%/HP%": 1,
+   "Violent+Will | SPD/HP%/HP%": 7,
+   "Violent+Will | HP%/HP%/HP%": 2,
    "Violent+Will | SPD/HP%/RES": 1
   },
   "ซีร่า": {
    "Violent+Will | SPD/HP%/ATK%": 2,
+   "Violent+Will | SPD/CR/HP%": 2,
+   "Seal+Violent | SPD/CR/HP%": 2,
    "Violent+Will | SPD/HP%/HP%": 1,
    "Violent+Will | SPD/ATK%/ATK%": 1,
-   "Violent+Will | SPD/CR/HP%": 1,
    "Blade+Violent | SPD/ATK%/ATK%": 1,
-   "Seal+Violent | SPD/CR/HP%": 1,
    "Violent+Will | SPD/ATK%/ACC": 1
   },
+  "เทรียน่า": {
+   "Violent+Will | SPD/HP%/HP%": 4,
+   "Violent+Will | SPD/HP%/RES": 3,
+   "Shield+Violent | SPD/HP%/RES": 1,
+   "Violent+Will | HP%/HP%/RES": 1
+  },
   "ทาร์ค": {
-   "Shield+Swift | SPD/CD/ATK%": 6,
-   "Swift+Will | SPD/CD/ATK%": 1
-  },
-  "ยอนฮวา": {
-   "Energy+Shield+Will | HP%/HP%/HP%": 2,
-   "Violent+Will | SPD/HP%/HP%": 1,
-   "Endure+Energy+Will | DEF%/HP%/HP%": 1,
-   "Violent+Will | HP%/HP%/HP%": 1,
-   "Endure+Energy+Will | HP%/HP%/HP%": 1,
-   "Endure+Shield+Will | HP%/HP%/HP%": 1
-  },
-  "โดว่า": {
-   "Swift | SPD/HP%/HP%": 3,
-   "Fight+Swift | SPD/ATK%/RES": 2,
-   "Swift | SPD/CR/HP%": 1,
-   "Swift | SPD/DEF%/DEF": 1
-  },
-  "จูลทัน": {
-   "Will | HP%/HP%/HP%": 3,
-   "Energy+Shield+Will | SPD/HP%/HP%": 2,
-   "Energy+Shield | HP%/CD/HP%": 1,
-   "Endure+Will | HP%/HP%/RES": 1
-  },
-  "ซูซาโน่": {
-   "Blade+Swift | SPD/CD/ATK%": 6
+   "Shield+Swift | SPD/CD/ATK%": 7,
+   "Swift+Will | SPD/CD/ATK%": 1,
+   "Shield+Swift | SPD/CR/ATK%": 1
   },
   "อาชัวร์": {
-   "Violent+Will | SPD/CD/HP%": 3,
-   "Violent+Will | SPD/CR/HP%": 2,
-   "Violent+Will | HP%/CD/HP%": 1
+   "Violent+Will | SPD/CD/HP%": 4,
+   "Violent+Will | SPD/CR/HP%": 3,
+   "Violent+Will | HP%/CD/HP%": 1,
+   "Violent | SPD/HP%/HP%": 1
   },
   "เฟิงเยี่ยน": {
+   "Violent+Will | DEF%/HP%/DEF%": 2,
+   "Violent | DEF%/DEF%/DEF%": 2,
    "Violent | SPD/DEF%/DEF%": 2,
-   "Violent+Will | DEF%/HP%/DEF%": 1,
-   "Violent | DEF%/DEF%/DEF%": 1,
-   "Violent | SPD/HP%/DEF%": 1,
+   "Violent | SPD/HP%/DEF%": 2,
    "Violent | HP%/DEF%/RES": 1
   },
-  "จอกอน": {
-   "Swift | SPD/HP%/HP%": 2,
-   "Endure+Swift | SPD/HP%/ATK%": 2,
-   "Swift+Will | SPD/HP%/ACC": 1,
-   "Swift+Will | SPD/CD/HP%": 1
+  "อาลียาห์": {
+   "Violent+Will | SPD/HP%/HP%": 5,
+   "Violent+Will | HP%/HP%/HP%": 2,
+   "Endure+Violent | SPD/HP%/HP%": 1,
+   "Violent | SPD/HP%/HP%": 1
+  },
+  "ซูซาโน่": {
+   "Blade+Swift | SPD/CD/ATK%": 8
   },
   "แชมป์เปี้ยนเต่าดำ": {
    "Despair | SPD/HP%/DEF%": 2,
+   "Despair+Nemesis | HP%/HP%/HP%": 2,
    "Despair | HP%/HP%/HP%": 1,
    "Despair | DEF%/DEF%/HP%": 1,
    "Energy+Energy | HP%/HP%/HP%": 1
   },
-  "โรโบ-G92": {
-   "Swift | SPD/HP%/ACC": 3,
-   "Swift | SPD/CD/ACC": 1,
-   "Swift+Will | SPD/HP%/ACC": 1
-  },
-  "อีลูเซีย": {
-   "Violent+Will | SPD/HP%/HP%": 4,
-   "Seal+Violent | SPD/ATK%/ATK%": 1
-  },
   "รอยด์": {
-   "Violent | SPD/HP%/HP%": 2,
+   "Violent | SPD/HP%/HP%": 4,
    "Violent | SPD/CR/HP%": 1,
    "Violent+Will | SPD/HP%/HP%": 1,
    "Focus+Violent | SPD/HP%/HP%": 1
+  },
+  "จอกอน": {
+   "Swift | SPD/HP%/HP%": 2,
+   "Endure+Swift | SPD/HP%/ATK%": 2,
+   "Swift+Will | SPD/CD/HP%": 2,
+   "Swift+Will | SPD/HP%/ACC": 1
+  },
+  "มิสตี้": {
+   "Vampire | SPD/CR/HP%": 4,
+   "Vampire | SPD/HP%/HP%": 3
+  },
+  "ชูมาร์": {
+   "Blade+Violent | SPD/CD/ATK%": 3,
+   "Nemesis+Violent | SPD/CD/ATK%": 1,
+   "Shield+Swift | SPD/CD/ATK%": 1,
+   "Violent | SPD/CD/ATK%": 1,
+   "Blade+Swift | SPD/CD/ATK%": 1
+  },
+  "โรโบ-G92": {
+   "Swift | SPD/HP%/ACC": 3,
+   "Swift+Will | SPD/HP%/ACC": 2,
+   "Swift | SPD/CD/ACC": 1
+  },
+  "อีลูเซีย": {
+   "Violent+Will | SPD/HP%/HP%": 5,
+   "Seal+Violent | SPD/ATK%/ATK%": 1
+  },
+  "Elder Horn": {
+   "Blade+Swift | ATK%/CD/ATK%": 2,
+   "Blade+Swift | SPD/CD/ATK%": 1,
+   "Violent+Will | SPD/CD/ATK%": 1,
+   "Swift+Will | SPD/CD/ATK%": 1,
+   "Accuracy+Swift | SPD/CR/ATK%": 1
+  },
+  "มอร์ค": {
+   "Shield+Shield+Will | SPD/HP%/HP%": 2,
+   "Shield+Swift | SPD/HP%/ACC": 2,
+   "Shield+Swift | SPD/HP%/RES": 1,
+   "Seal+Violent | SPD/HP%/HP%": 1
+  },
+  "ไซรอส": {
+   "Rage+Will | SPD/CD/ATK%": 2,
+   "Focus+Rage | SPD/CD/ATK%": 2,
+   "Violent+Will | SPD/CD/ATK%": 1,
+   "Blade+Rage | SPD/CD/ATK%": 1
+  },
+  "เวล่าจูเอล": {
+   "Violent+Will | SPD/CD/HP%": 3,
+   "Violent+Will | SPD/DEF%/RES": 2,
+   "Violent | SPD/HP%/HP%": 1
+  },
+  "ซาวันนาห์": {
+   "Violent+Will | SPD/CD/ATK%": 3,
+   "Violent+Will | SPD/CD/HP%": 2,
+   "Blade+Violent | SPD/CD/ATK%": 1
+  },
+  "มาลิท": {
+   "Guard+Will | DEF%/DEF%/RES": 2,
+   "Endure+Nemesis | DEF%/DEF%/DEF%": 1,
+   "Focus+Will | DEF%/DEF%/DEF%": 1,
+   "Guard+Will | HP%/HP%/DEF%": 1
+  },
+  "มีมีร์": {
+   "Violent+Will | SPD/CD/ATK%": 2,
+   "Accuracy+Violent | SPD/CR/ATK%": 1,
+   "Will | SPD/CR/HP%": 1,
+   "Violent+Will | SPD/CR/HP%": 1
+  },
+  "แฟรน": {
+   "Shield+Swift | SPD/HP%/HP%": 4,
+   "Nemesis+Swift | SPD/ATK%/ATK%": 1
+  },
+  "เห้งเจีย": {
+   "Violent | SPD/CD/HP%": 2,
+   "Violent | HP%/CD/HP%": 2,
+   "Nemesis+Violent | SPD/CD/HP%": 1
   },
   "โอดิน": {
    "Violent+Will | SPD/CD/ATK%": 2,
    "Rage+Will | ATK%/CD/ATK%": 2,
    "Rage+Will | SPD/CD/ATK%": 1
   },
-  "อาลียาห์": {
-   "Violent+Will | SPD/HP%/HP%": 3,
-   "Violent+Will | HP%/HP%/HP%": 1,
-   "Endure+Violent | SPD/HP%/HP%": 1
+  "หลุยส์": {
+   "Violent+Will | SPD/HP%/HP%": 5
   },
-  "มิสตี้": {
-   "Vampire | SPD/CR/HP%": 3,
-   "Vampire | SPD/HP%/HP%": 2
+  "เอชีร์": {
+   "Swift | SPD/HP%/HP%": 2,
+   "Swift | SPD/ATK%/HP%": 2,
+   "Swift | SPD/HP%/DEF": 1
   },
-  "ไซรอส": {
-   "Focus+Rage | SPD/CD/ATK%": 2,
-   "Rage+Will | SPD/CD/ATK%": 1,
-   "Violent+Will | SPD/CD/ATK%": 1,
-   "Blade+Rage | SPD/CD/ATK%": 1
+  "ทารานีส": {
+   "Violent+Will | DEF%/CD/HP%": 2,
+   "Violent+Will | SPD/CD/DEF%": 1,
+   "Guard+Violent | SPD/CD/DEF%": 1,
+   "Violent+Will | SPD/CR/DEF%": 1
   },
-  "มาลิท": {
-   "Guard+Will | DEF%/DEF%/RES": 2,
-   "Endure+Nemesis | DEF%/DEF%/DEF%": 1,
-   "Focus+Will | DEF%/DEF%/DEF%": 1
+  "มิรีเน": {
+   "Swift | SPD/CD/ACC": 2,
+   "Swift | SPD/CR/RES": 1,
+   "Swift | SPD/HP%/DEF": 1,
+   "Swift | SPD/DEF%/HP%": 1
   },
-  "มีมีร์": {
-   "Violent+Will | SPD/CD/ATK%": 2,
-   "Accuracy+Violent | SPD/CR/ATK%": 1,
-   "Will | SPD/CR/HP%": 1
+  "ชาน": {
+   "Violent+Will | HP%/HP%/HP%": 3,
+   "Seal+Violent | SPD/HP%/ACC": 1,
+   "Violent | HP%/HP%/RES": 1
+  },
+  "เบอร์นาร์ด": {
+   "Swift | SPD/HP%/HP%": 2,
+   "Swift | SPD/HP%/DEF": 2
   },
   "คุมาร์": {
    "Violent+Will | SPD/HP%/RES": 2,
    "Violent+Will | SPD/CD/HP%": 1,
    "Violent+Will | SPD/HP%/HP%": 1
   },
-  "แฟรน": {
-   "Shield+Swift | SPD/HP%/HP%": 3,
-   "Nemesis+Swift | SPD/ATK%/ATK%": 1
+  "เบลิอัล": {
+   "Violent+Will | ATK%/CD/ATK%": 2,
+   "Violent | ATK%/CD/ATK%": 2
   },
-  "เลโกลัส": {
-   "Blade+Swift | ATK%/CD/ATK%": 2,
-   "Blade+Swift | SPD/CD/ATK%": 1,
-   "Violent+Will | SPD/CD/ATK%": 1
-  },
-  "มอร์ค": {
-   "Shield+Swift | SPD/HP%/ACC": 2,
-   "Shield+Shield+Will | SPD/HP%/HP%": 1,
-   "Shield+Swift | SPD/HP%/RES": 1
+  "มอลลี่": {
+   "Violent+Will | HP%/HP%/HP%": 2,
+   "Violent+Will | SPD/HP%/HP%": 1,
+   "Nemesis+Violent | SPD/HP%/HP%": 1
   },
   "อิคารุ": {
    "Guard+Swift | SPD/DEF%/DEF%": 2,
    "Fight+Swift | SPD/DEF%/DEF%": 1,
    "Shield+Swift | SPD/DEF%/DEF%": 1
   },
-  "ชูมาร์": {
-   "Blade+Violent | SPD/CD/ATK%": 2,
-   "Nemesis+Violent | SPD/CD/ATK%": 1,
-   "Shield+Swift | SPD/CD/ATK%": 1
-  },
-  "เอชีร์": {
-   "Swift | SPD/HP%/HP%": 2,
-   "Swift | SPD/ATK%/HP%": 2
-  },
-  "ทารานีส": {
-   "Violent+Will | SPD/CD/DEF%": 1,
-   "Guard+Violent | SPD/CD/DEF%": 1,
-   "Violent+Will | DEF%/CD/HP%": 1,
-   "Violent+Will | SPD/CR/DEF%": 1
-  },
   "เชา": {
    "Nemesis+Violent | SPD/CD/HP%": 3,
    "Nemesis+Violent | HP%/CD/HP%": 1
   },
+  "เฮเลน่า": {
+   "Violent+Will | HP%/CD/HP%": 4
+  },
+  "โบลเวิร์ค": {
+   "Violent+Will | SPD/HP%/HP%": 2,
+   "Shield+Will | SPD/HP%/DEF%": 1,
+   "Endure+Shield+Will | SPD/HP%/HP%": 1
+  },
+  "มั่วหลง": {
+   "Violent+Will | HP%/HP%/HP%": 2,
+   "Violent+Will | SPD/HP%/HP%": 1,
+   "Vampire+Will | SPD/HP%/HP%": 1
+  },
+  "อีลาเดรียล": {
+   "Violent+Will | HP%/HP%/HP%": 2,
+   "Nemesis+Violent | SPD/HP%/HP%": 1
+  },
   "เจมินิ": {
    "Swift | SPD/ATK%/ACC": 2,
    "Fight+Fight+Will | SPD/CD/ACC": 1
-  },
-  "เบอร์นาร์ด": {
-   "Swift | SPD/HP%/HP%": 2,
-   "Swift | SPD/HP%/DEF": 1
   },
   "คาร์ไบน์": {
    "Vampire | HP%/CD/ATK%": 1,
@@ -300,9 +385,17 @@
    "Swift | SPD/DEF%/HP%": 2,
    "Swift | SPD/HP%/DEF": 1
   },
-  "เห้งเจีย": {
-   "Violent | SPD/CD/HP%": 2,
-   "Violent | HP%/CD/HP%": 1
+  "โอลด์วูด": {
+   "Enhance+Violent | SPD/HP%/HP%": 2,
+   "Violent+Will | SPD/HP%/HP%": 1
+  },
+  "ซอนย่า": {
+   "Swift | SPD/CR/ATK%": 2,
+   "Blade+Swift | SPD/CR/ATK%": 1
+  },
+  "เนฟรีส": {
+   "Seal+Violent | SPD/ATK%/HP%": 2,
+   "Swift+Will | SPD/HP%/DEF%": 1
   },
   "บัสเตต": {
    "Swift+Will | SPD/HP%/DEF%": 1,
@@ -312,25 +405,41 @@
   "ไซอัน": {
    "Fatal+Will | SPD/ATK%/ATK%": 3
   },
-  "หลุยส์": {
-   "Violent+Will | SPD/HP%/HP%": 3
+  "ซามาธี": {
+   "Blade+Rage | ATK%/CD/ATK%": 3
+  },
+  "อาซิมา": {
+   "Despair+Will | SPD/HP%/ATK%": 3
+  },
+  "ชาฮัต": {
+   "Violent+Will | SPD/HP%/HP%": 2,
+   "Shield+Violent | SPD/HP%/HP%": 1
   },
   "ซุยกิ": {
    "Violent | SPD/HP%/HP%": 2,
    "Violent+Will | HP%/HP%/HP%": 1
+  },
+  "เอลิซ่า": {
+   "Blade+Violent | SPD/HP%/ATK%": 2,
+   "Violent+Will | SPD/CD/ATK%": 1
   },
   "ฮวาดัม": {
    "Violent+Will | SPD/HP%/HP%": 1,
    "Despair | HP%/HP%/HP%": 1,
    "Focus+Will | HP%/HP%/RES": 1
   },
+  "แองเจล่า": {
+   "Violent | SPD/HP%/RES": 1,
+   "Violent+Will | SPD/HP%/HP%": 1,
+   "Nemesis+Violent | SPD/HP%/HP%": 1
+  },
+  "ไลก้า": {
+   "Nemesis+Vampire | ATK%/CD/RES": 2,
+   "Nemesis+Vampire | ATK%/CD/ATK%": 1
+  },
   "โอเบรอน": {
    "Swift+Will | SPD/CD/ATK%": 2,
    "Blade+Rage | SPD/CD/ATK%": 1
-  },
-  "เวล่าจูเอล": {
-   "Violent+Will | SPD/DEF%/RES": 2,
-   "Violent+Will | SPD/CD/HP%": 1
   },
   "คาร์คาโน": {
    "Violent+Will | SPD/CD/ATK%": 2,
@@ -340,19 +449,23 @@
    "Blade+Rage | SPD/CD/ATK%": 2,
    "Despair+Focus | SPD/CD/ATK%": 1
   },
-  "ชาน": {
-   "Violent+Will | HP%/HP%/HP%": 1,
-   "Seal+Violent | SPD/HP%/ACC": 1,
-   "Violent | HP%/HP%/RES": 1
+  "ชองพุง": {
+   "Violent+Will | SPD/HP%/ACC": 1,
+   "Focus+Swift | SPD/CD/ATK%": 1,
+   "Violent+Will | SPD/CD/ACC": 1
   },
-  "ซาวันนาห์": {
-   "Violent+Will | SPD/CD/HP%": 1,
-   "Blade+Violent | SPD/CD/ATK%": 1,
-   "Violent+Will | SPD/CD/ATK%": 1
+  "จักระ": {
+   "Nemesis+Swift | SPD/CD/ATK%": 2,
+   "Despair+Will | SPD/HP%/HP%": 1
   },
-  "อีลาเดรียล": {
-   "Nemesis+Violent | SPD/HP%/HP%": 1,
-   "Violent+Will | HP%/HP%/HP%": 1
+  "นอร่า": {
+   "Violent+Will | SPD/HP%/RES": 1,
+   "Violent | SPD/HP%/HP%": 1,
+   "Seal+Swift | SPD/HP%/HP%": 1
+  },
+  "ไดอาน่า": {
+   "Violent+Will | HP%/CD/HP%": 1,
+   "Violent+Will | HP%/CR/HP%": 1
   },
   "อิซาเบล": {
    "Blade+Rage | ATK%/CD/ATK%": 2
@@ -372,13 +485,9 @@
   "ลูซิเฟอร์": {
    "Fight+Fight | ATK%/CD/ATK%": 2
   },
-  "โอลด์วูด": {
-   "Violent+Will | SPD/HP%/HP%": 1,
-   "Enhance+Violent | SPD/HP%/HP%": 1
-  },
-  "ซอนย่า": {
-   "Swift | SPD/CR/ATK%": 1,
-   "Blade+Swift | SPD/CR/ATK%": 1
+  "บยองชอล": {
+   "Violent | SPD/CD/HP%": 1,
+   "Nemesis+Violent | SPD/CD/HP%": 1
   },
   "โควาร์ซี": {
    "Swift+Will | SPD/ATK%/HP%": 2
@@ -388,9 +497,6 @@
   },
   "unk004": {
    "Violent+Will | SPD/CD/ATK%": 2
-  },
-  "เนฟรีส": {
-   "Seal+Violent | SPD/ATK%/HP%": 2
   },
   "ไตรตัน": {
    "Swift | SPD/HP%/ACC": 2
@@ -403,44 +509,38 @@
    "Swift+Will | SPD/CD/ATK%": 1,
    "Blade+Rage | SPD/CD/ATK%": 1
   },
+  "โอโรชิ": {
+   "Blade+Rage | SPD/CD/ATK%": 2
+  },
   "อิอูนู": {
    "Violent | SPD/CD/ATK%": 2
-  },
-  "ซามาธี": {
-   "Blade+Rage | ATK%/CD/ATK%": 2
   },
   "เซเลสทารา": {
    "Blade+Rage | SPD/CD/ATK%": 2
   },
-  "อาซิมา": {
-   "Despair+Will | SPD/HP%/ATK%": 2
+  "เอเรียล": {
+   "Violent+Will | SPD/HP%/HP%": 2
   },
-  "เบลิอัล": {
-   "Violent+Will | ATK%/CD/ATK%": 1,
-   "Violent | ATK%/CD/ATK%": 1
+  "อาร์ทามีล": {
+   "Despair+Will | HP%/CD/DEF%": 2
   },
-  "ชาฮัต": {
-   "Violent+Will | SPD/HP%/HP%": 1,
-   "Shield+Violent | SPD/HP%/HP%": 1
+  "ซิน": {
+   "Violent | SPD/CD/DEF%": 2
   },
-  "มอลลี่": {
-   "Violent+Will | HP%/HP%/HP%": 1,
-   "Violent+Will | SPD/HP%/HP%": 1
+  "เหม่ยโหวหวัง": {
+   "Nemesis+Violent | SPD/CD/HP%": 2
   },
-  "เอลิซ่า": {
+  "จอมดาบกิเลน": {
    "Violent+Will | SPD/CD/ATK%": 1,
-   "Blade+Violent | SPD/HP%/ATK%": 1
+   "Violent+Will | SPD/CD/HP%": 1
   },
-  "มิรีเน": {
-   "Swift | SPD/CD/ACC": 2
+  "เธโอมาร์ส": {
+   "Violent+Will | ATK%/CD/ATK%": 1,
+   "Violent+Will | SPD/CD/ATK%": 1
   },
-  "แองเจล่า": {
-   "Violent | SPD/HP%/RES": 1,
-   "Violent+Will | SPD/HP%/HP%": 1
-  },
-  "ไลก้า": {
-   "Nemesis+Vampire | ATK%/CD/RES": 1,
-   "Nemesis+Vampire | ATK%/CD/ATK%": 1
+  "ชือโหยว": {
+   "Swift | SPD/CD/ACC": 1,
+   "Endure+Swift | SPD/DEF/HP%": 1
   },
   "จีอาน่า": {
    "Violent | SPD/ATK%/ATK%": 1,
@@ -450,25 +550,20 @@
    "Shield+Violent | HP%/HP%/HP%": 1,
    "Violent+Will | SPD/HP%/HP%": 1
   },
+  "โรโบ-R40": {
+   "Seal+Swift | SPD/HP%/HP%": 2
+  },
+  "คอนราด": {
+   "Blade+Swift | SPD/ATK%/HP%": 2
+  },
   "เท็ตสึยะ (มืด)": {
    "Swift+Will | SPD/HP%/HP%": 2
-  },
-  "เฮเลน่า": {
-   "Violent+Will | HP%/CD/HP%": 2
   },
   "โอลิเวีย": {
    "Violent+Will | SPD/HP%/RES": 2
   },
   "ครอว์เลอร์": {
    "Vampire+Will | DEF%/CD/DEF%": 2
-  },
-  "ชองพุง": {
-   "Violent+Will | SPD/HP%/ACC": 1,
-   "Focus+Swift | SPD/CD/ATK%": 1
-  },
-  "จักระ": {
-   "Despair+Will | SPD/HP%/HP%": 1,
-   "Nemesis+Swift | SPD/CD/ATK%": 1
   },
   "เธรน": {
    "Violent+Will | SPD/HP%/HP%": 1,
@@ -494,9 +589,20 @@
    "Despair+Will | HP%/HP%/HP%": 1,
    "Violent | SPD/HP%/HP%": 1
   },
+  "เบร": {
+   "Blade+Violent | SPD/CD/ATK%": 2
+  },
+  "มูกวัง": {
+   "Violent+Will | SPD/HP%/HP%": 1,
+   "Violent | SPD/HP%/HP%": 1
+  },
   "โอฟีเลีย": {
    "Violent+Will | SPD/HP%/HP%": 1,
    "Violent | SPD/ATK%/DEF%": 1
+  },
+  "ลามิเอลลา": {
+   "Despair+Will | SPD/HP%/HP%": 1,
+   "Violent+Will | HP%/HP%/HP%": 1
   },
   "มอร์ริส": {
    "Violent+Will | SPD/HP%/HP%": 1,
@@ -506,8 +612,37 @@
    "Violent+Will | SPD/HP%/ACC": 1,
    "Violent+Will | SPD/HP%/HP%": 1
   },
-  "ไดอาน่า": {
-   "Violent+Will | HP%/CD/HP%": 1
+  "เวนธัน": {
+   "Blade+Violent | SPD/CR/ATK%": 1,
+   "Seal+Violent | SPD/CD/ATK%": 1
+  },
+  "ไฮอาเนส": {
+   "Despair+Will | SPD/HP%/ACC": 1,
+   "Despair+Focus | SPD/HP%/HP%": 1
+  },
+  "วีรัด": {
+   "Violent+Will | SPD/DEF%/DEF%": 1,
+   "Violent+Will | SPD/DEF%/HP%": 1
+  },
+  "โฮมุนคูลัส (สนับสนุน)": {
+   "Violent+Will | SPD/CR/HP%": 1,
+   "Violent+Will | SPD/HP%/HP%": 1
+  },
+  "ทรัฟเฟิล": {
+   "Despair+Will | SPD/HP%/HP%": 2
+  },
+  "ROBO-F29": {
+   "Despair | SPD/HP%/ACC": 1,
+   "Swift | SPD/HP%/ACC": 1
+  },
+  "ฟีโอน่า": {
+   "Focus+Swift | SPD/DEF%/DEF%": 2
+  },
+  "โทโมเอะ": {
+   "Despair+Will | SPD/HP%/HP%": 2
+  },
+  "อะมีเลีย": {
+   "Violent+Will | SPD/HP%/HP%": 2
   },
   "ลูเซีย": {
    "Revenge | SPD/HP%/HP%": 1
@@ -527,9 +662,6 @@
   "ชาแซม": {
    "Violent+Will | SPD/HP%/HP%": 1
   },
-  "บยองชอล": {
-   "Violent | SPD/CD/HP%": 1
-  },
   "ดิแอซ": {
    "Endure+Guard+Will | HP%/HP%/HP%": 1
   },
@@ -542,14 +674,8 @@
   "แอมเบอร์": {
    "Violent+Will | SPD/CR/HP%": 1
   },
-  "โอโรชิ": {
-   "Blade+Rage | SPD/CD/ATK%": 1
-  },
   "ชาแมนน์": {
    "Violent+Will | HP%/HP%/HP%": 1
-  },
-  "เอเรียล": {
-   "Violent+Will | SPD/HP%/HP%": 1
   },
   "บูลโดเซอร์": {
    "Rage+Will | DEF%/CD/DEF%": 1
@@ -566,9 +692,6 @@
   "อารากอร์น (น้ำ)": {
    "Shield+Violent | SPD/HP%/HP%": 1
   },
-  "อาร์ทามีล": {
-   "Despair+Will | HP%/CD/DEF%": 1
-  },
   "โจเซฟีน": {
    "Violent+Will | HP%/HP%/HP%": 1
   },
@@ -578,20 +701,11 @@
   "จิน คาซามะ (ไฟ)": {
    "Despair+Seal | SPD/CR/HP%": 1
   },
-  "ซิน": {
-   "Violent | SPD/CD/DEF%": 1
-  },
-  "เหม่ยโหวหวัง": {
-   "Nemesis+Violent | SPD/CD/HP%": 1
-  },
   "เพลตี้": {
    "Violent+Will | SPD/HP%/HP%": 1
   },
   "ไอรีน": {
    "Violent+Will | SPD/HP%/ACC": 1
-  },
-  "จอมดาบกิเลน": {
-   "Violent+Will | SPD/CD/ATK%": 1
   },
   "กิเดียน": {
    "Violent+Will | SPD/CR/DEF%": 1
@@ -602,23 +716,11 @@
   "ดักลาส": {
    "Blade+Vampire | ATK%/CD/ATK%": 1
   },
-  "เธโอมาร์ส": {
-   "Violent+Will | ATK%/CD/ATK%": 1
-  },
-  "ชือโหยว": {
-   "Swift | SPD/CD/ACC": 1
-  },
   "ลีเซล": {
    "Swift | SPD/CR/ACC": 1
   },
   "เซราทู": {
    "Violent+Will | SPD/CR/HP%": 1
-  },
-  "โรโบ-R40": {
-   "Seal+Swift | SPD/HP%/HP%": 1
-  },
-  "คอนราด": {
-   "Blade+Swift | SPD/ATK%/HP%": 1
   },
   "ฮาร์โมเนีย": {
    "Violent+Will | SPD/HP%/HP%": 1
@@ -680,20 +782,8 @@
   "เบลล่า": {
    "Violent+Will | SPD/ATK%/HP%": 1
   },
-  "เบร": {
-   "Blade+Violent | SPD/CD/ATK%": 1
-  },
-  "มูกวัง": {
-   "Violent+Will | SPD/HP%/HP%": 1
-  },
-  "นอร่า": {
-   "Violent+Will | SPD/HP%/RES": 1
-  },
   "มัวร์": {
    "Blade+Swift | SPD/CD/ATK%": 1
-  },
-  "ลามิเอลลา": {
-   "Despair+Will | SPD/HP%/HP%": 1
   },
   "เร็กซ์": {
    "Swift | SPD/HP%/HP%": 1
@@ -707,29 +797,11 @@
   "ไลโอเนล": {
    "Swift | SPD/DEF%/ACC": 1
   },
-  "เวนธัน": {
-   "Blade+Violent | SPD/CR/ATK%": 1
-  },
-  "ไฮอาเนส": {
-   "Despair+Will | SPD/HP%/ACC": 1
-  },
-  "วีรัด": {
-   "Violent+Will | SPD/DEF%/DEF%": 1
-  },
-  "โฮมุนคูลัส (สนับสนุน)": {
-   "Violent+Will | SPD/CR/HP%": 1
-  },
   "Kiara": {
    "Blade+Rage | SPD/CD/ATK%": 1
   },
   "Ian": {
    "Blade+Rage | SPD/CD/ATK%": 1
-  },
-  "โบลเวิร์ค": {
-   "Violent+Will | SPD/HP%/HP%": 1
-  },
-  "มั่วหลง": {
-   "Violent+Will | HP%/HP%/HP%": 1
   },
   "แทรคเตอร์": {
    "Violent | SPD/CD/DEF%": 1
@@ -752,33 +824,88 @@
   "จิน": {
    "Fight+Fight+Fight | SPD/CD/ATK%": 1
   },
-  "ทรัฟเฟิล": {
-   "Despair+Will | SPD/HP%/HP%": 1
-  },
   "เซราธ": {
    "Violent+Will | SPD/CD/HP%": 1
+  },
+  "อโครมา": {
+   "Violent | SPD/CD/HP%": 1
+  },
+  "ชันดร้า": {
+   "Violent+Will | SPD/HP%/HP%": 1
+  },
+  "เซ็น": {
+   "Swift+Will | SPD/CR/HP%": 1
+  },
+  "ราคาน": {
+   "Vampire+Will | SPD/CD/HP%": 1
+  },
+  "เทอซาร์": {
+   "Blade+Swift | SPD/CD/ATK%": 1
+  },
+  "รีน่า": {
+   "Endure+Energy+Energy | HP%/HP%/HP%": 1
+  },
+  "แม็กซิมิเลียน": {
+   "Despair+Focus | SPD/CD/ATK%": 1
+  },
+  "อารากอร์น (มืด)": {
+   "Violent+Will | SPD/HP%/HP%": 1
+  },
+  "อาริอาน่า": {
+   "Violent+Will | SPD/HP%/HP%": 1
+  },
+  "สไมเซอร์": {
+   "Violent+Will | SPD/HP%/HP%": 1
+  },
+  "ลีอาห์": {
+   "Blade+Swift | SPD/CD/ATK%": 1
+  },
+  "ฮแรสเบลก์": {
+   "Swift | SPD/CR/HP%": 1
+  },
+  "โดรแกน": {
+   "Energy+Energy | HP%/HP%/HP%": 1
+  },
+  "ริค": {
+   "Violent | SPD/CR/RES": 1
+  },
+  "ฮัน": {
+   "Violent+Will | SPD/CD/ATK%": 1
+  },
+  "มาติน่า": {
+   "Violent+Will | SPD/HP%/ATK%": 1
+  },
+  "ชายน่า": {
+   "Swift+Will | SPD/HP%/ATK%": 1
   }
  },
  "การเลือกการ์ดซ้ำ": [
   {
-   "เลือก": "m58",
+   "เลือก": "m173",
    "คะแนน": [
     [
      3,
-     15,
+     16,
+     "2026-12-10",
+     173
+    ],
+    [
+     3,
+     16,
      "2026-11-30",
      58
     ],
     [
      3,
-     9,
-     "2026-12-07",
-     173
+     12,
+     "2026-12-10",
+     231
     ]
    ],
    "การ์ด": [
+    "m173",
     "m58",
-    "m173"
+    "m231"
    ],
    "ทีมตี": [
     "ยอนฮวา",
@@ -796,13 +923,13 @@
    "คะแนน": [
     [
      3,
-     15,
+     16,
      "2026-12-03",
      91
     ],
     [
      3,
-     7,
+     14,
      "2026-12-03",
      86
     ]
@@ -820,6 +947,130 @@
     "ฟีโอน่า",
     "อุชา",
     "โรสแมรี่"
+   ]
+  },
+  {
+   "เลือก": "m277",
+   "คะแนน": [
+    [
+     3,
+     13,
+     "2026-12-10",
+     277
+    ],
+    [
+     3,
+     6,
+     "2026-12-03",
+     103
+    ]
+   ],
+   "การ์ด": [
+    "m277",
+    "m103"
+   ],
+   "ทีมตี": [
+    "มิรีเน",
+    "ลูเชน",
+    "โดว่า"
+   ],
+   "เด็ค": [
+    "คาโมไมล์",
+    "ฟีโอน่า",
+    "วิเกอร์"
+   ]
+  },
+  {
+   "เลือก": "m243",
+   "คะแนน": [
+    [
+     3,
+     19,
+     "2026-12-10",
+     243
+    ],
+    [
+     3,
+     7,
+     "2026-12-10",
+     268
+    ]
+   ],
+   "การ์ด": [
+    "m243",
+    "m268"
+   ],
+   "ทีมตี": [
+    "รอยด์",
+    "ลีโอ",
+    "ไรลีย์"
+   ],
+   "เด็ค": [
+    "ซิคลิด",
+    "ดยุค",
+    "เธโอมาร์ส"
+   ]
+  },
+  {
+   "เลือก": "m246",
+   "คะแนน": [
+    [
+     3,
+     28,
+     "2026-12-10",
+     246
+    ],
+    [
+     3,
+     27,
+     "2026-12-10",
+     264
+    ]
+   ],
+   "การ์ด": [
+    "m246",
+    "m264"
+   ],
+   "ทีมตี": [
+    "ราคูนี่",
+    "เห้งเจีย",
+    "ไรลีย์"
+   ],
+   "เด็ค": [
+    "ซิคลิด",
+    "ดยุค",
+    "เธโอมาร์ส"
+   ]
+  },
+  {
+   "เลือก": "m255",
+   "คะแนน": [
+    [
+     3,
+     16,
+     "2026-12-10",
+     255
+    ],
+    [
+     3,
+     14,
+     "2026-12-10",
+     254
+    ]
+   ],
+   "การ์ด": [
+    "m255",
+    "m254"
+   ],
+   "ทีมตี": [
+    "ยอนฮวา",
+    "เตตร้า",
+    "ไรเจล"
+   ],
+   "เด็ค": [
+    "คาโมไมล์",
+    "ฟีโอน่า",
+    "วิเกอร์"
    ]
   }
  ]
