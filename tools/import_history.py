@@ -47,9 +47,9 @@ def main():
     added = 0
     for lid, e in sorted(logs.items()):
         if lid in seen: continue
-        # ช่องว่าง (0) ตัดทิ้ง · ทีมตี 2 ตัวเก็บ (บางทีมตี 2 ตัวชนะได้) · ทีมตีตัวเดียว = เข้าไปโยน ไม่เก็บ
+        # ช่องว่าง (0) ตัดทิ้ง · ทีมตี 2 ตัวเก็บ · ทีมตีตัวเดียวเก็บเฉพาะที่ชนะ (แพ้ตัวเดียว = เข้าไปโยน ไม่นับ)
         am, dm = [m for m in e["view_battle_deck_info"][0] if m], [m for m in e["view_battle_deck_info"][1] if m]
-        if len(am) < 2 or not dm: continue
+        if not am or not dm or (len(am) == 1 and e.get("win_lose") != 1): continue
         atk, dfn = ids(am), ids(dm)
         if None in atk or None in dfn: continue
         bt = btype.get((e.get("siege_id"), e.get("base_number")), btype.get(e.get("base_number")))

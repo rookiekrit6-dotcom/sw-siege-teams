@@ -353,8 +353,8 @@
     try { RS = await (await fetch("data/rs.json?v=" + (window.APP_V || ""))).json(); } catch (e) { RS = {}; }
     for (const x of MUS) { const m = RS[x.id]; if (m && x.runes) for (const r of x.runes) if (m[r.m0 || r.m]) r.rs = m[r.m0 || r.m]; }
   }
-  // กรอง "ตี 2 ตัว": เหลือเฉพาะการ์ดที่ทีมตีใช้ 2 ตัว (ทีมโจมตี = ทีมนั้นต้องเป็น 2 ตัว)
-  const two = (t, x) => (t.side === "atk" ? t.m : x.atk).length === 2;
+  // กรอง "ตี 1–2 ตัว": เหลือเฉพาะการ์ดที่ทีมตีใช้ไม่ถึง 3 ตัว (ทีมโจมตี = ทีมนั้นต้องมี 1–2 ตัว)
+  const two = (t, x) => (t.side === "atk" ? t.m : x.atk).length <= 2;
   const musFor = (t) => t.mus.filter((x) => (!state.season || x.season === state.season) && (state.data !== "two" || two(t, x)));
 
   /* ---------- filtering ---------- */
@@ -396,7 +396,7 @@
       : "";
     return `<div class="mu${x.runes ? "" : " nr"}">
       <div class="mu-top"><div class="mons">${icons}</div>
-        <div class="mu-meta">${x.atk.length === 2 ? '<span class="two">ใช้ 2 ตัว</span>' : ""}${mine}${patchTag(x.atk)}${x.season ? `<span class="season">${esc(x.season)}</span>` : ""}${x.date ? `<span>ตีเมื่อ ${esc(thDate(x.date))}</span>` : ""}${isOld(x.date) ? OLD_TAG : ""}${isNew(x.added) && !isOld(x.date) ? '<span class="new">ใหม่</span>' : ""}
+        <div class="mu-meta">${x.atk.length < 3 ? `<span class="two">ใช้ ${x.atk.length} ตัว</span>` : ""}${mine}${patchTag(x.atk)}${x.season ? `<span class="season">${esc(x.season)}</span>` : ""}${x.date ? `<span>ตีเมื่อ ${esc(thDate(x.date))}</span>` : ""}${isOld(x.date) ? OLD_TAG : ""}${isNew(x.added) && !isOld(x.date) ? '<span class="new">ใหม่</span>' : ""}
           ${x.n ? rateTag("ชนะ", x.w, x.n, "wl") : ""}${x.runes ? `<button type="button" class="run-btn" data-runes="${esc(rid)}" aria-expanded="${open}">${open ? "ซ่อนรูน" : "ดูรูนทีมตี"}</button>` : '<span class="norune">ยังไม่มีรูน</span>'}</div></div>
       ${atkSpd}${mySpd}${g}${x.note ? `<div class="mu-line note-line">💬 ${esc(x.note)}</div>` : ""}
       ${runes}</div>`;

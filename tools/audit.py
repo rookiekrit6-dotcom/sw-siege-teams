@@ -46,7 +46,8 @@ async def run(url):
                 for k, c in Counter(tuple(sorted(a["mons"])) for a in arts).items():
                     if c > 1: probs.append(f"{side} {base}: เด็ค/ทีมซ้ำ {k} ×{c}")
                 for a in arts:
-                    if len(set(a["mons"])) < len(a["mons"]): probs.append(f"{side} {base}: มอนซ้ำในทีม {a['mons']}")
+                    ms = [s for s in a["mons"] if not s.startswith("data:")]  # ช่องว่าง (ทีม 1–2 ตัว) ไม่นับ
+                    if len(set(ms)) < len(ms): probs.append(f"{side} {base}: มอนซ้ำในทีม {a['mons']}")
                 for a in arts:
                     sel = f"#{a['id']}"
                     await pg.click(sel + " .head")
