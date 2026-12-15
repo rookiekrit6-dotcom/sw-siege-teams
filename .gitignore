@@ -3,3 +3,4 @@ __pycache__/
 shots/
 full_log*.txt
 *-[0-9]*.json
+tools/round_stats.json

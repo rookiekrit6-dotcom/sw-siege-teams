@@ -556,9 +556,8 @@
     const hardHTML = TEAMS.def.filter((t) => t.base === state.base && t.hard).sort((a, b) => a.hitW / a.hit - b.hitW / b.hit).map((t) => deckRow(t, `เราตีชนะ ${pct(t.hitW, t.hit)}% (${t.hitW}/${t.hit})`)).join("");
     const trustHTML = TEAMS.atk.filter((t) => t.base === state.base && t.use >= MIN_N && t.useW / t.use >= 0.7).sort((a, b) => b.useW / b.use - a.useW / a.use || b.use - a.use).slice(0, 10)
       .map((t) => deckRow(t, `ชนะ ${pct(t.useW, t.use)}% (${t.useW}/${t.use})`)).join("");
-    const roundHTML = ROUNDS.slice(0, 12).map((r) => `<div class="st-round"><b>${esc(thDate(r.date))}</b><span>ตี ${r.n} ครั้ง · ชนะ ${r.w} (${Math.round((r.w / r.n) * 100)}%) · เจอ ${r.decks} เด็ค</span></div>`).join("");
+    // สรุปรายรอบของกิลด์ไม่แสดงบนเว็บ (สถิติส่วนตัว อยู่ใน tools/round_stats.json)
     $("#list").innerHTML = `
-      ${roundHTML ? `<h2 class="sec">สรุปสงครามรายรอบ (กิลด์เรา)</h2><div class="st-list">${roundHTML}</div>` : ""}
       ${topSeen ? `<h2 class="sec">เด็คที่ศัตรูวางบ่อยที่สุด บ้าน ${state.base}★ (${RECENT_DAYS} วันล่าสุด)</h2><div class="st-list">${topSeen}</div>` : ""}
       ${trustHTML ? `<h2 class="sec">ทีมตีที่ไว้ใจได้ บ้าน ${state.base}★ (ใช้ตี ${MIN_N} ครั้งขึ้นไป ชนะ 70% ขึ้นไป)</h2><div class="st-list">${trustHTML}</div>` : ""}
       ${hardHTML ? `<h2 class="sec">🧱 บ้านแข็ง บ้าน ${state.base}★ (โดนตี 5 ครั้งขึ้นไป ชนะไม่ถึงครึ่ง)</h2><div class="st-list">${hardHTML}</div>` : ""}
