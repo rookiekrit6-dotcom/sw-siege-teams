@@ -103,7 +103,7 @@ a{color:var(--gold)}
     if (r[5]) add(def, r[3].map((i) => byId[i]).filter(Boolean), 1);
   }
   for (const x of mu.matchups) { const d = WIN.get(key(x.def.map(c))); if (!d || !d.wins.has(key(x.atk.map(c)))) add(x.def.map(c), x.atk.map(c), 1); }
-  const EN = (k) => { const v = MON[k] || {}; return v.n === v.en && !/^[0-9A-Z-]+$/.test(v.n || ""); }; // ยังไม่มีชื่อไทย
+  const EN = (k) => { const v = MON[k] || {}; const n = v.n || k; return !/[\u0E00-\u0E7F]/.test(n) && !/^[0-9A-Z-]+$/.test(n); }; // ยังไม่มีชื่อไทย (ไม่มีตัวอักษรไทยเลย)
   const clean = (t) => t.every((k) => !EN(k));
   // รอบล่าสุดของกิลด์ (จากบันทึกการตี)
   const rows = hist.rows || [], lastRound = Math.max(0, ...rows.map((r) => r[1]));
