@@ -503,3 +503,15 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 .donate-copy{font:inherit;font-weight:700;width:100%;padding:10px;border-radius:10px;border:1px solid #b8862a;background:linear-gradient(#f0cf78,#d9a83c);color:#1f1608;cursor:pointer}
 .donate-thx{margin:10px 0 0;font-size:.82rem;color:var(--mute)}
 @media (max-width:520px){.hdr{position:relative}.hdr-text{padding-right:56px}.donate-btn{position:absolute;top:8px;right:0;z-index:1;width:48px;height:48px;padding:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:1.05rem}.donate-btn .dl{display:block;font-size:.56rem;font-weight:800;margin-top:3px;letter-spacing:-.2px}}
+
+/* ปุ่มเลือกภาษา 🌐 (i18n.js) */
+.lang-wrap{position:relative;flex:none!important}
+.lang-btn{white-space:nowrap}
+.lang-btn span{font-size:.75em;font-weight:800;letter-spacing:.5px}
+.lang-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:140px;background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px}
+.lang-menu[hidden]{display:none}
+.lang-menu button{font:inherit;text-align:left;background:none;border:0;color:var(--ink);padding:8px 10px;border-radius:8px;cursor:pointer}
+.lang-menu button:hover{background:var(--soft)}
+.lang-menu button[aria-pressed="true"]{background:var(--gold);color:#1f1608;font-weight:700}
+.top-r{display:flex;align-items:center;gap:8px}
+@media (max-width:520px){.hdr-btns>.lang-wrap .lang-btn{padding-left:10px;padding-right:10px}.hdr-btns>.lang-wrap .lang-btn span{display:none}}

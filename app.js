@@ -28,9 +28,20 @@
   // ปิดไว้ก่อน: ชื่อตระกูลภาษาไทยใน tools/family_th.json ยังเป็นคำแปลเอง ไม่ตรงกับในเกม (เช่น Sky Dancer ในเกมคือ "นักระบำเวหา")
   // เปิดเป็น true เมื่อได้ชื่อจริงจากเกมครบแล้ว
   const USE_FAMILY = false;
+  // ภาษาอื่นที่ไม่ใช่ไทย (ปุ่ม 🌐 · i18n.js): ใช้ชื่ออังกฤษ ถ้าชื่ออังกฤษซ้ำกันหลายธาตุ เติมธาตุในวงเล็บ
+  const LANG = (window.I18N && window.I18N.lang) || "th", EN_UI = LANG !== "th";
+  const EL_EN = { fire: "Fire", water: "Water", wind: "Wind", light: "Light", dark: "Dark" };
+  let EN_DUP = null;
+  const monEn = (k) => {
+    const v = MON[k]; if (!v) return k;
+    if (!EN_DUP) { EN_DUP = new Map(); Object.values(MON).forEach((x) => EN_DUP.set(x.en, (EN_DUP.get(x.en) || 0) + 1)); }
+    const en = v.en || v.n;
+    return EN_DUP.get(en) > 1 && EL_EN[v.el] ? `${en} (${EL_EN[v.el]})` : en;
+  };
   const monName = (k) => {
     const v = MON[k];
     if (!v) return k;
+    if (EN_UI) return monEn(k);
     if (!USE_FAMILY) return v.n;
     const el = EL_NAME[v.el];
     if (!el) return v.n;
@@ -64,11 +75,11 @@
   // รูปมอน: ถ้ารวมกับร่างคอลแลบ → ผ่าครึ่งแนวตั้ง (ซ้าย = ร่างปกติ, ขวา = คอลแลบ)
   const dimg = (k, attrs) => {
     const v = MON[k] || {}, one = `<img src="${esc(v.img || "")}" ${attrs}>`;
-    return v.cimg ? `<span class="dual" title="${esc(v.n)} / ${esc(v.cn)}">${one}<img class="d2 ${/class="([^"]*)"/.exec(attrs)?.[1] || ""}" src="${esc(v.cimg)}" alt="" loading="lazy" decoding="async"></span>` : one;
+    return v.cimg ? `<span class="dual" title="${esc(EN_UI ? monEn(k) : v.n)}${EN_UI ? "" : " / " + esc(v.cn)}">${one}<img class="d2 ${/class="([^"]*)"/.exec(attrs)?.[1] || ""}" src="${esc(v.cimg)}" alt="" loading="lazy" decoding="async"></span>` : one;
   };
   const monHTML = (k, extra, extraHtml) => {
     const m = MON[k];
-    const nm = monName(k) + (m && m.cn ? " / " + m.cn : ""), sp = monName(k).match(/^(.+?)\s*(\(.+\))$/);
+    const nm = monName(k) + (m && m.cn && !EN_UI ? " / " + m.cn : ""), sp = monName(k).match(/^(.+?)\s*(\(.+\))$/);
     const label = sp ? `${esc(sp[1])}<small>${esc(sp[2])}</small>` : esc(monName(k));
     return `<span class="m" style="--c:${monColor(k)}" title="${esc(nm)}${USE_FAMILY && m && m.f ? " · " + esc(m.n) : ""}">${dimg(k, 'alt="" width="52" height="52" loading="lazy" decoding="async"')}<span class="nm">${label}</span>${extra ? `<b class="spd-tag">${esc(extra)}</b>` : ""}${extraHtml || ""}</span>`;
   };
@@ -104,7 +115,7 @@
     return [...g.values()].sort((a, b) => (ownsAll(b.atk) - ownsAll(a.atk)) || b.n - a.n || b.last.localeCompare(a.last)).slice(0, 2);
   }
   function planText() {
-    const lines = [`📋 แผนตีสงคราม (${new Date().toLocaleDateString("th-TH", { day: "numeric", month: "short" })})`];
+    const lines = [`📋 แผนตีสงคราม (${new Date().toLocaleDateString(EN_UI ? "en-US" : "th-TH", { day: "numeric", month: "short" })})`];
     PLAN.forEach((id, i) => {
       const t = BY_ID[id]; if (!t) return;
       lines.push("", `${i + 1}) เด็ค ${t.m.map(monName).join(" / ")} [บ้าน ${t.base}★]`);
@@ -113,6 +124,7 @@
       bc.forEach((c) => lines.push(`   ⚔️ ${c.atk.map((k, j) => { const r = (c.spd || []).find((x) => x.m === k); return monName(k) + (r && r.spd != null ? ` +${r.spd}` : ""); }).join(" / ")}${c.n > 1 ? ` (ชนะ ${c.n})` : ""}`));
     });
     lines.push("", "รายละเอียดรูน: " + location.origin + location.pathname);
+    if (EN_UI && window.I18N) return lines.map((l) => window.I18N.t(l)).join("\n");
     return lines.join("\n");
   }
   function renderPlan() {
@@ -209,7 +221,7 @@
     for (const [k, v] of Object.entries(MON)) {
       const tf = v.id && COLLAB[Math.floor(v.id / 100)], tk = tf && byId[tf * 100 + (v.id % 100)];
       if (!tk || tk === k) continue;
-      AL[k] = tk; byId[v.id] = tk; ID_ALIAS[v.id] = MON[tk].id; MON[tk].cids = [...(MON[tk].cids || []), v.id]; MON[tk].cimg = v.img; MON[tk].cn = /^unk\d/.test(v.n) ? v.en : v.n;
+      AL[k] = tk; byId[v.id] = tk; ID_ALIAS[v.id] = MON[tk].id; MON[tk].cids = [...(MON[tk].cids || []), v.id]; MON[tk].cimg = v.img; MON[tk].cn = /^unk\d/.test(v.n) ? v.en : v.n; MON[tk].cen = v.en;
       const t = MON[tk]; t.alt = [...(t.alt || []), v.n, v.en].filter(Boolean); // ค้นชื่อคอลแลบก็เจอ
     }
     const c = (k) => AL[k] || k, ca = (a) => a && a.map(c);
@@ -410,7 +422,8 @@
   }
 
   const RUNE_TH = {"Energy": "พลัง", "Guard": "พิทักษ์", "Swift": "ฉับไว", "Blade": "ดาบ", "Rage": "โทสะ", "Focus": "สมาธิ", "Endure": "ทนทาน", "Fatal": "พิฆาต", "Despair": "สิ้นท่า", "Vampire": "แวมไพร์", "Violent": "ดุเดือด", "Nemesis": "เนเมซิส", "Will": "ปณิธาน", "Shield": "เกราะ", "Revenge": "โต้กลับ", "Destroy": "ทำลาย", "Fight": "ต่อสู้", "Determination": "ฮึด", "Enhance": "เพิ่มพูน", "Accuracy": "แม่นยำ", "Tolerance": "อดทน", "Seal": "ผนึก", "Intangible": "ไร้ลักษณ์"};
-  const runeSet = (n) => RUNE_TH[n] ? `<span class="rset"><img src="img/rune/${n}.webp" alt="" width="22" height="22">${RUNE_TH[n]}</span>` : esc(n);
+  const runeName = (n) => (EN_UI ? n : RUNE_TH[n] || n);
+  const runeSet = (n) => RUNE_TH[n] ? `<span class="rset"><img src="img/rune/${n}.webp" alt="" width="22" height="22">${runeName(n)}</span>` : esc(n);
   // แถวตัวอย่างบนการ์ด: ทีมตั้งรับ → ทีมแก้ที่ดีที่สุด / ทีมตี → เด็คที่ตีชนะ
   function previewRow(t, mus) {
     const seen = new Set(), rows = [];
@@ -431,8 +444,8 @@
       <small class="rc-note">ค่าที่บวกจากรูน${rs.n && rs.n < 6 ? ` · ใส่รูน ${rs.n}/6` : ""}</small></div>`;
   }
   // การ์ดรูนแบบหน้าจอในเกม (วาดจากข้อมูล SWEX): ตารางค่าพื้นฐาน +ค่าจากรูน/อาร์ติแฟค · วงรูน 6 ช่อง · อาร์ติแฟค 2 ชิ้น
-  const ART_EL = { 1: "water", 2: "fire", 3: "wind", 4: "light", 5: "dark" }, ART_ST = { 1: "โจมตี", 2: "ป้องกัน", 3: "HP", 4: "สนับสนุน" };
-  const EL_TH2 = { fire: "ไฟ", water: "น้ำ", wind: "ลม", light: "แสง", dark: "มืด" };
+  const ART_EL = { 1: "water", 2: "fire", 3: "wind", 4: "light", 5: "dark" }, ART_ST = EN_UI ? { 1: "Attack", 2: "Defense", 3: "HP", 4: "Support" } : { 1: "โจมตี", 2: "ป้องกัน", 3: "HP", 4: "สนับสนุน" };
+  const EL_TH2 = EN_UI ? EL_EN : { fire: "ไฟ", water: "น้ำ", wind: "ลม", light: "แสง", dark: "มืด" };
   const ART_SUB = { 200: "ATK เพิ่มตาม HP ที่เสีย สูงสุด {}%", 201: "DEF เพิ่มตาม HP ที่เสีย สูงสุด {}%", 202: "SPD เพิ่มตาม HP ที่เสีย สูงสุด {}%", 203: "SPD ขณะติดสถานะทำอะไรไม่ได้ +{}%",
     204: "ผลบัฟ ATK +{}%", 205: "ผลบัฟ DEF +{}%", 206: "ผลบัฟ SPD +{}%", 207: "ผลบัฟ CRI Rate +{}%", 208: "ดาเมจโต้กลับ +{}%", 209: "ดาเมจโจมตีร่วม +{}%", 210: "ดาเมจระเบิด +{}%", 211: "ดาเมจสะท้อน +{}%",
     212: "ดาเมจโจมตีบดขยี้ +{}%", 213: "ดาเมจที่ได้รับขณะทำอะไรไม่ได้ -{}%", 214: "CRI Dmg ที่ได้รับ -{}%", 215: "ดูดเลือด +{}%", 216: "HP ตอนฟื้นคืนชีพ +{}%", 217: "เกจโจมตีตอนฟื้นคืนชีพ +{}%",
@@ -442,16 +455,22 @@
     305: "ดาเมจที่ได้รับจากธาตุไฟ -{}%", 306: "ดาเมจที่ได้รับจากธาตุน้ำ -{}%", 307: "ดาเมจที่ได้รับจากธาตุลม -{}%", 308: "ดาเมจที่ได้รับจากธาตุแสง -{}%", 309: "ดาเมจที่ได้รับจากธาตุมืด -{}%",
     400: "CRI Dmg สกิล 1 +{}%", 401: "CRI Dmg สกิล 2 +{}%", 402: "CRI Dmg สกิล 3 +{}%", 403: "CRI Dmg สกิล 4 +{}%", 404: "ฟื้นฟูสกิล 1 +{}%", 405: "ฟื้นฟูสกิล 2 +{}%", 406: "ฟื้นฟูสกิล 3 +{}%",
     407: "แม่นยำสกิล 1 +{}%", 408: "แม่นยำสกิล 2 +{}%", 409: "แม่นยำสกิล 3 +{}%", 410: "CRI Dmg สกิล 3/4 +{}%", 411: "CRI Dmg การโจมตีครั้งแรก +{}%" };
+  const ART_SUB_EN = { 200: "ATK up by lost HP, max {}%", 201: "DEF up by lost HP, max {}%", 202: "SPD up by lost HP, max {}%", 203: "SPD +{}% while inability", 204: "ATK buff +{}%", 205: "DEF buff +{}%", 206: "SPD buff +{}%", 207: "CRI Rate buff +{}%",
+    208: "Counter DMG +{}%", 209: "Co-op attack DMG +{}%", 210: "Bomb DMG +{}%", 211: "Reflect DMG +{}%", 212: "Crushing hit DMG +{}%", 213: "DMG taken while inability -{}%", 214: "CRI DMG taken -{}%", 215: "Life drain +{}%", 216: "HP on revive +{}%", 217: "ATB on revive +{}%",
+    218: "Extra DMG {}% of HP", 219: "Extra DMG {}% of ATK", 220: "Extra DMG {}% of DEF", 221: "Extra DMG {}% of SPD", 222: "CRI DMG up to +{}% vs high-HP enemy", 223: "CRI DMG up to +{}% vs low-HP enemy", 224: "Single-target skill CRI DMG on own turn +{}%", 225: "Counter/Co-op DMG +{}%", 226: "ATK/DEF buff +{}%",
+    300: "DMG dealt on Fire +{}%", 301: "DMG dealt on Water +{}%", 302: "DMG dealt on Wind +{}%", 303: "DMG dealt on Light +{}%", 304: "DMG dealt on Dark +{}%", 305: "DMG taken from Fire -{}%", 306: "DMG taken from Water -{}%", 307: "DMG taken from Wind -{}%", 308: "DMG taken from Light -{}%", 309: "DMG taken from Dark -{}%",
+    400: "S1 CRI DMG +{}%", 401: "S2 CRI DMG +{}%", 402: "S3 CRI DMG +{}%", 403: "S4 CRI DMG +{}%", 404: "S1 Recovery +{}%", 405: "S2 Recovery +{}%", 406: "S3 Recovery +{}%", 407: "S1 Accuracy +{}%", 408: "S2 Accuracy +{}%", 409: "S3 Accuracy +{}%", 410: "S3/S4 CRI DMG +{}%", 411: "First attack CRI DMG +{}%" };
+  const artTitle = (a) => (EN_UI ? (a.t === "el" ? `${EL_TH2[ART_EL[a.k]] || ""} artifact` : `${ART_ST[a.k] || ""} artifact`) : "อาร์ติแฟค" + (a.t === "el" ? "ธาตุ" + (EL_TH2[ART_EL[a.k]] || "") : "สาย" + (ART_ST[a.k] || "")));
   function gameCard(r) {
     const rs = r.rs, st = rs.st || {}, b = rs.base || {}, v = MON[r.m0 || r.m] || MON[r.m] || {};
     const two = (l, k) => `<div class="gr"><i>${l}</i><b>${b[k] || 0}</b><em>${st[k] ? "+" + st[k] : ""}</em></div>`;
     const pc = (l, k) => `<div class="gr"><i>${l}</i><b>${b[k] == null ? "+" + (st[k] || 0) : b[k] + (st[k] || 0)}%</b><em></em></div>`;
-    const slot = (n, i) => `<span class="gs s${i + 1}${n ? "" : " empty"}" title="ช่อง ${i + 1}${n ? " · " + (RUNE_TH[n] || n) : " · ว่าง"}">${n ? `<img src="img/rune/${esc(n)}.webp" alt="${esc(RUNE_TH[n] || n)}" width="40" height="40" onerror="this.remove()">` : ""}</span>`;
-    const art = (a) => { const el = a.t === "el" ? ART_EL[a.k] : ""; return `<span class="ga ${a.t}" title="อาร์ติแฟค${a.t === "el" ? "ธาตุ" + (EL_TH2[el] || "") : "สาย" + (ART_ST[a.k] || "")}">${el ? `<img src="img/el/${el}.webp" alt="" width="22" height="22">` : `<u>${esc(ART_ST[a.k] || "?")}</u>`}<small>${esc(a.main)}</small></span>`; };
-    const artLine = (a) => `<p><b>อาร์ติแฟค${a.t === "el" ? "ธาตุ" + (EL_TH2[ART_EL[a.k]] || "") : "สาย" + (ART_ST[a.k] || "")}</b> (${esc(a.main)} +${a.v}): ${a.sub.map(([id, val]) => esc((ART_SUB[id] || "ออปชัน " + id + " {}").replace("{}", val))).join(" · ")}</p>`;
+    const slot = (n, i) => `<span class="gs s${i + 1}${n ? "" : " empty"}" title="ช่อง ${i + 1}${n ? " · " + runeName(n) : " · ว่าง"}">${n ? `<img src="img/rune/${esc(n)}.webp" alt="${esc(runeName(n))}" width="40" height="40" onerror="this.remove()">` : ""}</span>`;
+    const art = (a) => { const el = a.t === "el" ? ART_EL[a.k] : ""; return `<span class="ga ${a.t}" title="${artTitle(a)}">${el ? `<img src="img/el/${el}.webp" alt="" width="22" height="22">` : `<u>${esc(ART_ST[a.k] || "?")}</u>`}<small>${esc(a.main)}</small></span>`; };
+    const artLine = (a) => `<p><b>${artTitle(a)}</b> (${esc(a.main)} +${a.v}): ${a.sub.map(([id, val]) => esc(((EN_UI ? ART_SUB_EN : ART_SUB)[id] || "#" + id + " {}").replace("{}", val))).join(" · ")}</p>`;
     const arts = rs.art || [];
     return `<div class="gcard">
-      <div class="gc-h">${v.el ? `<img src="img/el/${esc(v.el)}.webp" alt="" width="18" height="18">` : ""}<span>Lv.${rs.lv || 40}</span><b>${esc(monName(r.m))}${r.m0 && r.m0 !== r.m ? ` <small>(${esc((MON[r.m] || {}).cn || "")})</small>` : ""}</b><span class="gstar">${"★".repeat(rs.cls || 6)}</span></div>
+      <div class="gc-h">${v.el ? `<img src="img/el/${esc(v.el)}.webp" alt="" width="18" height="18">` : ""}<span>Lv.${rs.lv || 40}</span><b>${esc(monName(r.m))}${r.m0 && r.m0 !== r.m ? ` <small>(${esc((EN_UI ? (MON[r.m] || {}).cen : (MON[r.m] || {}).cn) || "")})</small>` : ""}</b><span class="gstar">${"★".repeat(rs.cls || 6)}</span></div>
       <div class="gc-b"><div class="gc-l">${two("HP", "hp")}${two("ATK", "atk")}${two("DEF", "def")}${two("SPD", "spd")}<div class="gsep"></div>${pc("CRI Rate", "cr")}${pc("CRI Dmg", "cd")}${pc("ต้านทาน", "res")}${pc("แม่นยำ", "acc")}</div>
       <div class="gc-r"><div class="garts">${arts.map(art).join("")}</div><div class="gwheel">${(rs.slots || []).map(slot).join("")}<img class="gmon" src="${esc(v.img || "")}" alt="" loading="lazy"></div></div></div>
       <div class="gc-f"><b>${(rs.sets || []).map(runeSet).join(" ") || "ไม่ครบชุด"}</b><small>ช่อง 2/4/6: ${esc((rs.main || []).join(" / "))}${rs.n && rs.n < 6 ? ` · ใส่รูน ${rs.n}/6` : ""}</small></div>

@@ -16,6 +16,8 @@ a{color:var(--gold)}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .top h1{flex:1;font-size:1.2rem;margin:0;color:var(--gold)}
 .back{font-size:.85rem;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+.top-r .lang-btn{font:inherit;font-size:.85rem;color:inherit;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .tabs button{flex:1;white-space:nowrap;padding:0 4px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--mute);font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
 .tabs button[aria-pressed=true]{background:linear-gradient(var(--gold),var(--gold2));color:#2a1a08;border-color:var(--gold)}
@@ -61,10 +63,11 @@ a{color:var(--gold)}
 .spd{color:var(--gold);font-weight:700}
 .load{text-align:center;color:var(--mute);padding:30px}
 </style>
+<script src="i18n.js?v=20261216214640"></script>
 </head>
 <body>
 <main>
-  <div class="top"><h1>🎮 มินิเกมสงคราม</h1><a class="back" href="./">← กลับหน้าทีม</a></div>
+  <div class="top"><h1>🎮 มินิเกมสงคราม</h1><span class="top-r"><a class="back" href="./">← กลับหน้าทีม</a><span data-lang-slot></span></span></div>
   <div class="tabs" role="group">
     <button type="button" data-g="counter" aria-pressed="true">⚔️ ทายทีมแก้</button>
     <button type="button" data-g="speed" aria-pressed="false">⚡ ใครออกก่อน</button>
@@ -88,7 +91,10 @@ a{color:var(--gold)}
     if (tk && tk !== k) { AL[k] = tk; byId[v.id] = tk; MON[tk].cimg = v.img; }
   }
   const c = (k) => AL[k] || k, key = (t) => [...t].sort().join("|");
-  const name = (k) => (MON[k] && MON[k].n) || k;
+  const LANG = (window.I18N && window.I18N.lang) || "th";
+  const ENDUP = new Map(); Object.values(MON).forEach((v) => ENDUP.set(v.en, (ENDUP.get(v.en) || 0) + 1));
+  const ELN = { fire: "Fire", water: "Water", wind: "Wind", light: "Light", dark: "Dark" };
+  const name = (k) => { const v = MON[k]; if (!v) return k; if (LANG === "th") return v.n || k; const en = v.en || v.n; return ENDUP.get(en) > 1 && ELN[v.el] ? `${en} (${ELN[v.el]})` : en; };
   const pic = (k, extra = "") => { const v = MON[k] || {}; return `<div class="pic el-${esc(v.el)} ${v.cimg ? "split" : ""}"><img src="${esc(v.img)}" alt="">${v.cimg ? `<img class="r" src="${esc(v.cimg)}" alt="">` : ""}${extra}</div>`; };
   const monHTML = (k, label = name(k), extra = "") => `<div class="mon">${pic(k, extra)}<span>${esc(label)}</span></div>`;
   const teamHTML = (t) => `<div class="team">${t.map((k) => monHTML(k)).join("")}</div>`;
@@ -103,7 +109,7 @@ a{color:var(--gold)}
     if (r[5]) add(def, r[3].map((i) => byId[i]).filter(Boolean), 1);
   }
   for (const x of mu.matchups) { const d = WIN.get(key(x.def.map(c))); if (!d || !d.wins.has(key(x.atk.map(c)))) add(x.def.map(c), x.atk.map(c), 1); }
-  const EN = (k) => { const v = MON[k] || {}; const n = v.n || k; return !/[\u0E00-\u0E7F]/.test(n) && !/^[0-9A-Z-]+$/.test(n); }; // ยังไม่มีชื่อไทย (ไม่มีตัวอักษรไทยเลย)
+  const EN = (k) => { if (LANG !== "th") return false; const v = MON[k] || {}; const n = v.n || k; return !/[\u0E00-\u0E7F]/.test(n) && !/^[0-9A-Z-]+$/.test(n); }; // ยังไม่มีชื่อไทย (ไม่มีตัวอักษรไทยเลย)
   const clean = (t) => t.every((k) => !EN(k));
   // รอบล่าสุดของกิลด์ (จากบันทึกการตี)
   const rows = hist.rows || [], lastRound = Math.max(0, ...rows.map((r) => r[1]));
