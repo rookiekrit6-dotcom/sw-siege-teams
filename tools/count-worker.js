@@ -2,7 +2,11 @@
 // นับว่าคนเปิดเด็คไหน / ค้นหาอะไร — ไม่เก็บตัวตน ไม่เก็บ IP ไม่ใช้คุกกี้
 // ผูก D1 database "siege-stats" ไว้ที่ตัวแปร DB
 //   GET /hit?k=<คีย์>&t=<ชื่อที่อ่านได้>  → นับ +1 ของวันนี้ (เวลาไทย)
-//   GET /top?days=7&p=<ขึ้นต้นด้วย>       → อันดับ 100 อันดับแรก
+//   GET /top?key=<รหัส>&days=7&p=<ขึ้นต้นด้วย> → อันดับ 100 อันดับแรก (ต้องมีรหัส)
+//   GET /del?key=<รหัส>&k=<คีย์>           → ลบคีย์นั้นทุกวัน
+// เก็บแค่ SHA-256 ของรหัส (รหัสจริงอยู่กับเจ้าของเว็บเท่านั้น)
+const KEY_HASH = "25ea4804e542c98e4505de8f6a38446739a5ba796036333ec942cd70f7808a52";
+const sha = async (x) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const CORS = { "access-control-allow-origin": "*" };
 const today = (back = 0) => new Date(Date.now() + 7 * 3600e3 - back * 864e5).toISOString().slice(0, 10);
 let ready = false;
@@ -23,6 +27,11 @@ export default {
       if (!k) return new Response(null, { status: 204, headers: CORS });
       await env.DB.prepare("INSERT INTO hits (k, day, n, t) VALUES (?1, ?2, 1, ?3) ON CONFLICT(k, day) DO UPDATE SET n = n + 1, t = ?3").bind(k, today(), t).run();
       return new Response(null, { status: 204, headers: CORS });
+    }
+    if ((u.pathname === "/top" || u.pathname === "/del") && (await sha(u.searchParams.get("key") || "")) !== KEY_HASH) return new Response("ต้องใส่รหัส", { status: 403, headers: CORS });
+    if (u.pathname === "/del") {
+      const r = await env.DB.prepare("DELETE FROM hits WHERE k = ?1").bind(u.searchParams.get("k") || "").run();
+      return Response.json({ deleted: r.meta.changes }, { headers: CORS });
     }
     if (u.pathname === "/top") {
       const days = Math.min(90, Math.max(1, parseInt(u.searchParams.get("days") || "7", 10) || 7));
