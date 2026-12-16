@@ -515,3 +515,8 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 .lang-menu button[aria-pressed="true"]{background:var(--gold);color:#1f1608;font-weight:700}
 .top-r{display:flex;align-items:center;gap:8px}
 @media (max-width:520px){.hdr-btns>.lang-wrap .lang-btn{padding-left:10px;padding-right:10px}.hdr-btns>.lang-wrap .lang-btn span{display:none}}
+
+/* ชื่ออังกฤษยาวไม่ตัดกลางคำ (ตัดที่ช่องว่างเท่านั้น ถ้าคำเดียวยาวเกิน ย่อด้วย …) */
+html:not([lang="th"]) .m .nm{word-break:normal;overflow-wrap:normal;hyphens:none}
+html:not([lang="th"]) .st-deck .m .nm,html:not([lang="th"]) .mu .m .nm,html:not([lang="th"]) .pl-row .m .nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not([lang="th"]) .team .head .m .nm{word-break:normal;overflow-wrap:normal}

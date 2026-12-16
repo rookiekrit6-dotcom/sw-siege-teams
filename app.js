@@ -144,7 +144,7 @@
     if (!a) return;
     if (a.dataset.pl === "toggle") { const b = document.querySelector("#planBar .pl-body"); b.hidden = !b.hidden; a.textContent = b.hidden ? "ดู" : "ซ่อน"; }
     if (a.dataset.pl === "clear") { PLAN = []; savePlan(); }
-    if (a.dataset.pl === "copy") { try { await navigator.clipboard.writeText(planText()); a.textContent = "✓ คัดลอกแล้ว"; } catch (err) { prompt("คัดลอกข้อความนี้", planText()); } setTimeout(() => { a.textContent = "คัดลอกไปวางไลน์"; }, 2000); }
+    if (a.dataset.pl === "copy") { try { await navigator.clipboard.writeText(planText()); a.textContent = "✓ คัดลอกแล้ว"; } catch (err) { prompt(window.I18N ? window.I18N.t("คัดลอกข้อความนี้") : "คัดลอกข้อความนี้", planText()); } setTimeout(() => { a.textContent = "คัดลอกไปวางไลน์"; }, 2000); }
   });
   const patchTag = (team) => team.filter((k) => PATCH.m[k]).map((k) => {
     const [kind, note] = PATCH.m[k];

@@ -2,7 +2,8 @@
    - ภาษาไทย = ไม่ทำอะไรเลย (หน้าเว็บเหมือนเดิม 100%)
    - ภาษาอื่น: แปลข้อความไทยบนหน้าเว็บด้วยตาราง ENTRIES ด้านล่าง (ข้อความไทย → คำแปล) ทั้งตอนโหลดและตอนหน้าเปลี่ยน
      ชื่อมอนใช้ชื่ออังกฤษ (app.js · monName) · ชื่อชุดรูน/ออปชันอาร์ติแฟคใช้ภาษาอังกฤษ
-   - เพิ่มคำแปล: ใส่แถวใน ENTRIES · {n} = ตัวเลข ใช้ซ้ำในคำแปลเป็น {1} {2} ... ตามลำดับ
+   - เพิ่มคำแปล: ใส่แถวใน ENTRIES · {n} = ตัวเลข · {s} = ข้อความที่ไม่ใช่ภาษาไทย (เช่น ชื่อมอน) ใช้ซ้ำในคำแปลเป็น {1} {2} ... ตามลำดับ
+   - ขึ้นต้นด้วย "=" = ต้องตรงทั้งข้อความ (ใช้กับคำสั้น ๆ ที่อาจไปซ้อนในคำอื่น)
    - ข้อความยาว/ประโยคเต็ม ให้ใส่ทั้งประโยค (ระบบจับข้อความยาวก่อนข้อความสั้นเสมอ)
    - ตรวจคำที่ยังไม่ได้แปล: เปิดหน้าเว็บแล้วพิมพ์ I18N.missing() ในคอนโซล */
 (function () {
@@ -58,6 +59,7 @@
     ["ดูผลลัพธ์ ({n} ทีม)", { en: "Show results ({1} teams)" }],
     ["เลือกได้สูงสุด {n} ตัว เลือกแล้วไอคอนจะเหลือเฉพาะตัวที่เคยอยู่ทีมเดียวกัน", { en: "Pick up to {1}. After picking, only monsters that appeared in the same team remain" }],
     ["แสดงเฉพาะตัวที่เคยอยู่ทีมเดียวกับ", { en: "Showing only monsters that were in a team with" }],
+    ["({n} ตัว)", { en: "({1})" }],
     ["เลือกได้สูงสุด {n} ตัว", { en: "Up to {1} monsters" }],
     ["ไม่พบมอนที่ตรงกับตัวกรอง", { en: "No monsters match the filter" }],
     ["ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น", { en: "No teams match. Try clearing the search, the picked monsters, or choose another element" }],
@@ -220,7 +222,11 @@
     ["มอนที่ใช้ตีบ่อยที่สุด", { en: "Most used attackers" }],
     ["{n} ทีมแก้", { en: "{1} counters" }],
     ["🙏 เด็คที่ยังไม่มีทีมแก้ (บ้าน {n}★) ใครเคยตีชนะช่วยส่งหน่อย", { en: "🙏 Decks without a counter ({1}★ base) — please send one if you've won" }],
+    ["ตี {n} ครั้ง ยังไม่แตก", { en: "{1} attacks, not broken yet" }],
     ["ตี {n} ครั้ง", { en: "{1} attacks" }],
+    ["ยังไม่แตก", { en: "not broken yet" }],
+    ["เอา {s} ออก", { en: "Remove {1}" }],
+    ["=ยอดนิยม", { en: "Popular" }],
     ["เจอ {n} ครั้ง", { en: "Seen {1}×" }],
     ["มอนในเว็บแยกตามดาวโดยกำเนิด", { en: "Monsters on the site by natural stars" }],
     ["{n}★ โดยกำเนิด", { en: "Natural {1}★" }],
@@ -274,8 +280,8 @@
     RULES = ENTRIES.filter((e) => e[0][0] !== "=" && e[1][lang] != null)
       .sort((a, b) => b[0].length - a[0].length)
       .map(([th, tr]) => {
-        const parts = th.split("{n}");
-        const re = new RegExp(parts.map(esc).join("(\\d[\\d,.]*)"), "g");
+        const parts = th.split(/\{[ns]\}/), kinds = th.match(/\{[ns]\}/g) || [];
+        const re = new RegExp(parts.map(esc).reduce((acc, p, i) => acc + (i ? (kinds[i - 1] === "{s}" ? "([^\\u0E00-\\u0E7F]+?)" : "(\\d[\\d,.]*)") : "") + p, ""), "g");
         const key = parts.reduce((x, y) => (y.length > x.length ? y : x), "");
         const out = tr[lang];
         return { re, key, out };
