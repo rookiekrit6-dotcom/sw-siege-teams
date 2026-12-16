@@ -76,8 +76,15 @@
   /* ---------- สถิติการใช้งาน (GoatCounter) ----------
      นับแบบไม่เก็บข้อมูลส่วนตัว: เปิดทีมไหน ค้นหาอะไรแล้วเจอ/ไม่เจอทีมแก้
      เปิดใช้โดยใส่รหัสใน window.GC_CODE ที่ index.html */
+  // นับสถิติการใช้ (ไม่เก็บตัวตน) → Worker siege-count (tools/count-worker.js) · นับซ้ำคีย์เดิมไม่ได้ในการเปิดหน้าเว็บครั้งเดียว
+  const COUNT_URL = "https://siege-count.rookiekrit6.workers.dev/hit", counted = new Set();
   function track(path, title) {
     try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path.slice(0, 200), title: title || path, event: true }); } catch (e) {}
+    try {
+      if (counted.has(path) || location.protocol !== "https:") return;
+      counted.add(path);
+      fetch(`${COUNT_URL}?k=${encodeURIComponent(path.slice(0, 150))}&t=${encodeURIComponent((title || path).slice(0, 200))}`, { mode: "no-cors", keepalive: true }).catch(() => {});
+    } catch (e) {}
   }
   const teamLabel = (t) => t.m.map(monName).join(" · ");
 

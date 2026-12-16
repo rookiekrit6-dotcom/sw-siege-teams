@@ -1,0 +1,35 @@
+// Cloudflare Worker "siege-count" (https://siege-count.rookiekrit6.workers.dev)
+// นับว่าคนเปิดเด็คไหน / ค้นหาอะไร — ไม่เก็บตัวตน ไม่เก็บ IP ไม่ใช้คุกกี้
+// ผูก D1 database "siege-stats" ไว้ที่ตัวแปร DB
+//   GET /hit?k=<คีย์>&t=<ชื่อที่อ่านได้>  → นับ +1 ของวันนี้ (เวลาไทย)
+//   GET /top?days=7&p=<ขึ้นต้นด้วย>       → อันดับ 100 อันดับแรก
+const CORS = { "access-control-allow-origin": "*" };
+const today = (back = 0) => new Date(Date.now() + 7 * 3600e3 - back * 864e5).toISOString().slice(0, 10);
+let ready = false;
+async function init(db) {
+  if (ready) return;
+  await db.prepare("CREATE TABLE IF NOT EXISTS hits (k TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, t TEXT, PRIMARY KEY (k, day))").run();
+  ready = true;
+}
+export default {
+  async fetch(req, env) {
+    const u = new URL(req.url);
+    await init(env.DB);
+    if (u.pathname === "/hit") {
+      const from = req.headers.get("origin") || req.headers.get("referer") || "";
+      if (!/thaimapgame\.com|localhost/.test(from)) return new Response(null, { status: 204, headers: CORS });
+      const k = (u.searchParams.get("k") || "").slice(0, 150);
+      const t = (u.searchParams.get("t") || "").slice(0, 200);
+      if (!k) return new Response(null, { status: 204, headers: CORS });
+      await env.DB.prepare("INSERT INTO hits (k, day, n, t) VALUES (?1, ?2, 1, ?3) ON CONFLICT(k, day) DO UPDATE SET n = n + 1, t = ?3").bind(k, today(), t).run();
+      return new Response(null, { status: 204, headers: CORS });
+    }
+    if (u.pathname === "/top") {
+      const days = Math.min(90, Math.max(1, parseInt(u.searchParams.get("days") || "7", 10) || 7));
+      const p = (u.searchParams.get("p") || "") + "%";
+      const r = await env.DB.prepare("SELECT k, MAX(t) AS t, SUM(n) AS n FROM hits WHERE day >= ?1 AND k LIKE ?2 GROUP BY k ORDER BY n DESC LIMIT 100").bind(today(days - 1), p).all();
+      return Response.json({ days, since: today(days - 1), top: r.results }, { headers: CORS });
+    }
+    return new Response("siege-count ok", { headers: CORS });
+  },
+};
