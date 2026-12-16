@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=20261216114731">
+<link rel="stylesheet" href="style.css?v=20261216193043">
 </head>
 <body>
 <main id="top">
@@ -26,6 +26,7 @@
       <h1>ทีมสงครามแห่งการยึดครอง</h1>
       <p class="sub">กดเด็คเพื่อดูทีมที่ตีชนะและรูน <span id="updated"></span></p>
     </div>
+    <button type="button" id="donateBtn" class="donate-btn" aria-haspopup="dialog" aria-label="สนับสนุนค่าเว็บ">☕<span class="dl"> สนับสนุน</span></button>
     <div class="hdr-btns">
       <a class="box-btn game-btn" href="games.html">🎮 เกม</a>
       <button type="button" id="boxBtn" class="box-btn" aria-expanded="false" aria-controls="box">📂 กล่องฉัน</button>
@@ -93,6 +94,34 @@
   <p class="note">ทีมตั้งรับเรียงตามเด็คที่กิลด์เราเจอและตีแตกบ่อยก่อน ทีมโจมตีเรียงตามจำนวนครั้งที่ชนะ ที่เหลือเรียงตามอันดับ SWLens เปอร์เซ็นต์ชนะขึ้นเมื่อมีข้อมูลครบ 5 ครั้ง ธาตุกำหนดจากสีกรอบไอคอนโดยอัตโนมัติ อาจผิดได้บ้าง ข้อมูลทีมตีและรูนมาจากสมาชิกกิลด์ ตัดชื่อผู้เล่นออกทุกครั้ง ไอคอนมอนสเตอร์เป็นลิขสิทธิ์ของ Com2uS</p>
 </main>
 
+<div id="donate" class="donate" role="dialog" aria-modal="true" aria-labelledby="donateT" hidden>
+  <div class="donate-box">
+    <button type="button" class="donate-x" aria-label="ปิด">✕</button>
+    <h2 id="donateT">☕ สนับสนุนค่าเว็บ</h2>
+    <p class="donate-sub">ช่วยค่าโดเมนและค่าดูแลเว็บ ตามศรัทธาครับ</p>
+    <div class="donate-card">
+      <div class="donate-bank"><i>GSB</i>ธนาคารออมสิน</div>
+      <div class="donate-no">020-1-5503162-6</div>
+      <div class="donate-name">นาย กฤตเมธ มาฆทาน</div>
+    </div>
+    <button type="button" class="donate-copy" data-no="020155031626">📋 คัดลอกเลขบัญชี</button>
+    <p class="donate-thx">ขอบคุณทุกการสนับสนุนครับ 🙏</p>
+  </div>
+</div>
+<script>(function () {
+  var d = document.getElementById("donate"), b = document.getElementById("donateBtn");
+  if (!d || !b) return;
+  var show = function (o) { d.hidden = !o; document.body.style.overflow = o ? "hidden" : ""; };
+  b.onclick = function () { show(true); };
+  d.onclick = function (e) { if (e.target === d || e.target.closest(".donate-x")) show(false); };
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !d.hidden) show(false); });
+  d.querySelector(".donate-copy").onclick = function () {
+    var t = this, no = t.dataset.no, done = function () { t.textContent = "✓ คัดลอกแล้ว"; setTimeout(function () { t.textContent = "📋 คัดลอกเลขบัญชี"; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(no).then(done, function () { prompt("คัดลอกเลขบัญชี", no); });
+    else prompt("คัดลอกเลขบัญชี", no);
+  };
+})();</script>
+
 <button type="button" id="toTop" class="to-top" aria-label="กลับขึ้นบนสุด" hidden>↑</button>
 <div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="ภาพรูนขนาดใหญ่" hidden>
   <button type="button" class="lb-close" aria-label="ปิด">✕</button>
@@ -101,8 +130,8 @@
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script>window.APP_V = "20261216114731"; window.GC_CODE = ""; /* รหัส GoatCounter เช่น "swsiege" (ว่าง = ไม่นับ) */</script>
-<script src="app.js?v=20261216114731" defer></script>
+<script>window.APP_V = "20261216193043"; window.GC_CODE = ""; /* รหัส GoatCounter เช่น "swsiege" (ว่าง = ไม่นับ) */</script>
+<script src="app.js?v=20261216193043" defer></script>
 <!-- Cloudflare Web Analytics (ไม่ใช้คุกกี้) -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9b18064985ae4c728ce87917ae65e707"}'></script>
 </body>
