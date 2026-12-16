@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=20261216223154">
+<link rel="stylesheet" href="style.css?v=20261216230317">
 <style>
   .guide h2{font-size:1.05rem;margin:18px 0 6px}
   .guide ol,.guide ul{padding-left:1.3em;margin:6px 0}
@@ -19,7 +19,7 @@
   .guide code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px}
   .guide .warn{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:6px;padding:8px 12px}
 </style>
-<script src="i18n.js?v=20261216223154"></script>
+<script src="i18n.js?v=20261216230317"></script>
 </head>
 <body>
 <main class="guide">
@@ -104,6 +104,59 @@
   <h2>About the SPD numbers</h2>
   <p>"You +185" is the SPD from runes (all SPD substats + Swift set), compared with the SPD+ of the winning team. It may differ from the game by ±1 and does not include leader buffs.</p>
   <p><a href="./">← Back to teams</a></p>
+</div><div data-lang-only="zh" hidden>
+  <p><a href="./">← 返回队伍</a> <span data-lang-slot></span></p>
+  <h1>如何制作 SWEX 文件</h1>
+  <p class="sub">配合 📂 我的箱子 按钮使用，查看你能组成哪些进攻队伍以及 SPD 是否足够</p>
+  <h2>这是什么文件？</h2>
+  <p>SWEX（Summoners War Exporter）是电脑上的免费程序。登录游戏时它会运行，并把你账号的怪物和符文保存为 <code>.json</code> 文件。同一个文件也能用于 SWOP、SWGT 等符文优化网站。</p>
+  <h2>需要准备</h2>
+  <ul><li>Windows 或 Mac 电脑</li><li>能在电脑上玩的魔灵召唤（PC 版或模拟器），或通过电脑连接的手机</li></ul>
+  <h2>步骤</h2>
+  <ol><li>从官方页面 <a href="https://github.com/Xzandro/sw-exporter/releases/latest" target="_blank" rel="noopener">github.com/Xzandro/sw-exporter</a> 下载 SWEX。Windows 请选择 <b>Portable</b> 版本，免安装直接打开</li><li>打开程序，点击 <b>Start Proxy</b></li><li>让游戏通过 SWEX 的代理连接。方法因游玩方式（PC、模拟器或手机）而异，请看 SWEX 里的 <b>Help</b></li><li>打开游戏并正常登录</li><li>SWEX 会把名为 <code>账号名-数字.json</code> 的文件保存到程序 Settings 页面设置的文件夹</li><li>回到本站，点击 <b>📂 我的箱子</b> → <b>选择 SWEX 文件</b> → 选择该文件</li></ol>
+  <h2>在手机上使用</h2>
+  <ul><li>把文件传到手机，例如通过 LINE Keep 或 Google Drive</li><li>用 <b>Chrome</b> 打开本站并选择文件（部分应用内浏览器无法选择文件）</li><li>只需载入一次，网站会记在你的设备上。更换符文后再制作新文件载入即可</li></ul>
+  <h2>安全</h2>
+  <div class="warn"><ul><li>本站只在你的设备上读取文件，<b>不会上传</b>，只记住怪物列表和符文 SPD</li><li>文件包含整个账号的数据，不要发到群里或给陌生人</li><li>制作这个文件不需要把游戏密码告诉任何人</li></ul></div>
+  <h2>关于 SPD 数字</h2>
+  <p>“你 +185”是符文带来的 SPD（所有 SPD 副属性 + 迅速套装），用来和获胜队伍的 SPD+ 比较。可能与游戏相差 ±1，且不含队长加成。</p>
+  <p><a href="./">← 返回队伍</a></p>
+</div>
+<div data-lang-only="ja" hidden>
+  <p><a href="./">← チーム一覧へ</a> <span data-lang-slot></span></p>
+  <h1>SWEX ファイルの作り方</h1>
+  <p class="sub">📂 マイボックス で、組める攻撃編成と SPD が足りるかを確認するために使います</p>
+  <h2>このファイルは何？</h2>
+  <p>SWEX（Summoners War Exporter）は PC 用の無料ソフトです。ゲームにログインしている間に動作し、アカウントのモンスターとルーンを <code>.json</code> ファイルに保存します。同じファイルは SWOP や SWGT などのルーン最適化サイトでも使えます。</p>
+  <h2>必要なもの</h2>
+  <ul><li>Windows または Mac のパソコン</li><li>パソコンでプレイできるサマナーズウォー（PC 版またはエミュレーター）、またはパソコン経由で接続したスマホ</li></ul>
+  <h2>手順</h2>
+  <ol><li>公式ページ <a href="https://github.com/Xzandro/sw-exporter/releases/latest" target="_blank" rel="noopener">github.com/Xzandro/sw-exporter</a> から SWEX をダウンロード。Windows なら <b>Portable</b> 版を選べばインストール不要です</li><li>ソフトを開いて <b>Start Proxy</b> を押す</li><li>ゲームの通信を SWEX のプロキシ経由にする。方法はプレイ環境（PC・エミュレーター・スマホ）で異なるので、SWEX の <b>Help</b> を参照</li><li>ゲームを起動して通常どおりログイン</li><li>SWEX が <code>アカウント名-数字.json</code> という名前のファイルを、ソフトの Settings で設定したフォルダに保存します</li><li>このサイトに戻り、<b>📂 マイボックス</b> → <b>SWEX ファイルを選択</b> → そのファイルを選ぶ</li></ol>
+  <h2>スマホで使う</h2>
+  <ul><li>LINE Keep や Google Drive などでファイルをスマホに送る</li><li><b>Chrome</b> でサイトを開いてファイルを選ぶ（アプリ内ブラウザでは選べない場合があります）</li><li>読み込みは一度だけ。端末に記憶されます。ルーンを変えたら新しいファイルを作って読み込み直してください</li></ul>
+  <h2>安全について</h2>
+  <div class="warn"><ul><li>このサイトはあなたの端末内でのみファイルを読み込み、<b>アップロードしません</b>。記憶するのはモンスター一覧とルーンの SPD だけです</li><li>ファイルにはアカウント全体のデータが含まれます。グループに投稿したり知らない人に送らないでください</li><li>このファイルを作るためにゲームのパスワードを誰かに教える必要はありません</li></ul></div>
+  <h2>SPD の数値について</h2>
+  <p>「あなた +185」はルーンによる SPD（SPD サブオプション合計＋迅速セット）で、勝利チームの SPD+ と比べます。ゲームと ±1 ずれることがあり、リーダーバフは含みません。</p>
+  <p><a href="./">← チーム一覧へ</a></p>
+</div>
+<div data-lang-only="ko" hidden>
+  <p><a href="./">← 팀 목록으로</a> <span data-lang-slot></span></p>
+  <h1>SWEX 파일 만드는 법</h1>
+  <p class="sub">📂 내 박스 버튼에서 만들 수 있는 공격 팀과 SPD가 충분한지 확인할 때 써요</p>
+  <h2>이 파일은 뭔가요?</h2>
+  <p>SWEX(Summoners War Exporter)는 PC용 무료 프로그램이에요. 게임에 로그인할 때 작동하면서 계정의 몬스터와 룬을 <code>.json</code> 파일로 저장해요. 같은 파일을 SWOP, SWGT 같은 룬 최적화 사이트에서도 쓸 수 있어요.</p>
+  <h2>준비물</h2>
+  <ul><li>Windows 또는 Mac 컴퓨터</li><li>컴퓨터로 플레이할 수 있는 서머너즈 워(PC 버전 또는 에뮬레이터), 또는 컴퓨터를 거쳐 연결한 휴대폰</li></ul>
+  <h2>순서</h2>
+  <ol><li>공식 페이지 <a href="https://github.com/Xzandro/sw-exporter/releases/latest" target="_blank" rel="noopener">github.com/Xzandro/sw-exporter</a>에서 SWEX를 내려받아요. Windows는 <b>Portable</b> 버전을 고르면 설치 없이 바로 열려요</li><li>프로그램을 열고 <b>Start Proxy</b>를 눌러요</li><li>게임이 SWEX 프록시를 거치도록 설정해요. 방법은 플레이 환경(PC, 에뮬레이터, 휴대폰)마다 달라요. SWEX의 <b>Help</b>를 참고하세요</li><li>게임에 들어가 평소처럼 로그인해요</li><li>SWEX가 <code>계정이름-숫자.json</code> 파일을 프로그램 Settings에서 정한 폴더에 저장해요</li><li>이 사이트로 돌아와 <b>📂 내 박스</b> → <b>SWEX 파일 선택</b> → 그 파일을 골라요</li></ol>
+  <h2>휴대폰에서 쓰기</h2>
+  <ul><li>LINE Keep이나 Google Drive 등으로 파일을 휴대폰에 보내요</li><li><b>Chrome</b>으로 사이트를 열고 파일을 골라요(앱 안 브라우저는 파일 선택이 안 될 수 있어요)</li><li>한 번만 불러오면 기기에 저장돼요. 룬을 바꾸면 새 파일을 만들어 다시 불러오세요</li></ul>
+  <h2>안전</h2>
+  <div class="warn"><ul><li>이 사이트는 내 기기에서만 파일을 읽고 <b>업로드하지 않아요</b>. 몬스터 목록과 룬 SPD만 기억해요</li><li>파일에는 계정 전체 데이터가 있어요. 단톡방에 올리거나 모르는 사람에게 보내지 마세요</li><li>이 파일을 만들 때 게임 비밀번호를 누구에게도 알려 줄 필요가 없어요</li></ul></div>
+  <h2>SPD 숫자에 대해</h2>
+  <p>"내 +185"는 룬으로 얻은 SPD(SPD 부옵 합계 + 신속 세트)로, 승리한 팀의 SPD+와 비교해요. 게임과 ±1 차이 날 수 있고 리더 버프는 포함하지 않아요.</p>
+  <p><a href="./">← 팀 목록으로</a></p>
 </div>
 </main>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9b18064985ae4c728ce87917ae65e707"}'></script>

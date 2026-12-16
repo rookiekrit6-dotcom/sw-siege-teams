@@ -520,3 +520,4 @@ h1{white-space:normal;overflow:visible;font-size:clamp(1rem,4.4vw,1.35rem)}
 html:not([lang="th"]) .m .nm{word-break:normal;overflow-wrap:normal;hyphens:none}
 html:not([lang="th"]) .st-deck .m .nm,html:not([lang="th"]) .mu .m .nm,html:not([lang="th"]) .pl-row .m .nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html:not([lang="th"]) .team .head .m .nm{word-break:normal;overflow-wrap:normal}
+html[lang="ja"] h1,html[lang="ja"] h2,html[lang="ja"] .tag,html[lang="ja"] button{word-break:keep-all;overflow-wrap:anywhere}
