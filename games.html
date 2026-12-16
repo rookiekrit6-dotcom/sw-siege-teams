@@ -15,7 +15,8 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
 a{color:var(--gold)}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .top h1{flex:1;font-size:1.2rem;margin:0;color:var(--gold)}
-html[lang="ja"] .top h1,html[lang="zh"] .top h1{word-break:keep-all}
+html[lang="ja"] .top h1,html[lang="zh"] .top h1{word-break:keep-all;overflow-wrap:anywhere;min-width:0}
+@media (max-width:380px){.top h1{font-size:1rem}.top-r .back,.top-r .lang-btn{padding:6px 8px;font-size:.8rem}}
 .back{font-size:.85rem;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .top-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
 .top-r .lang-btn{font:inherit;font-size:.85rem;color:inherit;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
@@ -64,7 +65,7 @@ html[lang="ja"] .top h1,html[lang="zh"] .top h1{word-break:keep-all}
 .spd{color:var(--gold);font-weight:700}
 .load{text-align:center;color:var(--mute);padding:30px}
 </style>
-<script src="i18n.js?v=20261216230317"></script>
+<script src="i18n.js?v=20261217000053"></script>
 </head>
 <body>
 <main>

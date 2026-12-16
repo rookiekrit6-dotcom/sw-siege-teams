@@ -229,6 +229,7 @@
     ["นับเฉพาะเกมที่ตีชนะ ไม่ใช่อัตราชนะ", { en: "counts wins only, not win rate", zh: "只计算胜场，不是胜率", ja: "勝利数のみで勝率ではありません", ko: "승리 횟수만 센 것으로 승률이 아니에요" }],
     ["ทีมตีทั้งหมด {n} ทีม", { en: "{1} attack teams in total", zh: "共{1}个进攻队伍", ja: "攻撃編成 全{1}", ko: "공격 팀 총 {1}개" }],
     ["📤 ช่วยส่งข้อมูลเพิ่ม", { en: "📤 Help by submitting data", zh: "📤 帮忙提交数据", ja: "📤 データ投稿で協力", ko: "📤 데이터 제보하기" }],
+    ["มินิเกม ·", { en: "Mini-games ·", zh: "小游戏 ·", ja: "ミニゲーム ·", ko: "미니게임 ·" }],
     ["=มินิเกม", { en: "Mini-games", zh: "小游戏", ja: "ミニゲーム", ko: "미니게임" }],
     ["🎮 มินิเกมสงคราม", { en: "🎮 Siege mini-games", zh: "🎮 占领战小游戏", ja: "🎮 占領戦ミニゲーム", ko: "🎮 점령전 미니게임" }],
     ["← กลับหน้าทีม", { en: "← Back to teams", zh: "← 返回队伍", ja: "← チーム一覧へ", ko: "← 팀 목록으로" }],
@@ -373,6 +374,7 @@
     missing() { // ข้อความไทยที่ยังเหลือบนหน้า (ไว้เติมตาราง)
       const out = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       let n; while ((n = w.nextNode())) if (TH.test(n.nodeValue) && !n.parentElement.closest("script,style,[hidden]")) out.add(n.nodeValue.trim());
+      if (lang !== "th" && TH.test(document.title)) out.add("@title: " + document.title);
       document.querySelectorAll(ATTRS.map((a) => `[${a}]`).join(",")).forEach((e) => ATTRS.forEach((a) => { const v = e.getAttribute(a); if (v && TH.test(v)) out.add("@" + a + ": " + v); }));
       return [...out].filter((x) => !/^(ไทย|@aria-label: Language \/ ภาษา)$/.test(x));
     },
