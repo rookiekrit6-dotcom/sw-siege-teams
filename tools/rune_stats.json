@@ -30,6 +30,12 @@
    "Endure+Violent | SPD/HP%/HP%": 1,
    "Violent+Will | SPD/HP%/DEF%": 1
   },
+  "ลูเชน": {
+   "Blade+Rage | ATK%/CD/ATK%": 20,
+   "Blade+Fatal | ATK%/CD/ATK%": 3,
+   "Rage | ATK%/CD/ATK%": 1,
+   "Rage+Will | ATK%/CD/ATK%": 1
+  },
   "ลีโอ": {
    "Nemesis+Violent | HP%/CD/HP%": 8,
    "Nemesis+Vampire | HP%/CD/HP%": 3,
@@ -51,11 +57,6 @@
    "Violent | SPD/HP%/HP%": 1,
    "Nemesis+Violent | HP%/HP%/HP%": 1,
    "Violent+Will | HP%/HP%/HP%": 1
-  },
-  "ลูเชน": {
-   "Blade+Rage | ATK%/CD/ATK%": 20,
-   "Blade+Fatal | ATK%/CD/ATK%": 3,
-   "Rage | ATK%/CD/ATK%": 1
   },
   "ชิลลิ่ง": {
    "Swift+Will | SPD/CD/ATK%": 9,
@@ -391,6 +392,9 @@
    "Focus+Will | DEF%/DEF%/DEF%": 1,
    "Guard+Will | HP%/HP%/DEF%": 1
   },
+  "จูโน่": {
+   "Despair | SPD/CR/HP%": 5
+  },
   "คุมาร์": {
    "Violent+Will | SPD/HP%/RES": 2,
    "Violent+Will | SPD/HP%/HP%": 2,
@@ -429,6 +433,13 @@
    "Violent+Will | SPD/HP%/HP%": 4,
    "Violent+Will | HP%/HP%/RES": 1
   },
+  "นักระบำหงส์แดง": {
+   "Blade+Swift | SPD/CR/ATK%": 1,
+   "Swift | SPD/HP%/DEF": 1,
+   "Swift | SPD/HP%/ATK%": 1,
+   "Swift | SPD/HP%/HP%": 1,
+   "Swift+Will | SPD/CR/RES": 1
+  },
   "อิซาเบล": {
    "Blade+Rage | ATK%/CD/ATK%": 2,
    "Blade+Swift | SPD/CD/ATK%": 2
@@ -441,9 +452,6 @@
    "Vampire+Will | HP%/CD/ATK%": 2,
    "Vampire | HP%/CD/ATK%": 1,
    "Vampire+Will | ATK%/CD/ATK%": 1
-  },
-  "จูโน่": {
-   "Despair | SPD/CR/HP%": 4
   },
   "เพอร์นา": {
    "Violent | SPD/CD/ATK%": 3,
@@ -513,12 +521,6 @@
   "จิน": {
    "Fight+Fight+Fight | SPD/CD/ATK%": 2,
    "Fight+Fight | SPD/CR/ATK%": 2
-  },
-  "นักระบำหงส์แดง": {
-   "Blade+Swift | SPD/CR/ATK%": 1,
-   "Swift | SPD/HP%/DEF": 1,
-   "Swift | SPD/HP%/ATK%": 1,
-   "Swift | SPD/HP%/HP%": 1
   },
   "ไบรแอนด์": {
    "Violent+Will | SPD/HP%/HP%": 1,
@@ -672,6 +674,10 @@
   "โกรเกน": {
    "Swift | SPD/CD/ATK%": 1,
    "Blade+Rage | SPD/CD/ATK%": 1
+  },
+  "ดักลาส": {
+   "Blade+Vampire | ATK%/CD/ATK%": 1,
+   "Vampire | ATK%/CD/ATK%": 1
   },
   "เธโอมาร์ส": {
    "Violent+Will | ATK%/CD/ATK%": 1,
@@ -836,9 +842,6 @@
   },
   "กิเดียน": {
    "Violent+Will | SPD/CR/DEF%": 1
-  },
-  "ดักลาส": {
-   "Blade+Vampire | ATK%/CD/ATK%": 1
   },
   "ลีเซล": {
    "Swift | SPD/CR/ACC": 1
@@ -1013,6 +1016,9 @@
   },
   "ฮวา": {
    "Seal+Swift | SPD/CD/ATK%": 1
+  },
+  "Arcana": {
+   "Fight+Fight | SPD/DEF%/HP%": 1
   }
  },
  "การเลือกการ์ดซ้ำ": [
