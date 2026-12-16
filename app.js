@@ -523,15 +523,23 @@
     trackSearch(rows);
   }
 
-  // นับคำค้น: รอให้พิมพ์เสร็จก่อน แล้วบันทึกว่าเจอทีมที่มีข้อมูลรูนไหม
-  let lastQ = "", searchT;
+  // นับคำค้นเฉพาะคำที่พิมพ์จบแล้ว: ส่งตอนออกจากช่องค้นหา / กด Enter / กดเปิดเด็ค / ปิดหรือสลับแอป / หยุดพิมพ์ 5 วินาที
+  let lastQ = "", searchT, pendQ = null;
+  function flushSearch() {
+    clearTimeout(searchT);
+    if (!pendQ) return;
+    const p = pendQ; pendQ = null;
+    if (p.q.length < 2 || p.q === lastQ) return;
+    lastQ = p.q; track(`ค้นหา/${p.mode}/${p.hit ? "เจอ" : "ไม่เจอ"}/${p.q}`);
+  }
   function trackSearch(rows) {
     clearTimeout(searchT);
     const q = state.q;
-    if (!q || q === lastQ) return;
-    const hit = rows.some((t) => musFor(t).length);
-    searchT = setTimeout(() => { lastQ = q; track(`ค้นหา/${state.mode}/${hit ? "เจอ" : "ไม่เจอ"}/${q}`); }, 1500);
+    if (!q) { pendQ = null; return; }
+    pendQ = { q, mode: state.mode, hit: rows.some((t) => musFor(t).length) };
+    searchT = setTimeout(flushSearch, 5000);
   }
+
 
   /* ---------- หน้าสถิติ ---------- */
   function renderStats() {
@@ -728,6 +736,9 @@
     });
     $("#season").addEventListener("change", (e) => { state.season = e.target.value; render(); renderPicker(); });
     let qt;
+    $("#q").addEventListener("blur", flushSearch);
+    $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") flushSearch(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) flushSearch(); });
     $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); render(); renderPicker(); }, 120); });
     $("#pq").addEventListener("input", (e) => { state.pq = e.target.value.trim().toLowerCase(); renderPicker(); });
     $("#pickClear").addEventListener("click", () => { state.pick = []; render(); renderPicker(); });
@@ -765,7 +776,7 @@
       if (hb) {
         const id = hb.dataset.team, t = BY_ID[id];
         if (state.open.has(id)) state.open.delete(id);
-        else { state.open.add(id); if (t) track(`${t.mus.length ? "เปิดทีม" : "ไม่มีทีมแก้"}/${id}`, `${t.mus.length ? "เปิดทีม" : "ขอทีมแก้"}: ${teamLabel(t)}`); }
+        else { state.open.add(id); flushSearch(); if (t) track(`${t.mus.length ? "เปิดทีม" : "ไม่มีทีมแก้"}/${id}`, `${t.mus.length ? "เปิดทีม" : "ขอทีมแก้"}: ${teamLabel(t)}`); }
         rerenderTeam(id);
       }
     });

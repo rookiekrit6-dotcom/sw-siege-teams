@@ -2,7 +2,7 @@
 // นับว่าคนเปิดเด็คไหน / ค้นหาอะไร — ไม่เก็บตัวตน ไม่เก็บ IP ไม่ใช้คุกกี้
 // ผูก D1 database "siege-stats" ไว้ที่ตัวแปร DB
 //   GET /hit?k=<คีย์>&t=<ชื่อที่อ่านได้>  → นับ +1 ของวันนี้ (เวลาไทย)
-//   GET /top?key=<รหัส>&days=7&p=<ขึ้นต้นด้วย> → อันดับ 100 อันดับแรก (ต้องมีรหัส)
+//   GET /top?key=<รหัส>&days=7&p=<ขึ้นต้นด้วย>&limit=100 → ยอดรวมตามหมวด + รายวัน + อันดับ (limit สูงสุด 1000)
 //   GET /del?key=<รหัส>&k=<คีย์>           → ลบคีย์นั้นทุกวัน
 // เก็บแค่ SHA-256 ของรหัส (รหัสจริงอยู่กับเจ้าของเว็บเท่านั้น)
 const KEY_HASH = "25ea4804e542c98e4505de8f6a38446739a5ba796036333ec942cd70f7808a52";
@@ -35,9 +35,13 @@ export default {
     }
     if (u.pathname === "/top") {
       const days = Math.min(90, Math.max(1, parseInt(u.searchParams.get("days") || "7", 10) || 7));
-      const p = (u.searchParams.get("p") || "") + "%";
-      const r = await env.DB.prepare("SELECT k, MAX(t) AS t, SUM(n) AS n FROM hits WHERE day >= ?1 AND k LIKE ?2 GROUP BY k ORDER BY n DESC LIMIT 100").bind(today(days - 1), p).all();
-      return Response.json({ days, since: today(days - 1), top: r.results }, { headers: CORS });
+      const lim = Math.min(1000, Math.max(1, parseInt(u.searchParams.get("limit") || "100", 10) || 100));
+      const p = (u.searchParams.get("p") || "") + "%", since = today(days - 1);
+      const r = await env.DB.prepare("SELECT k, MAX(t) AS t, SUM(n) AS n FROM hits WHERE day >= ?1 AND k LIKE ?2 GROUP BY k ORDER BY n DESC LIMIT ?3").bind(since, p, lim).all();
+      // ยอดรวมทุกรายการ แยกตามหมวด (ส่วนก่อน "/" แรก เช่น เปิดทีม, ค้นหา, ไม่มีทีมแก้)
+      const s = await env.DB.prepare("SELECT substr(k, 1, instr(k || '/', '/') - 1) AS cat, SUM(n) AS n, COUNT(DISTINCT k) AS items FROM hits WHERE day >= ?1 GROUP BY cat ORDER BY n DESC").bind(since).all();
+      const d = await env.DB.prepare("SELECT day, SUM(n) AS n FROM hits WHERE day >= ?1 GROUP BY day ORDER BY day").bind(since).all();
+      return Response.json({ days, since, total: s.results, byDay: d.results, top: r.results }, { headers: CORS });
     }
     return new Response("siege-count ok", { headers: CORS });
   },
