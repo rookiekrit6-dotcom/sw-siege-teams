@@ -17,6 +17,10 @@
 
   // [ข้อความไทย, { en, zh, ja, ko }] — เรียงตามหน้าเว็บ: หัวเว็บ → การ์ด → แผนตี → กล่องมอน → สนับสนุน → สถิติ → มินิเกม → คำสั้น
   const ENTRIES = [
+    ["🔗 คัดลอกลิงก์ PayPal", { en: "🔗 Copy PayPal link", zh: "🔗 复制 PayPal 链接", ja: "🔗 PayPal リンクをコピー", ko: "🔗 PayPal 링크 복사" }],
+    ["หรือ PayPal (สำหรับต่างประเทศ)", { en: "PayPal (international)", zh: "PayPal（海外）", ja: "PayPal（海外の方）", ko: "PayPal (해외)" }],
+    ["สแกนด้วยกล้องมือถือ (ไม่ใช่แอปธนาคาร)", { en: "Scan with your phone camera", zh: "用手机相机扫描", ja: "スマホのカメラで読み取り", ko: "휴대폰 카메라로 스캔" }],
+    ["หรือโอนเข้าบัญชีธนาคารไทย", { en: "Or transfer to a Thai bank account", zh: "或转账到泰国银行账户", ja: "またはタイの銀行口座へ振込", ko: "또는 태국 은행 계좌로 이체" }],
     ["ทีมสงครามแห่งการยึดครอง", { en: "Siege Battle Teams", zh: "占领战队伍", ja: "占領戦チーム", ko: "점령전 팀" }],
     ["กดเด็คเพื่อดูทีมที่ตีชนะและรูน", { en: "Tap a deck to see winning teams and runes", zh: "点击防守阵容查看获胜队伍和符文", ja: "防衛編成をタップすると勝利チームとルーンを表示", ko: "방어 덱을 누르면 승리 팀과 룬을 볼 수 있어요" }],
     ["อัปเดต", { en: "Updated", zh: "更新", ja: "更新", ko: "업데이트" }],
