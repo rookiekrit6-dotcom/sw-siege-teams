@@ -36,7 +36,7 @@
     ["บ้าน {n}★", { en: "{1}★ base", zh: "{1}★据点", ja: "{1}★拠点", ko: "{1}★ 거점" }],
     ["เลือกบ้าน", { en: "Choose base", zh: "选择据点", ja: "拠点を選択", ko: "거점 선택" }],
     ["=โหมด", { en: "Mode", zh: "模式", ja: "モード", ko: "모드" }],
-    ["ค้นชื่อมอน (เด็คศัตรูหรือทีมตี) เช่น มิฮยาง", { en: "Search monster (enemy deck or attack team), e.g. Mihyang", zh: "搜索怪物（敌方防守或进攻队伍），如 Mihyang", ja: "モンスター検索（敵の防衛・攻撃編成）例: Mihyang", ko: "몬스터 검색 (적 방어 덱 또는 공격 팀) 예: Mihyang" }],
+    ["ค้นชื่อมอนในทีม เช่น มิฮยาง หรือชื่อเล่น", { en: "Search a monster in the team, e.g. Mihyang", zh: "搜索队伍中的怪物，如 Mihyang", ja: "チーム内のモンスターを検索 例: Mihyang", ko: "팀에 있는 몬스터 검색 예: Mihyang" }],
     ["ค้นหาชื่อมอนสเตอร์", { en: "Search monster name", zh: "搜索怪物名称", ja: "モンスター名を検索", ko: "몬스터 이름 검색" }],
     ["🎯 ไอคอน", { en: "🎯 Icons", zh: "🎯 图标", ja: "🎯 アイコン", ko: "🎯 아이콘" }],
     ["=ทั้งหมด", { en: "All", zh: "全部", ja: "すべて", ko: "전체" }],

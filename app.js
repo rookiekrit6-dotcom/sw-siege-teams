@@ -417,7 +417,7 @@
     if (state.data === "mine" && !(BOX && (t.side === "atk" ? mus.length && ownsAll(t.m) : mus.some((x) => ownsAll(x.atk))))) return false;
     if (state.season && !mus.length) return false;
     if (state.el && !t.m.some((k) => MON[k] && MON[k].el === state.el)) return false;
-    if (state.q && !t.m.some((k) => monMatch(k, state.q)) && !mus.some((x) => x[t.side === "def" ? "atk" : "def"].some((k) => monMatch(k, state.q)))) return false;
+    if (state.q && !t.m.some((k) => monMatch(k, state.q))) return false; // ค้นเฉพาะ 3 ตัวหลักของการ์ด ไม่นับทีมที่อยู่ด้านล่าง
     if (!ignorePick && state.pick.length && !state.pick.every((k) => t.m.includes(k))) return false;
     return true;
   }
@@ -787,7 +787,20 @@
     $("#season").addEventListener("change", (e) => { state.season = e.target.value; render(); renderPicker(); });
     let qt;
     $("#q").addEventListener("blur", flushSearch);
-    $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") flushSearch(); });
+    // กดค้นหา/Enter: หุบคีย์บอร์ด แล้วเลื่อนให้เห็นผลลัพธ์ใต้แถบด้านบนพอดี (ไม่เจอก็แค่หุบคีย์บอร์ด)
+    const goResults = () => {
+      const c = $("#cnt"), st = document.querySelector(".sticky");
+      if (!c || !$("#list .head")) return;
+      const top = c.getBoundingClientRect().top + scrollY - (st ? st.offsetHeight : 0) - 6;
+      scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    };
+    $("#q").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.isComposing) return;
+      e.preventDefault();
+      clearTimeout(qt); state.q = e.target.value.trim().toLowerCase(); render(); renderPicker();
+      flushSearch(); e.target.blur();
+      setTimeout(goResults, 300); // รอคีย์บอร์ดหุบก่อน ตำแหน่งถึงจะนิ่ง
+    });
     document.addEventListener("visibilitychange", () => { if (document.hidden) flushSearch(); });
     $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); render(); renderPicker(); }, 120); });
     $("#pq").addEventListener("input", (e) => { state.pq = e.target.value.trim().toLowerCase(); renderPicker(); });
