@@ -566,7 +566,7 @@
     const nData = all.filter((t) => musFor(t).length).length, nRune = all.filter((t) => musFor(t).some((x) => x.runes)).length;
     const filtered = rows.length !== all.length;
     $("#cnt").textContent = (filtered ? `แสดง ${rows.length} จาก ` : "ทั้งหมด ") + `${all.length} ทีม (บ้าน ${state.base}★) · มีข้อมูล ${nData} ทีม (มีรูน ${nRune})`;
-    $("#list").innerHTML = rows.map(teamHTML).join("") || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น</div>';
+    $("#list").innerHTML = rows.map(teamHTML).join("") || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น' + (LANG === "th" && state.q ? '<br><a href="guide.html#nick">ดูชื่อเล่นมอนที่พิมพ์ค้นหาได้</a>' : "") + '</div>';
     renderChips();
     const done = $("#pickDone");
     done.textContent = `ดูผลลัพธ์ (${rows.length} ทีม)`;
@@ -924,7 +924,10 @@
     const freq = {};
     for (const side of ["def", "atk"]) for (const t of TEAMS[side]) for (const k of t.m) freq[k] = (freq[k] || 0) + 1;
     pickOrder = Object.keys(MON).filter((k) => freq[k]).sort((a, b) => freq[b] - freq[a] || monName(a).localeCompare(monName(b), "th"));
+    const uq = new URLSearchParams(location.search).get("q"); // ลิงก์จากหน้ารายการชื่อเล่น: ./?q=ลิง
+    if (uq) { $("#q").value = uq; state.q = uq.trim().toLowerCase(); }
     render(); renderPicker();
+    if (uq && !$("#list .head")) { const b = [...document.querySelectorAll("#baseSeg button")].find((x) => x.getAttribute("aria-pressed") !== "true"); if (b) b.click(); } // บ้านนี้ไม่มี ลองอีกบ้าน
     if (location.hash) openFromHash();
     window.__swdbg = { boxSpd, oldId, has: (id) => !!BY_ID[id], ids: () => Object.keys(BY_ID) }; // ใช้กับ tools/audit.py
   }
