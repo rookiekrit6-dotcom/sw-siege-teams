@@ -540,3 +540,5 @@ html[lang="th"] .donate-or-bank{display:none}
 #updated.ph{visibility:hidden}
 #list.loading{min-height:150vh}
 .list-more{height:1px}
+
+.alt-btn{margin:6px auto 2px;padding:10px 16px;border-radius:12px;border:1px solid var(--gold,#d9b46a);background:rgba(217,180,106,.15);color:inherit;font:inherit;font-weight:700;cursor:pointer;max-width:100%}

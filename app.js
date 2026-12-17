@@ -558,6 +558,21 @@
       ${open ? detailHTML(t) : ""}</article>`;
   }
 
+  // ค้นแล้วหน้านี้ว่าง: ลองแท็บอื่นบ้านเดิม → แท็บเดิมอีกบ้าน → แท็บอื่นอีกบ้าน (ใช้ตัวกรองเดิมทั้งหมด)
+  function altHit() {
+    if (state.mode !== "def" && state.mode !== "atk") return null;
+    const om = state.mode === "def" ? "atk" : "def", ob = state.base === "5" ? "4" : "5";
+    const m0 = state.mode, b0 = state.base;
+    try {
+      for (const [m, b] of [[om, b0], [m0, ob], [om, ob]]) {
+        state.mode = m; state.base = b;
+        const n = (TEAMS[m] || []).filter((t) => baseFilter(t, false)).length;
+        if (n) return { m, b, n };
+      }
+    } finally { state.mode = m0; state.base = b0; }
+    return null;
+  }
+
   function render() {
     document.body.classList.toggle("stats-mode", state.mode === "stats");
     if (state.mode === "stats") { renderStats(); return; }
@@ -567,7 +582,8 @@
     const filtered = rows.length !== all.length;
     $("#cnt").textContent = (filtered ? `แสดง ${rows.length} จาก ` : "ทั้งหมด ") + `${all.length} ทีม (บ้าน ${state.base}★) · มีข้อมูล ${nData} ทีม (มีรูน ${nRune})`;
     LIST_ROWS = rows; LIST_N = Math.min(CHUNK, rows.length);
-    $("#list").innerHTML = rows.slice(0, LIST_N).map(teamHTML).join("") + sentinel() || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น' + (LANG === "th" && state.q ? '<br><a href="guide.html#nick">ดูชื่อเล่นมอนที่พิมพ์ค้นหาได้</a>' : "") + '</div>';
+    const alt = !rows.length && state.q ? altHit() : null; // หน้านี้ไม่เจอ แต่แท็บ/บ้านอื่นเจอ → ปุ่มพาไปเลย
+    $("#list").innerHTML = rows.slice(0, LIST_N).map(teamHTML).join("") + sentinel() || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>' + (alt ? `<button type="button" class="alt-btn" data-am="${alt.m}" data-ab="${alt.b}">เจอใน${alt.m === "atk" ? "ทีมโจมตี" : "ทีมตั้งรับ"} บ้าน ${alt.b}★ ${alt.n} ทีม · กดดู</button>` : 'ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น') + (LANG === "th" && state.q ? '<br><a href="guide.html#nick">ดูชื่อเล่นมอนที่พิมพ์ค้นหาได้</a>' : "") + '</div>';
     watchMore();
     renderChips();
     const done = $("#pickDone");
@@ -802,6 +818,10 @@
       const b = e.target.closest("button"); if (!b) return;
       setMode(b.dataset.m); render(); if (state.mode !== "stats") renderPicker();
       if (state.mode === "stats") track("ดูหน้าสถิติ");
+    });
+    $("#list").addEventListener("click", (e) => {
+      const a = e.target.closest(".alt-btn"); if (!a) return;
+      setMode(a.dataset.am); setBase(a.dataset.ab); render(); renderPicker(); goResults();
     });
     $("#baseSeg").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
