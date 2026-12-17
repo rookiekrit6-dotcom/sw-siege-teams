@@ -109,4 +109,8 @@ data/nick.json: { ชื่อเล่น: [คีย์มอนตัวท�
 - รูปมอนและรูปรูนเป็น webp (`img/mon`, `img/runes`) · tools/crop.py และ import_swex.py บันทึกเป็น webp · tools/localize_icons.py (เรียกจาก bump.py) โหลดไอคอนที่ยังเป็นลิงก์ภายนอกมาเก็บในเว็บ
 - ฟอนต์ Noto Sans Thai เก็บในเว็บ (`fonts/`, OFL) ไม่ใช้ Google Fonts
 - จองที่ #updated / #list ตอนโหลด กันหน้ากระตุก (CLS)
-- หมายเหตุ: DNS ของ siege.thaimapgame.com ตั้งเป็น "DNS only" (ไม่ผ่าน Cloudflare) แคช/กันบอตของ Cloudflare จึงยังไม่มีผลกับเว็บนี้ ตัวกลางคือ GitHub Pages (แคช 10 นาที)
+- DNS ของ siege.thaimapgame.com เป็น Proxied (เมฆส้ม) ตั้งแต่ 17 ธ.ค. 2026 · SSL/TLS = Full
+- Cache Rule "siege static img fonts": host siege + path /img/ หรือ /fonts/ → Edge TTL 1 เดือน (ไม่สน cache-control), Browser TTL 7 วัน
+  - ถ้าแก้รูปเดิมโดยใช้ชื่อไฟล์เดิม ต้อง Purge Cache ใน Cloudflare (Caching → Configuration → Custom purge) ไม่งั้นคนเห็นรูปเก่าได้ถึง 1 เดือน · รูปใหม่ชื่อใหม่ไม่ต้องทำอะไร
+  - HTML/JSON/JS ยังไม่ถูกแคชนาน (index = DYNAMIC, app.js ใช้ ?v= อยู่แล้ว)
+  - ถ้ามีปัญหา: DNS → แก้ record siege → ปิดเป็น DNS only ได้ทันที
