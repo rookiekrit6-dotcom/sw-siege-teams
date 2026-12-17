@@ -54,30 +54,40 @@
   // ค้นหาแบบอภัยการพิมพ์: ไม่สนวรรณยุกต์ ไม้ไต่คู้ การันต์ สระสั้น/ยาว (ิ ี / ึ ื / ุ ู) ใ/ไ และช่องว่าง เช่น "ฟิโอนา" เจอ "ฟีโอน่า"
   const norm = (x) => String(x || "").toLowerCase().replace(/[\u0E47-\u0E4E\s\-_.()]/g, "").replace(/\u0E35/g, "\u0E34").replace(/\u0E37/g, "\u0E36").replace(/\u0E39/g, "\u0E38").replace(/\u0E43/g, "\u0E44");
   const NORM = new Map();
-  let EXQ = null;
-  const rawq = (x) => String(x || "").toLowerCase().replace(/\s+/g, "");
-  const EXACTQ = () => {
-    if (EXQ) return EXQ;
-    EXQ = new Set(); // เก็บแบบมีวรรณยุกต์ ("แส้" ≠ "แส") จะได้ไม่ไปกินตอนพิมพ์ "แส…ง"
-    Object.values(NICK).forEach((a) => Array.isArray(a) && a.forEach((x) => { if (x[0] === "=") { x = x.slice(1); EXQ.add(rawq(x)); Object.values(EL).forEach((e) => EXQ.add(rawq(x + e[0]))); } }));
-    return EXQ;
+  // ชื่อเล่น (data/nick.json): { ชื่อเล่น: [คีย์มอนตัวที่หมายถึง] }
+  //  - พิมพ์ชื่อเล่นตรงทั้งคำ → เจอแค่ตัวนั้น (กันคำสั้นไปชนชื่ออื่น เช่น ลิง ↔ ชิลลิ่ง)
+  //  - ชื่อเล่น+ธาตุ (ลิงน้ำ) → ตัวในตระกูลเดียวกันธาตุนั้น
+  //  - พิมพ์ไม่เต็มคำ (วู) → เจอตัวของชื่อเล่นนั้นด้วย ค้นแบบบางส่วนตามปกติ
+  let NK = null;
+  const rawq = (x) => String(x || "").toLowerCase().replace(/\s+/g, ""); // เทียบแบบมีวรรณยุกต์ ("แส" ≠ "แส้")
+  const nickIdx = () => {
+    if (NK) return NK;
+    NK = { ex: new Map(), part: new Map() };
+    const add = (q, ks) => { if (!ks.length) return; const s = NK.ex.get(q) || new Set(); ks.forEach((k) => s.add(k)); NK.ex.set(q, s); };
+    const famOf = (k) => { const v = MON[k] || {}; return Object.keys(MON).filter((x) => (v.fe ? MON[x].fe === v.fe : MON[x].en === v.en)); };
+    Object.entries(NICK).forEach(([nick, ks]) => {
+      if (!Array.isArray(ks)) return;
+      ks = ks.filter((k) => MON[k]);
+      add(rawq(nick), ks);
+      ks.forEach((k) => { const a = NK.part.get(k) || []; a.push(norm(nick)); NK.part.set(k, a); });
+      const fam = [...new Set(ks.flatMap(famOf))];
+      Object.entries(EL).forEach(([el, e]) => add(rawq(nick + e[0]), fam.filter((k) => MON[k].el === el)));
+    });
+    return NK;
   };
   const monMatch = (k, q) => {
+    const nq = norm(q);
+    if (!nq) return false;
+    const ex = nickIdx().ex.get(rawq(q));
+    if (ex) return ex.has(k) || norm(monName(k)) === nq || norm((MON[k] || {}).n) === nq; // ชื่อเล่นตรงทั้งคำ (ยังเจอมอนที่ชื่อในเกมตรงคำนี้)
     let n = NORM.get(k);
     if (!n) {
       const v = MON[k] || {}, elTh = (EL[v.el] || [])[0] || "", elEn = { fire: "fire", water: "water", wind: "wind", light: "light", dark: "dark" }[v.el] || "";
       // ค้นด้วยชื่อตระกูลได้ด้วย: "เงือก", "เงือกน้ำ", "mermaid", "water mermaid"
       const fam = [v.f, v.fe, v.f && elTh ? v.f + elTh : "", v.fe && elEn ? elEn + " " + v.fe : "", v.fe && elEn ? v.fe + " " + elEn : ""];
-      const nick = [...(Array.isArray(NICK[v.fe]) ? NICK[v.fe] : []), ...(Array.isArray(NICK[k]) ? NICK[k] : [])];
-      // ชื่อเล่นที่ขึ้นต้นด้วย "=" ต้องพิมพ์ตรงทั้งคำ (กันคำสั้นไปชนคำอื่น เช่น แส้ ↔ แสง)
-      const ex = [];
-      nick.forEach((x) => { if (x[0] === "=") { x = x.slice(1); ex.push(x); if (elTh) ex.push(x + elTh); } else { fam.push(x); if (elTh) fam.push(x + elTh); } });
-      n = [monName(k), v.n, v.en, ...fam, ...(v.alt || [])].filter(Boolean).map(norm);
-      n.ex = new Set(ex.map(norm)); NORM.set(k, n);
+      n = [monName(k), v.n, v.en, ...fam, ...(v.alt || [])].filter(Boolean).map(norm).concat(NK.part.get(k) || []);
+      NORM.set(k, n);
     }
-    const nq = norm(q);
-    if (!nq) return false;
-    if (EXACTQ().has(rawq(q))) return n.ex.has(nq); // พิมพ์ชื่อเล่นแบบตรงทั้งคำ → หาแค่ตัวนั้น ไม่ค้นแบบบางส่วน
     return n.some((x) => x.includes(nq));
   };
   const monColor = (k) => (MON[k] && EL[MON[k].el] ? `var(${EL[MON[k].el][1]})` : "var(--line)");
@@ -895,7 +905,7 @@
     try {
       const [monsters, ranked, mu, sg, pt, hist, cb, nk] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/mu.json"), get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get("data/history.json").catch(() => null), get("data/collab.json").catch(() => ({})), get("data/nick.json").catch(() => ({}))]);
       COLLAB = Object.fromEntries(Object.entries(cb || {}).map(([a, b]) => [+a, +b]));
-      NICK = nk || {}; EXQ = null; NORM.clear(); // ล้างแคชค้นหา เผื่อมีคนพิมพ์ก่อนข้อมูลโหลดเสร็จ
+      NICK = nk || {}; NK = null; NORM.clear(); // ล้างแคชค้นหา เผื่อมีคนพิมพ์ก่อนข้อมูลโหลดเสร็จ
       if (pt && pt.m && !(pt.date && (Date.now() - Date.parse(pt.date)) / 864e5 > (pt.days || 75))) PATCH = pt; // ป้ายแพตช์หายเองเมื่อเกินกำหนด
       build(monsters, ranked, mu, sg, hist);
       PLAN = PLAN.filter((id) => BY_ID[id]); renderPlan();
