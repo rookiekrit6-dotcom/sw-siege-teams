@@ -794,13 +794,19 @@
       const top = c.getBoundingClientRect().top + scrollY - (st ? st.offsetHeight : 0) - 6;
       scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     };
-    $("#q").addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" || e.isComposing) return;
-      e.preventDefault();
-      clearTimeout(qt); state.q = e.target.value.trim().toLowerCase(); render(); renderPicker();
-      flushSearch(); e.target.blur();
-      setTimeout(goResults, 300); // รอคีย์บอร์ดหุบก่อน ตำแหน่งถึงจะนิ่ง
-    });
+    // มือถือ: ตอนคำยังขีดเส้นใต้ (IME ยังไม่ยืนยันคำ) ปุ่มค้นหาบางเครื่องไม่ส่ง Enter ปกติ
+    // เลยดักหลายทาง (submit ฟอร์ม / Enter / ขึ้นบรรทัดใหม่) แล้วใช้ค่าในช่องตอนนั้นเลย กันทำซ้ำด้วยเวลา
+    let lastGo = 0;
+    const doSearch = () => {
+      const now = Date.now(); if (now - lastGo < 400) return; lastGo = now;
+      const el = $("#q");
+      clearTimeout(qt); state.q = el.value.trim().toLowerCase(); render(); renderPicker();
+      flushSearch(); el.blur();
+      setTimeout(() => { state.q = el.value.trim().toLowerCase(); render(); renderPicker(); goResults(); }, 350); // รอคีย์บอร์ดหุบ+คำถูกยืนยัน แล้วค่อยเลื่อน
+    };
+    $("#qForm").addEventListener("submit", (e) => { e.preventDefault(); doSearch(); });
+    $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); doSearch(); } });
+    $("#q").addEventListener("beforeinput", (e) => { if (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") { e.preventDefault(); doSearch(); } });
     document.addEventListener("visibilitychange", () => { if (document.hidden) flushSearch(); });
     $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); render(); renderPicker(); }, 120); });
     $("#pq").addEventListener("input", (e) => { state.pq = e.target.value.trim().toLowerCase(); renderPicker(); });
