@@ -930,11 +930,12 @@
       PLAN = PLAN.filter((id) => BY_ID[id]); renderPlan();
     } catch (e) {
       $("#cnt").textContent = "";
-      $("#list").innerHTML = '<div class="err">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</div>';
+      $("#list").innerHTML = '<div class="err">โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</div>'; $("#list").classList.remove("loading");
       console.error(e);
       return;
     }
-    if (UPDATED) $("#updated").textContent = `· อัปเดต ${thDate(UPDATED)}`;
+    $("#list").classList.remove("loading");
+    if (UPDATED) { $("#updated").textContent = `· อัปเดต ${thDate(UPDATED)}`; $("#updated").classList.remove("ph"); }
     if (SEASONS.length) {
       const s = $("#season");
       s.innerHTML = '<option value="">ทุกซีซั่น</option>' + SEASONS.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join("");

@@ -535,3 +535,7 @@ html:not([lang="th"]) .donate-bankwrap .donate-card{margin-top:0}
 html[lang="th"] .donate-or-bank{display:none}
 .donate-ppcopy{font:inherit;font-weight:700;width:100%;margin-top:6px;padding:8px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .donate-qr{display:inline-block;border-radius:10px}
+
+/* กันหน้ากระตุกตอนโหลด (CLS): จองที่ไว้ก่อนข้อมูลมา */
+#updated.ph{visibility:hidden}
+#list.loading{min-height:150vh}
