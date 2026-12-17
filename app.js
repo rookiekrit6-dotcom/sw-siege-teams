@@ -54,6 +54,13 @@
   // ค้นหาแบบอภัยการพิมพ์: ไม่สนวรรณยุกต์ ไม้ไต่คู้ การันต์ สระสั้น/ยาว (ิ ี / ึ ื / ุ ู) ใ/ไ และช่องว่าง เช่น "ฟิโอนา" เจอ "ฟีโอน่า"
   const norm = (x) => String(x || "").toLowerCase().replace(/[\u0E47-\u0E4E\s\-_.()]/g, "").replace(/\u0E35/g, "\u0E34").replace(/\u0E37/g, "\u0E36").replace(/\u0E39/g, "\u0E38").replace(/\u0E43/g, "\u0E44");
   const NORM = new Map();
+  let EXQ = null;
+  const EXACTQ = () => {
+    if (EXQ) return EXQ;
+    EXQ = new Set();
+    Object.values(NICK).forEach((a) => Array.isArray(a) && a.forEach((x) => { if (x[0] === "=") { x = x.slice(1); EXQ.add(norm(x)); Object.values(EL).forEach((e) => EXQ.add(norm(x + e[0]))); } }));
+    return EXQ;
+  };
   const monMatch = (k, q) => {
     let n = NORM.get(k);
     if (!n) {
@@ -61,11 +68,16 @@
       // ค้นด้วยชื่อตระกูลได้ด้วย: "เงือก", "เงือกน้ำ", "mermaid", "water mermaid"
       const fam = [v.f, v.fe, v.f && elTh ? v.f + elTh : "", v.fe && elEn ? elEn + " " + v.fe : "", v.fe && elEn ? v.fe + " " + elEn : ""];
       const nick = [...(Array.isArray(NICK[v.fe]) ? NICK[v.fe] : []), ...(Array.isArray(NICK[k]) ? NICK[k] : [])];
-      nick.forEach((x) => { fam.push(x); if (elTh) fam.push(x + elTh); });
-      n = [monName(k), v.n, v.en, ...fam, ...(v.alt || [])].filter(Boolean).map(norm); NORM.set(k, n);
+      // ชื่อเล่นที่ขึ้นต้นด้วย "=" ต้องพิมพ์ตรงทั้งคำ (กันคำสั้นไปชนคำอื่น เช่น แส้ ↔ แสง)
+      const ex = [];
+      nick.forEach((x) => { if (x[0] === "=") { x = x.slice(1); ex.push(x); if (elTh) ex.push(x + elTh); } else { fam.push(x); if (elTh) fam.push(x + elTh); } });
+      n = [monName(k), v.n, v.en, ...fam, ...(v.alt || [])].filter(Boolean).map(norm);
+      n.ex = new Set(ex.map(norm)); NORM.set(k, n);
     }
     const nq = norm(q);
-    return !!nq && n.some((x) => x.includes(nq));
+    if (!nq) return false;
+    if (EXACTQ().has(nq)) return n.ex.has(nq); // พิมพ์ชื่อเล่นแบบตรงทั้งคำ → หาแค่ตัวนั้น ไม่ค้นแบบบางส่วน
+    return n.some((x) => x.includes(nq));
   };
   const monColor = (k) => (MON[k] && EL[MON[k].el] ? `var(${EL[MON[k].el][1]})` : "var(--line)");
   const bkk = (iso) => new Date(iso + "T00:00:00+07:00").getTime();
