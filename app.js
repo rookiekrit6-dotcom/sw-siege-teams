@@ -129,6 +129,13 @@
     } catch (e) {}
   }
   const teamLabel = (t) => t.m.map(monName).join(" · ");
+  // ปุ่มสนับสนุน: นับแค่จำนวนครั้ง (เปิดหน้าต่าง / คัดลอกเลขบัญชี / PayPal) · ฟังแบบ passive ไม่ไปยุ่งกับการทำงานเดิมของปุ่ม
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest && e.target.closest("#donateBtn,.donate-copy,.donate-ppcopy,.donate-ppbtn,.donate-qr");
+    if (!el) return;
+    const k = el.id === "donateBtn" ? "สนับสนุน/เปิดหน้าต่าง" : el.classList.contains("donate-copy") ? "สนับสนุน/คัดลอกเลขบัญชี" : "สนับสนุน/PayPal";
+    track(k);
+  }, { capture: true, passive: true });
 
   /* ---------- กล่องมอนของฉัน (ไฟล์ SWEX) ----------
      อ่านไฟล์ในเบราว์เซอร์เท่านั้น ไม่อัปโหลด เก็บไว้ในเครื่องแค่ "มีมอนตัวไหน + SPD จากรูน" */
