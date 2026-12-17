@@ -60,7 +60,7 @@
       const v = MON[k] || {}, elTh = (EL[v.el] || [])[0] || "", elEn = { fire: "fire", water: "water", wind: "wind", light: "light", dark: "dark" }[v.el] || "";
       // ค้นด้วยชื่อตระกูลได้ด้วย: "เงือก", "เงือกน้ำ", "mermaid", "water mermaid"
       const fam = [v.f, v.fe, v.f && elTh ? v.f + elTh : "", v.fe && elEn ? elEn + " " + v.fe : "", v.fe && elEn ? v.fe + " " + elEn : ""];
-      const nick = Array.isArray(NICK[v.fe]) ? NICK[v.fe] : [];
+      const nick = [...(Array.isArray(NICK[v.fe]) ? NICK[v.fe] : []), ...(Array.isArray(NICK[k]) ? NICK[k] : [])];
       nick.forEach((x) => { fam.push(x); if (elTh) fam.push(x + elTh); });
       n = [monName(k), v.n, v.en, ...fam, ...(v.alt || [])].filter(Boolean).map(norm); NORM.set(k, n);
     }
