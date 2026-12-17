@@ -55,7 +55,7 @@
   const norm = (x) => String(x || "").toLowerCase().replace(/[\u0E47-\u0E4E\s\-_.()]/g, "").replace(/\u0E35/g, "\u0E34").replace(/\u0E37/g, "\u0E36").replace(/\u0E39/g, "\u0E38").replace(/\u0E43/g, "\u0E44");
   const NORM = new Map();
   // ชื่อเล่น (data/nick.json): { ชื่อเล่น: [คีย์มอนตัวที่หมายถึง] }
-  //  - พิมพ์ชื่อเล่นตรงทั้งคำ → เจอแค่ตัวนั้น (กันคำสั้นไปชนชื่ออื่น เช่น ลิง ↔ ชิลลิ่ง)
+  //  - พิมพ์ชื่อเล่นตรงทั้งคำ → เจอทั้งตระกูลของตัวนั้น ไม่ไปชนชื่ออื่น (ลิง ไม่เจอ ชิลลิ่ง)
   //  - ชื่อเล่น+ธาตุ (ลิงน้ำ) → ตัวในตระกูลเดียวกันธาตุนั้น
   //  - พิมพ์ไม่เต็มคำ (วู) → เจอตัวของชื่อเล่นนั้นด้วย ค้นแบบบางส่วนตามปกติ
   let NK = null;
@@ -68,9 +68,9 @@
     Object.entries(NICK).forEach(([nick, ks]) => {
       if (!Array.isArray(ks)) return;
       ks = ks.filter((k) => MON[k]);
-      add(rawq(nick), ks);
-      ks.forEach((k) => { const a = NK.part.get(k) || []; a.push(norm(nick)); NK.part.set(k, a); });
-      const fam = [...new Set(ks.flatMap(famOf))];
+      const fam = [...new Set(ks.flatMap(famOf))]; // ทั้งตระกูล ทุกธาตุ
+      add(rawq(nick), fam);
+      fam.forEach((k) => { const a = NK.part.get(k) || []; a.push(norm(nick)); NK.part.set(k, a); });
       Object.entries(EL).forEach(([el, e]) => add(rawq(nick + e[0]), fam.filter((k) => MON[k].el === el)));
     });
     return NK;
