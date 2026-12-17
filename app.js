@@ -12,6 +12,7 @@
   let MON = {}, TEAMS = { def: [], atk: [] }, BY_ID = {}, UPDATED = "", SEASONS = [], MUS = [];
   // สกินคอลแลบ = มอนต้นฉบับ SW (สกิลชุดเดียวกัน ข้อมูลจาก SWARFARM skill_group) → รวมสถิติเป็นตัวเดียว แสดงชื่อต้นฉบับ
   // ตระกูลคอลแลบ → ตระกูลต้นฉบับ (เลขตระกูล = id ÷ 100 ปัดลง, ธาตุเดียวกัน)
+  let NICK = {}; // ชื่อเล่นตระกูลมอน ใช้ค้นหา (data/nick.json)
   let COLLAB = {}; // โหลดจาก data/collab.json (ตารางเดียว ใช้ร่วมกับเครื่องมือ Python)
   let MU_ALIAS = {}; // id การ์ดที่ถูกรวม → id การ์ดที่เหลือ (จาก mu.json)
   const ID_ALIAS = {}; // id มอนคอลแลบ → id มอนต้นฉบับ (ใช้แปลงลิงก์เก่า)
@@ -59,6 +60,8 @@
       const v = MON[k] || {}, elTh = (EL[v.el] || [])[0] || "", elEn = { fire: "fire", water: "water", wind: "wind", light: "light", dark: "dark" }[v.el] || "";
       // ค้นด้วยชื่อตระกูลได้ด้วย: "เงือก", "เงือกน้ำ", "mermaid", "water mermaid"
       const fam = [v.f, v.fe, v.f && elTh ? v.f + elTh : "", v.fe && elEn ? elEn + " " + v.fe : "", v.fe && elEn ? v.fe + " " + elEn : ""];
+      const nick = Array.isArray(NICK[v.fe]) ? NICK[v.fe] : [];
+      nick.forEach((x) => { fam.push(x); if (elTh) fam.push(x + elTh); });
       n = [monName(k), v.n, v.en, ...fam, ...(v.alt || [])].filter(Boolean).map(norm); NORM.set(k, n);
     }
     const nq = norm(q);
@@ -877,8 +880,9 @@
   async function load() {
     const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
     try {
-      const [monsters, ranked, mu, sg, pt, hist, cb] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/mu.json"), get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get("data/history.json").catch(() => null), get("data/collab.json").catch(() => ({}))]);
+      const [monsters, ranked, mu, sg, pt, hist, cb, nk] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/mu.json"), get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get("data/history.json").catch(() => null), get("data/collab.json").catch(() => ({})), get("data/nick.json").catch(() => ({}))]);
       COLLAB = Object.fromEntries(Object.entries(cb || {}).map(([a, b]) => [+a, +b]));
+      NICK = nk || {};
       if (pt && pt.m && !(pt.date && (Date.now() - Date.parse(pt.date)) / 864e5 > (pt.days || 75))) PATCH = pt; // ป้ายแพตช์หายเองเมื่อเกินกำหนด
       build(monsters, ranked, mu, sg, hist);
       PLAN = PLAN.filter((id) => BY_ID[id]); renderPlan();
