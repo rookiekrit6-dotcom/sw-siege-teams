@@ -576,7 +576,7 @@
   }
 
   // วาดการ์ดทีละชุด: ทีแรกแค่ CHUNK ใบ ที่เหลือวาดเพิ่มเมื่อเลื่อนใกล้ท้ายรายการ (สลับแท็บ/กรองแล้วไม่ค้าง)
-  const CHUNK = 30;
+  const CHUNK = /[?&]audit=1/.test(location.search) ? 1e9 : 30; // ตอนตรวจ (audit) วาดครบทุกใบ
   let LIST_ROWS = [], LIST_N = 0, listIO = null;
   const sentinel = () => (LIST_N < LIST_ROWS.length ? '<div id="listMore" class="list-more" aria-hidden="true"></div>' : "");
   function appendMore(upto) {
