@@ -31,7 +31,8 @@
     "บอล"
   ],
   "Vagabond": [
-    "วากา"
+    "วากา",
+    "วากาบอน"
   ],
   "Neostone Fighter": [
     "กุ๋ย"
@@ -227,5 +228,47 @@
   ],
   "Valkyrja": [
     "วา"
+  ],
+  "Anubis": [
+    "อนุบิส"
+  ],
+  "Dragon": [
+    "มังกร"
+  ],
+  "Monkey King": [
+    "ลิง"
+  ],
+  "Totemist": [
+    "โทเทม"
+  ],
+  "Undine": [
+    "พราย"
+  ],
+  "Griffon": [
+    "กริฟฟ่อน"
+  ],
+  "Pirate Captain": [
+    "สลัด"
+  ],
+  "Martial Artist": [
+    "นารูโตะ"
+  ],
+  "Fairy": [
+    "แฟรี่"
+  ],
+  "Fairy Queen": [
+    "ฟราน"
+  ],
+  "String Master": [
+    "พิณ"
+  ],
+  "Assassin": [
+    "มือสังหาร"
+  ],
+  "Harpy": [
+    "ฮาปี้"
+  ],
+  "Living Armor": [
+    "ค้อน"
   ]
 }
