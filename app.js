@@ -55,7 +55,12 @@
   const NORM = new Map();
   const monMatch = (k, q) => {
     let n = NORM.get(k);
-    if (!n) { const v = MON[k] || {}; n = [monName(k), v.n, v.en, v.fe, USE_FAMILY ? v.f : "", ...(v.alt || [])].filter(Boolean).map(norm); NORM.set(k, n); }
+    if (!n) {
+      const v = MON[k] || {}, elTh = (EL[v.el] || [])[0] || "", elEn = { fire: "fire", water: "water", wind: "wind", light: "light", dark: "dark" }[v.el] || "";
+      // ค้นด้วยชื่อตระกูลได้ด้วย: "เงือก", "เงือกน้ำ", "mermaid", "water mermaid"
+      const fam = [v.f, v.fe, v.f && elTh ? v.f + elTh : "", v.fe && elEn ? elEn + " " + v.fe : "", v.fe && elEn ? v.fe + " " + elEn : ""];
+      n = [monName(k), v.n, v.en, ...fam, ...(v.alt || [])].filter(Boolean).map(norm); NORM.set(k, n);
+    }
     const nq = norm(q);
     return !!nq && n.some((x) => x.includes(nq));
   };
