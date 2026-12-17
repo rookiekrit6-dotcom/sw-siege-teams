@@ -534,3 +534,4 @@ html:not([lang="th"]) .donate-bankwrap .donate-card{margin-top:0}
 .donate-ppbtn{display:block;font-weight:700;padding:10px;border-radius:10px;background:#0070e0;color:#fff;text-decoration:none}
 html[lang="th"] .donate-or-bank{display:none}
 .donate-ppcopy{font:inherit;font-weight:700;width:100%;margin-top:6px;padding:8px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.donate-qr{display:inline-block;border-radius:10px}
