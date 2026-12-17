@@ -55,10 +55,11 @@
   const norm = (x) => String(x || "").toLowerCase().replace(/[\u0E47-\u0E4E\s\-_.()]/g, "").replace(/\u0E35/g, "\u0E34").replace(/\u0E37/g, "\u0E36").replace(/\u0E39/g, "\u0E38").replace(/\u0E43/g, "\u0E44");
   const NORM = new Map();
   let EXQ = null;
+  const rawq = (x) => String(x || "").toLowerCase().replace(/\s+/g, "");
   const EXACTQ = () => {
     if (EXQ) return EXQ;
-    EXQ = new Set();
-    Object.values(NICK).forEach((a) => Array.isArray(a) && a.forEach((x) => { if (x[0] === "=") { x = x.slice(1); EXQ.add(norm(x)); Object.values(EL).forEach((e) => EXQ.add(norm(x + e[0]))); } }));
+    EXQ = new Set(); // เก็บแบบมีวรรณยุกต์ ("แส้" ≠ "แส") จะได้ไม่ไปกินตอนพิมพ์ "แส…ง"
+    Object.values(NICK).forEach((a) => Array.isArray(a) && a.forEach((x) => { if (x[0] === "=") { x = x.slice(1); EXQ.add(rawq(x)); Object.values(EL).forEach((e) => EXQ.add(rawq(x + e[0]))); } }));
     return EXQ;
   };
   const monMatch = (k, q) => {
@@ -76,7 +77,7 @@
     }
     const nq = norm(q);
     if (!nq) return false;
-    if (EXACTQ().has(nq)) return n.ex.has(nq); // พิมพ์ชื่อเล่นแบบตรงทั้งคำ → หาแค่ตัวนั้น ไม่ค้นแบบบางส่วน
+    if (EXACTQ().has(rawq(q))) return n.ex.has(nq); // พิมพ์ชื่อเล่นแบบตรงทั้งคำ → หาแค่ตัวนั้น ไม่ค้นแบบบางส่วน
     return n.some((x) => x.includes(nq));
   };
   const monColor = (k) => (MON[k] && EL[MON[k].el] ? `var(${EL[MON[k].el][1]})` : "var(--line)");
@@ -894,7 +895,7 @@
     try {
       const [monsters, ranked, mu, sg, pt, hist, cb, nk] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/mu.json"), get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get("data/history.json").catch(() => null), get("data/collab.json").catch(() => ({})), get("data/nick.json").catch(() => ({}))]);
       COLLAB = Object.fromEntries(Object.entries(cb || {}).map(([a, b]) => [+a, +b]));
-      NICK = nk || {};
+      NICK = nk || {}; EXQ = null; NORM.clear(); // ล้างแคชค้นหา เผื่อมีคนพิมพ์ก่อนข้อมูลโหลดเสร็จ
       if (pt && pt.m && !(pt.date && (Date.now() - Date.parse(pt.date)) / 864e5 > (pt.days || 75))) PATCH = pt; // ป้ายแพตช์หายเองเมื่อเกินกำหนด
       build(monsters, ranked, mu, sg, hist);
       PLAN = PLAN.filter((id) => BY_ID[id]); renderPlan();
