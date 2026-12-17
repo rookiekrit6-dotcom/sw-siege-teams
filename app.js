@@ -566,11 +566,37 @@
     const nData = all.filter((t) => musFor(t).length).length, nRune = all.filter((t) => musFor(t).some((x) => x.runes)).length;
     const filtered = rows.length !== all.length;
     $("#cnt").textContent = (filtered ? `แสดง ${rows.length} จาก ` : "ทั้งหมด ") + `${all.length} ทีม (บ้าน ${state.base}★) · มีข้อมูล ${nData} ทีม (มีรูน ${nRune})`;
-    $("#list").innerHTML = rows.map(teamHTML).join("") || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น' + (LANG === "th" && state.q ? '<br><a href="guide.html#nick">ดูชื่อเล่นมอนที่พิมพ์ค้นหาได้</a>' : "") + '</div>';
+    LIST_ROWS = rows; LIST_N = Math.min(CHUNK, rows.length);
+    $("#list").innerHTML = rows.slice(0, LIST_N).map(teamHTML).join("") + sentinel() || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น' + (LANG === "th" && state.q ? '<br><a href="guide.html#nick">ดูชื่อเล่นมอนที่พิมพ์ค้นหาได้</a>' : "") + '</div>';
+    watchMore();
     renderChips();
     const done = $("#pickDone");
     done.textContent = `ดูผลลัพธ์ (${rows.length} ทีม)`;
     trackSearch(rows);
+  }
+
+  // วาดการ์ดทีละชุด: ทีแรกแค่ CHUNK ใบ ที่เหลือวาดเพิ่มเมื่อเลื่อนใกล้ท้ายรายการ (สลับแท็บ/กรองแล้วไม่ค้าง)
+  const CHUNK = 30;
+  let LIST_ROWS = [], LIST_N = 0, listIO = null;
+  const sentinel = () => (LIST_N < LIST_ROWS.length ? '<div id="listMore" class="list-more" aria-hidden="true"></div>' : "");
+  function appendMore(upto) {
+    const end = Math.min(LIST_ROWS.length, Math.max(LIST_N + CHUNK, upto || 0));
+    if (end <= LIST_N) return;
+    const html = LIST_ROWS.slice(LIST_N, end).map(teamHTML).join("");
+    LIST_N = end;
+    const s = $("#listMore");
+    if (s) { s.insertAdjacentHTML("beforebegin", html); if (LIST_N >= LIST_ROWS.length) s.remove(); else watchMore(); }
+  }
+  function watchMore() {
+    const s = $("#listMore"); if (!s) return;
+    if (!("IntersectionObserver" in window)) { appendMore(LIST_ROWS.length); return; }
+    if (!listIO) listIO = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) appendMore(); }, { rootMargin: "1500px 0px" });
+    listIO.disconnect(); listIO.observe(s);
+  }
+  // ให้การ์ดทีม id นี้อยู่ในหน้าแล้ว (ใช้ตอนเปิดจากลิงก์แชร์)
+  function ensureRendered(id) {
+    const i = LIST_ROWS.findIndex((t) => t.id === id);
+    if (i >= LIST_N) appendMore(i + 1);
   }
 
   // นับคำค้นเฉพาะคำที่พิมพ์จบแล้ว: ส่งตอนออกจากช่องค้นหา / กด Enter / กดเปิดเด็ค / ปิดหรือสลับแอป / หยุดพิมพ์ 5 วินาที
@@ -645,7 +671,7 @@
   // วาดใหม่เฉพาะการ์ดทีมเดียว ไม่แตะการ์ดอื่น (รูปรูนที่เปิดค้างไว้จะไม่กระพริบ)
   function rerenderTeam(id) {
     const t = BY_ID[id], el = document.getElementById("t-" + id);
-    if (!t || !el) { render(); return; }
+    if (!t || !el) return; // การ์ดยังไม่ได้วาด (อยู่ช่วงล่าง) ไม่ต้องทำอะไร
     const focusedTeam = document.activeElement && document.activeElement.closest && document.activeElement.closest(".team") === el;
     const focusSel = focusedTeam && document.activeElement.dataset.runes ? `[data-runes="${CSS.escape(document.activeElement.dataset.runes)}"]` : "button.head";
     const tpl = document.createElement("template");
@@ -677,6 +703,7 @@
     return [...state.pick, ...pickOrder.filter((k) => co.has(k) && !state.pick.includes(k))];
   }
   function renderPicker() {
+    if ($("#picker").hidden) return; // แผงเลือกไอคอนปิดอยู่ ไม่ต้องวาด (วาดตอนเปิด) ประหยัดตอนสลับแท็บ
     const pq = state.pq, pel = state.pel;
     const list = pickCandidates().filter((k) => state.pick.includes(k) || ((!pq || monMatch(k, pq)) && (!pel || (MON[k] && MON[k].el === pel))));
     $("#pickGrid").innerHTML = list
@@ -740,7 +767,7 @@
     if (!t) return;
     setMode(t.side); resetFilters(); setBase(t.base);
     state.open.add(t.id);
-    render(); renderPicker();
+    render(); renderPicker(); ensureRendered(t.id);
     // เปิดจากลิงก์แล้วลบ #... ออกจากที่อยู่ เพื่อให้กดรีเฟรชแล้วกลับไปหน้าแรกตามปกติ
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     const el = document.getElementById("t-" + id);
@@ -811,7 +838,7 @@
     $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); render(); renderPicker(); }, 120); });
     $("#pq").addEventListener("input", (e) => { state.pq = e.target.value.trim().toLowerCase(); renderPicker(); });
     $("#pickClear").addEventListener("click", () => { state.pick = []; render(); renderPicker(); });
-    const setPicker = (open) => { $("#picker").hidden = !open; $("#pickToggle").setAttribute("aria-expanded", String(open)); };
+    const setPicker = (open) => { $("#picker").hidden = !open; $("#pickToggle").setAttribute("aria-expanded", String(open)); if (open) renderPicker(); };
     $("#pickToggle").addEventListener("click", () => setPicker($("#picker").hidden));
     $("#pickDone").addEventListener("click", () => { setPicker(false); $("#cnt").scrollIntoView({ block: "start", behavior: "smooth" }); });
     $("#pickGrid").addEventListener("click", (e) => {
@@ -838,7 +865,7 @@
         rerenderTeam(r.split(":")[0]); return;
       }
       const mb = e.target.closest("button[data-more]");
-      if (mb) { state.more.add(mb.dataset.more); render(); return; }
+      if (mb) { state.more.add(mb.dataset.more); rerenderTeam(mb.dataset.more); return; }
       const sb = e.target.closest("button[data-share]");
       if (sb) { share(sb.dataset.share); return; }
       const hb = e.target.closest("button[data-team]");

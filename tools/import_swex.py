@@ -137,13 +137,13 @@ def add_monster(mid, mons, dry):
     name = th.get(str(mid)) or r[3]
     key = name if name not in mons else f"{name} ({ELEM.get(r[4], r[4])})"
     n = 1 + max([int(re.sub(r"\D", "", os.path.basename(v["img"])) or 0) for v in mons.values() if os.path.basename(v["img"]).startswith("a")] or [0])
-    img = f"img/mon/a{n:03d}.jpg"
+    img = f"img/mon/a{n:03d}.webp"
     if not dry:
         tmp = os.path.join(ROOT, ".icon.png")
         if subprocess.run(["curl", "-sf", "-o", tmp, ICON_URL.format(r[1])]).returncode == 0:
             from PIL import Image
             im = Image.open(tmp).convert("RGBA"); bg = Image.new("RGB", im.size, (40, 40, 48)); bg.paste(im, mask=im.split()[3])
-            bg.resize((96, 96), Image.LANCZOS).save(os.path.join(ROOT, img), quality=86); os.remove(tmp)
+            bg.resize((96, 96), Image.LANCZOS).save(os.path.join(ROOT, img), "WEBP", quality=82, method=6); os.remove(tmp)
     mons[key] = {"n": key, "el": ELEM.get(r[4], "light"), "img": img, "id": mid, "en": r[3], "s": r[2]}
     if str(mid) not in th:
         mons[key]["th_pending"] = True

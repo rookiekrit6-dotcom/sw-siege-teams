@@ -48,7 +48,7 @@ def new_mon(a):
         i += 1
     fid = f"{prefix}{i:03d}"
     box = tuple(int(v) for v in a.box.split(","))
-    fn = f"img/mon/{fid}.jpg"
+    fn = f"img/mon/{fid}.webp"
     save_jpeg(crop(Image.open(a.src), box), os.path.join(ROOT, fn), width=104, quality=82)
     key = fid if a.new_mon == "?" else a.new_mon
     mons[key] = {"n": a.new_mon, "el": a.el, "img": fn}
@@ -75,7 +75,7 @@ def add(a):
         sys.exit("--spd ต้องมี 3 ค่า")
     runes = []
     for i, (mon, src, sp) in enumerate(zip(atk, a.runes, spd), 1):
-        fn = f"img/runes/{mid}-{i}.jpg"
+        fn = f"img/runes/{mid}-{i}.webp"
         save_jpeg(crop(Image.open(src), RUNE_PANEL), os.path.join(ROOT, fn), width=720, quality=74)
         runes.append({"m": mon, "img": fn, "spd": sp})
     today = datetime.date.today().isoformat()

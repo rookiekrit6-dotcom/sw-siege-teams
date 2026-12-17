@@ -539,3 +539,4 @@ html[lang="th"] .donate-or-bank{display:none}
 /* กันหน้ากระตุกตอนโหลด (CLS): จองที่ไว้ก่อนข้อมูลมา */
 #updated.ph{visibility:hidden}
 #list.loading{min-height:150vh}
+.list-more{height:1px}

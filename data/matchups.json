@@ -18,17 +18,17 @@
    "runes": [
     {
      "m": "วีรัด",
-     "img": "img/runes/m1-1.jpg",
+     "img": "img/runes/m1-1.webp",
      "spd": 184
     },
     {
      "m": "ไฮอาเนส",
-     "img": "img/runes/m1-2.jpg",
+     "img": "img/runes/m1-2.webp",
      "spd": 177
     },
     {
      "m": "โฮมุนคูลัส (สนับสนุน)",
-     "img": "img/runes/m1-3.jpg",
+     "img": "img/runes/m1-3.webp",
      "spd": 180
     }
    ],
@@ -52,17 +52,17 @@
    "runes": [
     {
      "m": "แฟรน",
-     "img": "img/runes/m2-1.jpg",
+     "img": "img/runes/m2-1.webp",
      "spd": 209
     },
     {
      "m": "ชิลลิ่ง",
-     "img": "img/runes/m2-2.jpg",
+     "img": "img/runes/m2-2.webp",
      "spd": 214
     },
     {
      "m": "เอลชาเรียน",
-     "img": "img/runes/m2-3.jpg",
+     "img": "img/runes/m2-3.webp",
      "spd": 178
     }
    ],
@@ -86,17 +86,17 @@
    "runes": [
     {
      "m": "มิฮยาง",
-     "img": "img/runes/m3-1.jpg",
+     "img": "img/runes/m3-1.webp",
      "spd": 180
     },
     {
      "m": "โดว่า",
-     "img": "img/runes/m3-2.jpg",
+     "img": "img/runes/m3-2.webp",
      "spd": 220
     },
     {
      "m": "ราคิ",
-     "img": "img/runes/m3-3.jpg",
+     "img": "img/runes/m3-3.webp",
      "spd": 27
     }
    ],
@@ -122,17 +122,17 @@
    "runes": [
     {
      "m": "มิฮยาง",
-     "img": "img/runes/m4-1.jpg",
+     "img": "img/runes/m4-1.webp",
      "spd": 173
     },
     {
      "m": "ชิลลิ่ง",
-     "img": "img/runes/m4-2.jpg",
+     "img": "img/runes/m4-2.webp",
      "spd": 194
     },
     {
      "m": "ชูมาร์",
-     "img": "img/runes/m4-3.jpg",
+     "img": "img/runes/m4-3.webp",
      "spd": 158
     }
    ]
@@ -156,17 +156,17 @@
    "runes": [
     {
      "m": "แทรคเตอร์",
-     "img": "img/runes/m5-1.jpg",
+     "img": "img/runes/m5-1.webp",
      "spd": 166
     },
     {
      "m": "คาคิ",
-     "img": "img/runes/m5-2.jpg",
+     "img": "img/runes/m5-2.webp",
      "spd": 143
     },
     {
      "m": "รามากอส",
-     "img": "img/runes/m5-3.jpg",
+     "img": "img/runes/m5-3.webp",
      "spd": 126
     }
    ]
@@ -190,17 +190,17 @@
    "runes": [
     {
      "m": "รามาฮาน",
-     "img": "img/runes/m6-1.jpg",
+     "img": "img/runes/m6-1.webp",
      "spd": 55
     },
     {
      "m": "อิมเซตี้",
-     "img": "img/runes/m6-2.jpg",
+     "img": "img/runes/m6-2.webp",
      "spd": 203
     },
     {
      "m": "คอปเปอร์",
-     "img": "img/runes/m6-3.jpg",
+     "img": "img/runes/m6-3.webp",
      "spd": 61
     }
    ]
@@ -224,17 +224,17 @@
    "runes": [
     {
      "m": "มิฮยาง",
-     "img": "img/runes/m7-1.jpg",
+     "img": "img/runes/m7-1.webp",
      "spd": 177
     },
     {
      "m": "ดราโก",
-     "img": "img/runes/m7-2.jpg",
+     "img": "img/runes/m7-2.webp",
      "spd": 229
     },
     {
      "m": "เทอซาร์",
-     "img": "img/runes/m7-3.jpg",
+     "img": "img/runes/m7-3.webp",
      "spd": 207
     }
    ]
@@ -258,17 +258,17 @@
    "runes": [
     {
      "m": "ซูซาโน่",
-     "img": "img/runes/m8-1.jpg",
+     "img": "img/runes/m8-1.webp",
      "spd": 211
     },
     {
      "m": "ชิลลิ่ง",
-     "img": "img/runes/m8-2.jpg",
+     "img": "img/runes/m8-2.webp",
      "spd": 224
     },
     {
      "m": "ทาร์ค",
-     "img": "img/runes/m8-3.jpg",
+     "img": "img/runes/m8-3.webp",
      "spd": 209
     }
    ]
@@ -292,17 +292,17 @@
    "runes": [
     {
      "m": "แคลร์",
-     "img": "img/runes/m9-1.jpg",
+     "img": "img/runes/m9-1.webp",
      "spd": 152
     },
     {
      "m": "พราลีน",
-     "img": "img/runes/m9-2.jpg",
+     "img": "img/runes/m9-2.webp",
      "spd": 203
     },
     {
      "m": "ฟรีเรน",
-     "img": "img/runes/m9-3.jpg",
+     "img": "img/runes/m9-3.webp",
      "spd": 154
     }
    ]
@@ -326,17 +326,17 @@
    "runes": [
     {
      "m": "ทัลค์",
-     "img": "img/runes/m10-1.jpg",
+     "img": "img/runes/m10-1.webp",
      "spd": 73
     },
     {
      "m": "คอปเปอร์",
-     "img": "img/runes/m10-2.jpg",
+     "img": "img/runes/m10-2.webp",
      "spd": 45
     },
     {
      "m": "อิมเซตี้",
-     "img": "img/runes/m10-3.jpg",
+     "img": "img/runes/m10-3.webp",
      "spd": 228
     }
    ],
@@ -362,17 +362,17 @@
    "runes": [
     {
      "m": "มอลลี่",
-     "img": "img/runes/m11-1.jpg",
+     "img": "img/runes/m11-1.webp",
      "spd": 168
     },
     {
      "m": "ซิน",
-     "img": "img/runes/m11-2.jpg",
+     "img": "img/runes/m11-2.webp",
      "spd": 143
     },
     {
      "m": "วินดี้",
-     "img": "img/runes/m11-3.jpg",
+     "img": "img/runes/m11-3.webp",
      "spd": 214
     }
    ],
@@ -398,17 +398,17 @@
    "runes": [
     {
      "m": "โมโม",
-     "img": "img/runes/m12-1.jpg",
+     "img": "img/runes/m12-1.webp",
      "spd": 67
     },
     {
      "m": "รามากอส",
-     "img": "img/runes/m12-2.jpg",
+     "img": "img/runes/m12-2.webp",
      "spd": 148
     },
     {
      "m": "ทิลาช่า",
-     "img": "img/runes/m12-3.jpg",
+     "img": "img/runes/m12-3.webp",
      "spd": 227
     }
    ]
@@ -432,17 +432,17 @@
    "runes": [
     {
      "m": "คาลี",
-     "img": "img/runes/m13-1.jpg",
+     "img": "img/runes/m13-1.webp",
      "spd": 113
     },
     {
      "m": "นีน่า วิลเลียมส์",
-     "img": "img/runes/m13-2.jpg",
+     "img": "img/runes/m13-2.webp",
      "spd": 125
     },
     {
      "m": "พราลีน",
-     "img": "img/runes/m13-3.jpg",
+     "img": "img/runes/m13-3.webp",
      "spd": 228
     }
    ]
@@ -466,17 +466,17 @@
    "runes": [
     {
      "m": "แฟรน",
-     "img": "img/runes/m14-1.jpg",
+     "img": "img/runes/m14-1.webp",
      "spd": 222
     },
     {
      "m": "ชิลลิ่ง",
-     "img": "img/runes/m14-2.jpg",
+     "img": "img/runes/m14-2.webp",
      "spd": 223
     },
     {
      "m": "เอลชาเรียน",
-     "img": "img/runes/m14-3.jpg",
+     "img": "img/runes/m14-3.webp",
      "spd": 190
     }
    ]
@@ -500,17 +500,17 @@
    "runes": [
     {
      "m": "มิฮยาง",
-     "img": "img/runes/m15-1.jpg",
+     "img": "img/runes/m15-1.webp",
      "spd": 201
     },
     {
      "m": "เทออน",
-     "img": "img/runes/m15-2.jpg",
+     "img": "img/runes/m15-2.webp",
      "spd": 210
     },
     {
      "m": "ราคิ",
-     "img": "img/runes/m15-3.jpg",
+     "img": "img/runes/m15-3.webp",
      "spd": 18
     }
    ]
@@ -534,17 +534,17 @@
    "runes": [
     {
      "m": "มิฮยาง",
-     "img": "img/runes/m16-1.jpg",
+     "img": "img/runes/m16-1.webp",
      "spd": 195
     },
     {
      "m": "ริกนาร์",
-     "img": "img/runes/m16-2.jpg",
+     "img": "img/runes/m16-2.webp",
      "spd": 200
     },
     {
      "m": "อาเดรียนา",
-     "img": "img/runes/m16-3.jpg",
+     "img": "img/runes/m16-3.webp",
      "spd": 216
     }
    ]
@@ -568,17 +568,17 @@
    "runes": [
     {
      "m": "มิฮยาง",
-     "img": "img/runes/m17-1.jpg",
+     "img": "img/runes/m17-1.webp",
      "spd": 200
     },
     {
      "m": "ชิลลิ่ง",
-     "img": "img/runes/m17-2.jpg",
+     "img": "img/runes/m17-2.webp",
      "spd": 204
     },
     {
      "m": "เยจีและซับซารี",
-     "img": "img/runes/m17-3.jpg",
+     "img": "img/runes/m17-3.webp",
      "spd": 204
     }
    ],
@@ -604,17 +604,17 @@
    "runes": [
     {
      "m": "เวโรมอส",
-     "img": "img/runes/m18-1.jpg",
+     "img": "img/runes/m18-1.webp",
      "spd": 186
     },
     {
      "m": "ราคูนี่",
-     "img": "img/runes/m18-2.jpg",
+     "img": "img/runes/m18-2.webp",
      "spd": 208
     },
     {
      "m": "ทัลค์",
-     "img": "img/runes/m18-3.jpg",
+     "img": "img/runes/m18-3.webp",
      "spd": 153
     }
    ]
@@ -638,17 +638,17 @@
    "runes": [
     {
      "m": "เยนเนเฟอร์",
-     "img": "img/runes/m19-1.jpg",
+     "img": "img/runes/m19-1.webp",
      "spd": 167
     },
     {
      "m": "ไลล่า",
-     "img": "img/runes/m19-2.jpg",
+     "img": "img/runes/m19-2.webp",
      "spd": 174
     },
     {
      "m": "เบร",
-     "img": "img/runes/m19-3.jpg",
+     "img": "img/runes/m19-3.webp",
      "spd": 169
     }
    ]
@@ -672,17 +672,17 @@
    "runes": [
     {
      "m": "โอโรชิ",
-     "img": "img/runes/m20-1.jpg",
+     "img": "img/runes/m20-1.webp",
      "spd": 175
     },
     {
      "m": "เบอร์นาร์ด",
-     "img": "img/runes/m20-2.jpg",
+     "img": "img/runes/m20-2.webp",
      "spd": 211
     },
     {
      "m": "เซเรน",
-     "img": "img/runes/m20-3.jpg",
+     "img": "img/runes/m20-3.webp",
      "spd": 174
     }
    ],
@@ -708,17 +708,17 @@
    "runes": [
     {
      "m": "เถียนชิน",
-     "img": "img/runes/m21-1.jpg",
+     "img": "img/runes/m21-1.webp",
      "spd": 18
     },
     {
      "m": "ราอ็อค",
-     "img": "img/runes/m21-2.jpg",
+     "img": "img/runes/m21-2.webp",
      "spd": 190
     },
     {
      "m": "ชิลลิ่ง",
-     "img": "img/runes/m21-3.jpg",
+     "img": "img/runes/m21-3.webp",
      "spd": 194
     }
    ],
@@ -744,17 +744,17 @@
    "runes": [
     {
      "m": "จูลทัน",
-     "img": "img/runes/m22-1.jpg",
+     "img": "img/runes/m22-1.webp",
      "spd": 106
     },
     {
      "m": "ราคูนี่",
-     "img": "img/runes/m22-2.jpg",
+     "img": "img/runes/m22-2.webp",
      "spd": 151
     },
     {
      "m": "วินดี้",
-     "img": "img/runes/m22-3.jpg",
+     "img": "img/runes/m22-3.webp",
      "spd": 106
     }
    ],
@@ -780,17 +780,17 @@
    "runes": [
     {
      "m": "มิฮยาง",
-     "img": "img/runes/m23-1.jpg",
+     "img": "img/runes/m23-1.webp",
      "spd": 191
     },
     {
      "m": "คาลี",
-     "img": "img/runes/m23-2.jpg",
+     "img": "img/runes/m23-2.webp",
      "spd": 199
     },
     {
      "m": "ซงซอล",
-     "img": "img/runes/m23-3.jpg",
+     "img": "img/runes/m23-3.webp",
      "spd": 209
     }
    ]
@@ -1579,17 +1579,17 @@
    "runes": [
     {
      "m": "เบ็ตต้า",
-     "img": "img/runes/m26-1.jpg",
+     "img": "img/runes/m26-1.webp",
      "spd": 170
     },
     {
      "m": "เทรียน่า",
-     "img": "img/runes/m26-2.jpg",
+     "img": "img/runes/m26-2.webp",
      "spd": 157
     },
     {
      "m": "คินคิ",
-     "img": "img/runes/m26-3.jpg",
+     "img": "img/runes/m26-3.webp",
      "spd": 120
     }
    ],
@@ -1672,17 +1672,17 @@
    "runes": [
     {
      "m": "มอร์ริส",
-     "img": "img/runes/m27-1.jpg",
+     "img": "img/runes/m27-1.webp",
      "spd": 189
     },
     {
      "m": "ชูมาร์",
-     "img": "img/runes/m27-2.jpg",
+     "img": "img/runes/m27-2.webp",
      "spd": 187
     },
     {
      "m": "เร็กซ์",
-     "img": "img/runes/m27-3.jpg",
+     "img": "img/runes/m27-3.webp",
      "spd": 227
     }
    ],
@@ -1761,17 +1761,17 @@
    "runes": [
     {
      "m": "เทรียน่า",
-     "img": "img/runes/m28-1.jpg",
+     "img": "img/runes/m28-1.webp",
      "spd": 184
     },
     {
      "m": "ไบรแอนด์",
-     "img": "img/runes/m28-2.jpg",
+     "img": "img/runes/m28-2.webp",
      "spd": 111
     },
     {
      "m": "รอยด์",
-     "img": "img/runes/m28-3.jpg",
+     "img": "img/runes/m28-3.webp",
      "spd": 164
     }
    ],
@@ -1850,17 +1850,17 @@
    "runes": [
     {
      "m": "โดรแกน",
-     "img": "img/runes/m29-1.jpg",
+     "img": "img/runes/m29-1.webp",
      "spd": 58
     },
     {
      "m": "ซามาธี",
-     "img": "img/runes/m29-2.jpg",
+     "img": "img/runes/m29-2.webp",
      "spd": 59
     },
     {
      "m": "คามิลล่า",
-     "img": "img/runes/m29-3.jpg",
+     "img": "img/runes/m29-3.webp",
      "spd": 122
     }
    ],
@@ -1925,17 +1925,17 @@
    "runes": [
     {
      "m": "เฟิงเยี่ยน",
-     "img": "img/runes/m30-1.jpg",
+     "img": "img/runes/m30-1.webp",
      "spd": 82
     },
     {
      "m": "ลีโอ",
-     "img": "img/runes/m30-2.jpg",
+     "img": "img/runes/m30-2.webp",
      "spd": 0
     },
     {
      "m": "เตตร้า",
-     "img": "img/runes/m30-3.jpg",
+     "img": "img/runes/m30-3.webp",
      "spd": 85
     }
    ],
@@ -1960,17 +1960,17 @@
    "runes": [
     {
      "m": "มิฮยาง",
-     "img": "img/runes/m31-1.jpg",
+     "img": "img/runes/m31-1.webp",
      "spd": 183
     },
     {
      "m": "อาเดรียนา",
-     "img": "img/runes/m31-2.jpg",
+     "img": "img/runes/m31-2.webp",
      "spd": 221
     },
     {
      "m": "ซีรี (น้ำ)",
-     "img": "img/runes/m31-3.jpg",
+     "img": "img/runes/m31-3.webp",
      "spd": 208
     }
    ],
@@ -1997,21 +1997,21 @@
    "runes": [
     {
      "m": "ไฮอาเนส",
-     "img": "img/runes/m32-1.jpg",
+     "img": "img/runes/m32-1.webp",
      "spd": 174,
      "w": 1070,
      "h": 372
     },
     {
      "m": "วีรัด",
-     "img": "img/runes/m32-2.jpg",
+     "img": "img/runes/m32-2.webp",
      "spd": 172,
      "w": 1070,
      "h": 372
     },
     {
      "m": "โฮมุนคูลัส (สนับสนุน)",
-     "img": "img/runes/m32-3.jpg",
+     "img": "img/runes/m32-3.webp",
      "spd": 176,
      "w": 1070,
      "h": 372
@@ -2040,21 +2040,21 @@
    "runes": [
     {
      "m": "มิฮยาง",
-     "img": "img/runes/m33-1.jpg",
+     "img": "img/runes/m33-1.webp",
      "spd": 201,
      "w": 1070,
      "h": 372
     },
     {
      "m": "ซีรี (น้ำ)",
-     "img": "img/runes/m33-2.jpg",
+     "img": "img/runes/m33-2.webp",
      "spd": 206,
      "w": 1070,
      "h": 372
     },
     {
      "m": "อาเดรียนา",
-     "img": "img/runes/m33-3.jpg",
+     "img": "img/runes/m33-3.webp",
      "spd": 225,
      "w": 1070,
      "h": 372
@@ -2083,21 +2083,21 @@
    "runes": [
     {
      "m": "บยองชอล",
-     "img": "img/runes/m34-1.jpg",
+     "img": "img/runes/m34-1.webp",
      "spd": 137,
      "w": 1070,
      "h": 372
     },
     {
      "m": "ชาฮัต",
-     "img": "img/runes/m34-2.jpg",
+     "img": "img/runes/m34-2.webp",
      "spd": 116,
      "w": 1070,
      "h": 372
     },
     {
      "m": "แองเจล่า",
-     "img": "img/runes/m34-3.jpg",
+     "img": "img/runes/m34-3.webp",
      "spd": 172,
      "w": 1070,
      "h": 372
@@ -2126,21 +2126,21 @@
    "runes": [
     {
      "m": "มิฮยาง",
-     "img": "img/runes/m35-1.jpg",
+     "img": "img/runes/m35-1.webp",
      "spd": 193,
      "w": 1070,
      "h": 372
     },
     {
      "m": "ชิลลิ่ง",
-     "img": "img/runes/m35-2.jpg",
+     "img": "img/runes/m35-2.webp",
      "spd": 212,
      "w": 1070,
      "h": 372
     },
     {
      "m": "มอร์ค",
-     "img": "img/runes/m35-3.jpg",
+     "img": "img/runes/m35-3.webp",
      "spd": 212,
      "w": 1070,
      "h": 372
@@ -2169,21 +2169,21 @@
    "runes": [
     {
      "m": "เตตร้า",
-     "img": "img/runes/m36-1.jpg",
+     "img": "img/runes/m36-1.webp",
      "spd": 172,
      "w": 1070,
      "h": 372
     },
     {
      "m": "คินคิ",
-     "img": "img/runes/m36-2.jpg",
+     "img": "img/runes/m36-2.webp",
      "spd": 132,
      "w": 1070,
      "h": 372
     },
     {
      "m": "จูลทัน",
-     "img": "img/runes/m36-3.jpg",
+     "img": "img/runes/m36-3.webp",
      "spd": 66,
      "w": 1070,
      "h": 372
@@ -2212,21 +2212,21 @@
    "runes": [
     {
      "m": "เห้งเจีย",
-     "img": "img/runes/m37-1.jpg",
+     "img": "img/runes/m37-1.webp",
      "spd": 102,
      "w": 1070,
      "h": 372
     },
     {
      "m": "แฮกัง",
-     "img": "img/runes/m37-2.jpg",
+     "img": "img/runes/m37-2.webp",
      "spd": 159,
      "w": 1070,
      "h": 372
     },
     {
      "m": "ไรลีย์",
-     "img": "img/runes/m37-3.jpg",
+     "img": "img/runes/m37-3.webp",
      "spd": 172,
      "w": 1070,
      "h": 372
@@ -2255,21 +2255,21 @@
    "runes": [
     {
      "m": "เอเรียล",
-     "img": "img/runes/m38-1.jpg",
+     "img": "img/runes/m38-1.webp",
      "spd": 166,
      "w": 1070,
      "h": 372
     },
     {
      "m": "เบลิอัล",
-     "img": "img/runes/m38-2.jpg",
+     "img": "img/runes/m38-2.webp",
      "spd": 84,
      "w": 1070,
      "h": 372
     },
     {
      "m": "คามิลล่า",
-     "img": "img/runes/m38-3.jpg",
+     "img": "img/runes/m38-3.webp",
      "spd": 139,
      "w": 1070,
      "h": 372
@@ -2298,21 +2298,21 @@
    "runes": [
     {
      "m": "จูโน่",
-     "img": "img/runes/m39-1.jpg",
+     "img": "img/runes/m39-1.webp",
      "spd": 175,
      "w": 1070,
      "h": 372
     },
     {
      "m": "ลูเซีย",
-     "img": "img/runes/m39-2.jpg",
+     "img": "img/runes/m39-2.webp",
      "spd": 130,
      "w": 1070,
      "h": 372
     },
     {
      "m": "คุกิซากิ โนบาระ",
-     "img": "img/runes/m39-3.jpg",
+     "img": "img/runes/m39-3.webp",
      "spd": 158,
      "w": 1070,
      "h": 372
@@ -2341,21 +2341,21 @@
    "runes": [
     {
      "m": "เฟิงเยี่ยน",
-     "img": "img/runes/m40-1.jpg",
+     "img": "img/runes/m40-1.webp",
      "spd": 126,
      "w": 1070,
      "h": 372
     },
     {
      "m": "อาลียาห์",
-     "img": "img/runes/m40-2.jpg",
+     "img": "img/runes/m40-2.webp",
      "spd": 172,
      "w": 1070,
      "h": 372
     },
     {
      "m": "เวล่าจูเอล",
-     "img": "img/runes/m40-3.jpg",
+     "img": "img/runes/m40-3.webp",
      "spd": 141,
      "w": 1070,
      "h": 372
@@ -2384,21 +2384,21 @@
    "runes": [
     {
      "m": "โบลเวิร์ค",
-     "img": "img/runes/m41-1.jpg",
+     "img": "img/runes/m41-1.webp",
      "spd": 115,
      "w": 1070,
      "h": 372
     },
     {
      "m": "มั่วหลง",
-     "img": "img/runes/m41-2.jpg",
+     "img": "img/runes/m41-2.webp",
      "spd": 108,
      "w": 1070,
      "h": 372
     },
     {
      "m": "ไรลีย์",
-     "img": "img/runes/m41-3.jpg",
+     "img": "img/runes/m41-3.webp",
      "spd": 172,
      "w": 1070,
      "h": 372

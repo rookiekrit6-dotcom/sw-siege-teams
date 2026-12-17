@@ -45,4 +45,7 @@ def save_jpeg(img, path, width=None, quality=78):
     img = img.convert("RGB")
     if width and img.width > width:
         img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
-    img.save(path, "JPEG", quality=quality, optimize=True, progressive=True)
+    if path.lower().endswith(".webp"):  # รูปในเว็บใช้ webp (เล็กกว่า jpg ราวครึ่ง)
+        img.save(path, "WEBP", quality=quality, method=6)
+    else:
+        img.save(path, "JPEG", quality=quality, optimize=True, progressive=True)

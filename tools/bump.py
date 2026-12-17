@@ -13,5 +13,8 @@ for name in ("index.html", "guide.html", "games.html"):
 json.dump({"v": v}, open(os.path.join(ROOT, "version.json"), "w"))
 print("version", v)
 
+# ไอคอนที่ยังเป็นลิงก์ภายนอก → เก็บในเว็บเป็น webp
+subprocess.run([sys.executable, os.path.join(ROOT, "tools", "localize_icons.py")])
+
 # สร้าง data/mu.json + data/rs.json ใหม่ทุกครั้ง (หน้าเว็บโหลดไฟล์นี้แทน matchups.json)
 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_data.py")], check=True)
