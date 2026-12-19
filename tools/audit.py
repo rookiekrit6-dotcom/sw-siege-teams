@@ -124,6 +124,19 @@ async def run(url):
                     await pg.click(".opt >> nth=0")
                 await pg.click("#next")
         print("  มินิเกม 2 เกม เล่นเกมละ 10 ข้อ", flush=True)
+        # หน้า ศึกกิลด์ข้ามพิภพ: เปิดได้ มีการ์ด ไม่มีปุ่มบ้าน ทุกแท็บใช้ได้ ไม่มีคำว่า บ้าน X★ / undefined / NaN หลุด
+        await pg.goto(url + "/wgb.html?audit=1")
+        await pg.wait_for_selector("#list .head", timeout=20000)
+        n_w = await pg.locator("#list .head").count()
+        if n_w < 50: probs.append(f"wgb: การ์ดน้อยผิดปกติ ({n_w})")
+        if await pg.locator("#baseSeg").count(): probs.append("wgb: ยังมีปุ่มบ้าน 4★/5★")
+        for m in ("def", "atk", "stats"):
+            await pg.click(f"#tabs [data-m={m}]"); await pg.wait_for_timeout(400)
+            if m != "stats":
+                await pg.click("#list .head >> nth=0"); await pg.wait_for_timeout(300)
+            txt = await pg.inner_text("main")
+            if _re.search(r"บ้าน \d★|undefined|NaN", txt): probs.append(f"wgb {m}: มีข้อความไม่ควรมี (บ้าน★/undefined/NaN)")
+        print(f"  หน้าข้ามพิภพ การ์ด {n_w} · 3 แท็บ", flush=True)
         if errs: probs += [f"error ในหน้า: {e}" for e in errs[:5]]
         await b.close()
     return probs

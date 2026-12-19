@@ -8,7 +8,8 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const state = { mode: "def", q: "", el: "", data: "", base: (() => { try { return localStorage.getItem("base.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })(), season: "", pick: [], pq: "", pel: "", open: new Set(), runesOpen: new Set(), more: new Set() };
+  const WGB = window.SITE === "wgb"; // หน้า ศึกกิลด์ข้ามพิภพ (wgb.html) ใช้โค้ดชุดเดียวกัน แต่อ่านข้อมูลจาก data/wgb/ และไม่มีแยกบ้าน
+  const state = { mode: "def", q: "", el: "", data: "", base: (() => { if (WGB) return "5"; try { return localStorage.getItem("base.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })(), season: "", pick: [], pq: "", pel: "", open: new Set(), runesOpen: new Set(), more: new Set() };
   let MON = {}, TEAMS = { def: [], atk: [] }, BY_ID = {}, UPDATED = "", SEASONS = [], MUS = [];
   // สกินคอลแลบ = มอนต้นฉบับ SW (สกิลชุดเดียวกัน ข้อมูลจาก SWARFARM skill_group) → รวมสถิติเป็นตัวเดียว แสดงชื่อต้นฉบับ
   // ตระกูลคอลแลบ → ตระกูลต้นฉบับ (เลขตระกูล = id ÷ 100 ปัดลง, ธาตุเดียวกัน)
@@ -133,6 +134,7 @@
   // นับสถิติการใช้ (ไม่เก็บตัวตน) → Worker siege-count (tools/count-worker.js) · นับซ้ำคีย์เดิมไม่ได้ในการเปิดหน้าเว็บครั้งเดียว
   const COUNT_URL = "https://siege-count.rookiekrit6.workers.dev/hit", counted = new Set();
   function track(path, title) {
+    if (WGB) { path = path.replace(/^[^/]+/, (c) => c + "(ข้ามพิภพ)"); if (title) title = "ข้ามพิภพ · " + title; }
     try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path.slice(0, 200), title: title || path, event: true }); } catch (e) {}
     try {
       if (counted.has(path) || location.protocol !== "https:") return;
@@ -154,7 +156,7 @@
   let PATCH = { label: "", m: {} }; // มอนที่โดนบัพ/เนิฟในแพตช์ล่าสุด (data/patch.json)
   const PICON = { nerf: "⬇", buff: "⬆", mix: "↕" };
   /* ---------- แผนตี (ร่างให้แอดมินคัดลอกไปวางในไลน์ ปักธงในเกมเอง) ---------- */
-  const PLAN_KEY = "plan.v1";
+  const PLAN_KEY = WGB ? "plan.wgb.v1" : "plan.v1";
   let PLAN = []; try { PLAN = JSON.parse(localStorage.getItem(PLAN_KEY) || "[]"); } catch (e) {}
   const savePlan = () => { try { localStorage.setItem(PLAN_KEY, JSON.stringify(PLAN)); } catch (e) {} renderPlan(); };
   const planBtn = (t) => `<button type="button" class="link-btn" data-plan="${esc(t.id)}">${PLAN.includes(t.id) ? "✓ อยู่ในแผนตี" : "📋 ใส่แผนตี"}</button>`;
@@ -165,15 +167,15 @@
     return [...g.values()].sort((a, b) => (ownsAll(b.atk) - ownsAll(a.atk)) || b.n - a.n || b.last.localeCompare(a.last)).slice(0, 2);
   }
   function planText() {
-    const lines = [`📋 แผนตีสงคราม (${new Date().toLocaleDateString(EN_UI ? "en-US" : "th-TH", { day: "numeric", month: "short" })})`];
+    const lines = [`📋 ${WGB ? "แผนตีศึกกิลด์ข้ามพิภพ" : "แผนตีสงคราม"} (${new Date().toLocaleDateString(EN_UI ? "en-US" : "th-TH", { day: "numeric", month: "short" })})`];
     PLAN.forEach((id, i) => {
       const t = BY_ID[id]; if (!t) return;
-      lines.push("", `${i + 1}) เด็ค ${t.m.map(monName).join(" / ")} [บ้าน ${t.base}★]`);
+      lines.push("", `${i + 1}) เด็ค ${t.m.map(monName).join(" / ")}${WGB ? "" : ` [บ้าน ${t.base}★]`}`);
       const bc = bestCounters(t);
       if (!bc.length) lines.push("   ยังไม่มีทีมแก้ในเว็บ");
       bc.forEach((c) => lines.push(`   ⚔️ ${c.atk.map((k, j) => { const r = (c.spd || []).find((x) => x.m === k); return monName(k) + (r && r.spd != null ? ` +${r.spd}` : ""); }).join(" / ")}${c.n > 1 ? ` (ชนะ ${c.n})` : ""}`));
     });
-    lines.push("", "รายละเอียดรูน: " + location.origin + location.pathname);
+    lines.push("", (WGB ? "ดูทีมแก้: " : "รายละเอียดรูน: ") + location.origin + location.pathname);
     if (EN_UI && window.I18N) return lines.map((l) => window.I18N.t(l)).join("\n");
     return lines.join("\n");
   }
@@ -319,6 +321,7 @@
     const byId = build.byId; // id คอลแลบชี้ไปมอนต้นฉบับแล้ว
     const rows = ((hist && hist.rows) || []).map((r) => ({ date: r[0], round: r[1], base: r[2] === "4" ? "4" : "5", atk: r[3].map((i) => byId[i]), def: r[4].map((i) => byId[i]), di: r[4], win: r[5] }))
       .filter((r) => r.atk.every(Boolean) && r.def.every(Boolean));
+    build.nRows = rows.length;
     const lastDay = rows.reduce((d, r) => (r.date > d ? r.date : d), "");
     const cut = lastDay ? new Date(Date.parse(lastDay) - RECENT_DAYS * 864e5).toISOString().slice(0, 10) : "";
     const rounds = [...new Set(rows.map((r) => r.round))].sort((a, b) => a - b), rNow = rounds[rounds.length - 1], rPrev = rounds[rounds.length - 2];
@@ -466,7 +469,7 @@
     return `<div class="mu${x.runes ? "" : " nr"}">
       <div class="mu-top"><div class="mons">${icons}</div>
         <div class="mu-meta">${x.atk.length < 3 ? `<span class="two">ใช้ ${x.atk.length} ตัว</span>` : ""}${mine}${patchTag(x.atk)}${x.season ? `<span class="season">${esc(x.season)}</span>` : ""}${x.date ? `<span>ตีเมื่อ ${esc(thDate(x.date))}</span>` : ""}${isOld(x.date) ? OLD_TAG : ""}${isNew(x.added) && !isOld(x.date) ? '<span class="new">ใหม่</span>' : ""}
-          ${x.n ? rateTag("ชนะ", x.w, x.n, "wl") : ""}${x.runes ? `<button type="button" class="run-btn" data-runes="${esc(rid)}" aria-expanded="${open}">${open ? "ซ่อนรูน" : "ดูรูนทีมตี"}</button>` : '<span class="norune">ยังไม่มีรูน</span>'}</div></div>
+          ${x.n ? rateTag("ชนะ", x.w, x.n, "wl") : ""}${x.runes ? `<button type="button" class="run-btn" data-runes="${esc(rid)}" aria-expanded="${open}">${open ? "ซ่อนรูน" : "ดูรูนทีมตี"}</button>` : WGB ? "" : '<span class="norune">ยังไม่มีรูน</span>'}</div></div>
       ${atkSpd}${mySpd}${g}${x.note ? `<div class="mu-line note-line">💬 ${esc(x.note)}</div>` : ""}
       ${runes}</div>`;
   }
@@ -548,7 +551,7 @@
     let h = "";
     // มาแรง = เจอรอบล่าสุดมากกว่ารอบก่อน → เปลี่ยนไอคอน 👀 เป็น 🔥 ในป้ายเดิม (ไม่เพิ่มป้าย ไม่รก)
     const eye = t.hot ? '<span class="tag seen hot" title="มาแรง: รอบล่าสุดเจอมากกว่ารอบก่อน">🔥 ' : '<span class="tag seen">👀 ';
-    if (t.hit >= MIN_N) h = (t.hitW ? `${eye}ตีแตก ${t.hitW} เด็ค</span>` : "") + rateTag(t.hard ? "🧱 บ้านแข็ง · เราตีชนะ" : "เราตีชนะ", t.hitW, t.hit);
+    if (t.hit >= MIN_N) h = (t.hitW ? `${eye}ตีแตก ${t.hitW} เด็ค</span>` : "") + rateTag(t.hard ? (WGB ? "🧱 เด็คแข็ง · เราตีชนะ" : "🧱 บ้านแข็ง · เราตีชนะ") : "เราตีชนะ", t.hitW, t.hit);
     else if (t.hit) h = `${eye}ตีแตก ${t.hitW} เด็ค · ใช้ ${t.hit} ครั้ง</span>`;
     else if (t.seen) h = `${eye}เจอในสงคราม ${t.seen} ครั้ง</span>`;
     return h;
@@ -599,10 +602,11 @@
     const rows = visibleTeams();
     const nData = all.filter((t) => musFor(t).length).length, nRune = all.filter((t) => musFor(t).some((x) => x.runes)).length;
     const filtered = rows.length !== all.length;
-    $("#cnt").textContent = (filtered ? `แสดง ${rows.length} จาก ` : "ทั้งหมด ") + `${all.length} ทีม (บ้าน ${state.base}★) · มีข้อมูล ${nData} ทีม (มีรูน ${nRune})`;
+    $("#cnt").textContent = WGB ? (filtered ? `แสดง ${rows.length} จาก ` : "ทั้งหมด ") + `${all.length} ทีม · มีข้อมูล ${nData} ทีม`
+      : (filtered ? `แสดง ${rows.length} จาก ` : "ทั้งหมด ") + `${all.length} ทีม (บ้าน ${state.base}★) · มีข้อมูล ${nData} ทีม (มีรูน ${nRune})`;
     LIST_ROWS = rows; LIST_N = Math.min(CHUNK, rows.length);
     const alt = !rows.length && state.q ? altHit() : null; // หน้านี้ไม่เจอ แต่แท็บ/บ้านอื่นเจอ → ปุ่มพาไปเลย
-    $("#list").innerHTML = rows.slice(0, LIST_N).map(teamHTML).join("") + sentinel() || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>' + (alt ? `<button type="button" class="alt-btn" data-am="${alt.m}" data-ab="${alt.b}">เจอใน${alt.m === "atk" ? "ทีมโจมตี" : "ทีมตั้งรับ"} บ้าน ${alt.b}★ ${alt.n} ทีม · กดดู</button>` : (QT.get(state.q) || []).length > 1 ? 'ไม่มีทีมที่มีครบทุกตัวที่พิมพ์ ลองลบออกทีละตัว' : 'ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น') + (LANG === "th" && state.q ? '<br><a href="guide.html#nick">ดูชื่อเล่นมอนที่พิมพ์ค้นหาได้</a>' : "") + '</div>';
+    $("#list").innerHTML = rows.slice(0, LIST_N).map(teamHTML).join("") + sentinel() || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>' + (alt ? `<button type="button" class="alt-btn" data-am="${alt.m}" data-ab="${alt.b}">${WGB ? `เจอใน${alt.m === "atk" ? "ทีมตีของเรา" : "เด็คศัตรู"} ${alt.n} ทีม · กดดู` : `เจอใน${alt.m === "atk" ? "ทีมโจมตี" : "ทีมตั้งรับ"} บ้าน ${alt.b}★ ${alt.n} ทีม · กดดู`}</button>` : (QT.get(state.q) || []).length > 1 ? 'ไม่มีทีมที่มีครบทุกตัวที่พิมพ์ ลองลบออกทีละตัว' : 'ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น') + (LANG === "th" && state.q ? '<br><a href="guide.html#nick">ดูชื่อเล่นมอนที่พิมพ์ค้นหาได้</a>' : "") + '</div>';
     watchMore();
     renderChips();
     const done = $("#pickDone");
@@ -654,6 +658,7 @@
 
   /* ---------- หน้าสถิติ ---------- */
   function renderStats() {
+    const BL = WGB ? "" : ` บ้าน ${state.base}★`; // ข้ามพิภพไม่มีบ้าน
     const defs = TEAMS.def.filter((t) => t.mus.length), atks = TEAMS.atk.filter((t) => t.mus.length);
     const rankedDef = defs.filter((t) => t.swlens).length, totalRankedDef = TEAMS.def.filter((t) => t.swlens).length;
     const latest = MUS.reduce((d, x) => ((x.date || "") > d ? x.date : d), "");
@@ -687,18 +692,18 @@
       .map((t) => deckRow(t, `ชนะ ${pct(t.useW, t.use)}% (${t.useW}/${t.use})`)).join("");
     // สรุปรายรอบของกิลด์ไม่แสดงบนเว็บ (สถิติส่วนตัว อยู่ใน tools/round_stats.json)
     $("#list").innerHTML = `
-      ${topSeen ? `<h2 class="sec">เด็คที่ศัตรูวางบ่อยที่สุด บ้าน ${state.base}★ (${RECENT_DAYS} วันล่าสุด)</h2><div class="st-list">${topSeen}</div>` : ""}
-      ${trustHTML ? `<h2 class="sec">ทีมตีที่ไว้ใจได้ บ้าน ${state.base}★ (ใช้ตี ${MIN_N} ครั้งขึ้นไป ชนะ 70% ขึ้นไป)</h2><div class="st-list">${trustHTML}</div>` : ""}
-      ${hardHTML ? `<h2 class="sec">🧱 บ้านแข็ง บ้าน ${state.base}★ (โดนตี 5 ครั้งขึ้นไป ชนะไม่ถึงครึ่ง)</h2><div class="st-list">${hardHTML}</div>` : ""}
+      ${topSeen ? `<h2 class="sec">เด็คที่ศัตรูวางบ่อยที่สุด${BL} (${RECENT_DAYS} วันล่าสุด)</h2><div class="st-list">${topSeen}</div>` : ""}
+      ${trustHTML ? `<h2 class="sec">ทีมตีที่ไว้ใจได้${BL} (ใช้ตี ${MIN_N} ครั้งขึ้นไป ชนะ 70% ขึ้นไป)</h2><div class="st-list">${trustHTML}</div>` : ""}
+      ${hardHTML ? `<h2 class="sec">🧱 ${WGB ? "เด็คแข็ง" : "บ้านแข็ง" + BL} (โดนตี 5 ครั้งขึ้นไป ชนะไม่ถึงครึ่ง)</h2><div class="st-list">${hardHTML}</div>` : ""}
       <h2 class="sec">ข้อมูลทีมแก้</h2>
-      <div class="st-grid">${box(MUS.length, "คู่ทีมตีชนะ")}${box(defs.length, "เด็คตั้งรับที่มีทีมแก้")}${box(`${rankedDef}/${totalRankedDef}`, "เด็คอันดับ SWLens ที่มีทีมแก้")}${box(latest ? thDate(latest) : "-", "ข้อมูลล่าสุดตีเมื่อ")}</div>
+      <div class="st-grid">${box(MUS.length, "คู่ทีมตีชนะ")}${box(defs.length, "เด็คตั้งรับที่มีทีมแก้")}${WGB ? box(build.nRows || 0, "ไฟต์ที่บันทึกไว้") : box(`${rankedDef}/${totalRankedDef}`, "เด็คอันดับ SWLens ที่มีทีมแก้")}${box(latest ? thDate(latest) : "-", "ข้อมูลล่าสุดตีเมื่อ")}</div>
       <h2 class="sec">มอนที่ใช้ตีบ่อยที่สุด</h2><div class="st-list">${bars}</div>
       <h2 class="sec">เด็คตั้งรับที่มีทีมแก้มากที่สุด</h2><div class="st-list">${decks}</div>
-      ${needHTML ? `<h2 class="sec">🙏 เด็คที่ยังไม่มีทีมแก้ (บ้าน ${state.base}★) ใครเคยตีชนะช่วยส่งหน่อย</h2><div class="st-list">${needHTML}</div>` : ""}
-      <h2 class="sec">มอนในเว็บแยกตามดาวโดยกำเนิด</h2>
+      ${needHTML ? `<h2 class="sec">🙏 เด็คที่ยังไม่มีทีมแก้${WGB ? "" : ` (บ้าน ${state.base}★)`} ใครเคยตีชนะช่วยส่งหน่อย</h2><div class="st-list">${needHTML}</div>` : ""}
+      ${WGB ? "" : `<h2 class="sec">มอนในเว็บแยกตามดาวโดยกำเนิด</h2>
       <div class="st-grid">${[5, 4, 3, 2, 1].map((n) => { const c = Object.values(MON).filter((v) => v.s === n).length; return c ? `<div class="st-box"><b>${c}</b><span>${n}★ โดยกำเนิด</span></div>` : ""; }).join("")}</div>
       <p class="hint">บ้าน 4★ = ฐานที่เกมกำหนดให้วางได้เฉพาะมอนไม่เกิน 4 ดาว (ข้อมูลจาก SWEX ใช้ประเภทฐานจริงจากเกม)</p>
-      <h2 class="sec">จำนวนข้อมูลตามปีที่ตี</h2><div class="st-list">${years}</div>
+      <h2 class="sec">จำนวนข้อมูลตามปีที่ตี</h2><div class="st-list">${years}</div>`}
       <p class="hint">${oldN ? `มี ${oldN} คู่ที่ตีไว้นานกว่า 1 ปี จะขึ้นป้าย "ข้อมูลเก่า" เพราะเกมอาจปรับสมดุลไปแล้ว · ` : ""}นับเฉพาะเกมที่ตีชนะ ไม่ใช่อัตราชนะ · ทีมตีทั้งหมด ${atks.length} ทีม</p>
       <a class="results-btn" href="${FORM_URL}" target="_blank" rel="noopener">📤 ช่วยส่งข้อมูลเพิ่ม</a>`;
   }
@@ -755,7 +760,7 @@
   }
   function setBase(b) {
     state.base = b === "4" ? "4" : "5"; setPressed("#baseSeg button", "b", state.base);
-    try { localStorage.setItem("base.v1", state.base); } catch (e) {}
+    try { if (!WGB) localStorage.setItem("base.v1", state.base); } catch (e) {}
   }
   function setMode(m) { state.mode = m; setPressed("#tabs button", "m", m); }
 
@@ -842,7 +847,7 @@
       const a = e.target.closest(".alt-btn"); if (!a) return;
       setMode(a.dataset.am); setBase(a.dataset.ab); render(); renderPicker(); goResults();
     });
-    $("#baseSeg").addEventListener("click", (e) => {
+    if ($("#baseSeg")) $("#baseSeg").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       setBase(b.dataset.b); render(); renderPicker();
     });
@@ -988,7 +993,9 @@
   async function load() {
     const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
     try {
-      const [monsters, ranked, mu, sg, pt, hist, cb, nk] = await Promise.all([get("data/monsters.json"), get("data/ranked.json"), get("data/mu.json"), get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get("data/history.json").catch(() => null), get("data/collab.json").catch(() => ({})), get("data/nick.json").catch(() => ({}))]);
+      const v = "?v=" + (window.APP_V || "");
+      const [monsters, ranked, mu, sg, pt, hist, cb, nk] = await Promise.all([get("data/monsters.json"), WGB ? { def: [], atk: [] } : get("data/ranked.json"), WGB ? { updated: "", alias: {}, matchups: [] } : get("data/mu.json"), WGB ? { decks: {} } : get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get(WGB ? "data/wgb/history.json" + v : "data/history.json").catch(() => null), get("data/collab.json").catch(() => ({})), get("data/nick.json").catch(() => ({}))]);
+      if (WGB && hist) mu.updated = hist.updated || "";
       COLLAB = Object.fromEntries(Object.entries(cb || {}).map(([a, b]) => [+a, +b]));
       NICK = nk || {}; NK = null; NORM.clear(); // ล้างแคชค้นหา เผื่อมีคนพิมพ์ก่อนข้อมูลโหลดเสร็จ
       if (pt && pt.m && !(pt.date && (Date.now() - Date.parse(pt.date)) / 864e5 > (pt.days || 75))) PATCH = pt; // ป้ายแพตช์หายเองเมื่อเกินกำหนด

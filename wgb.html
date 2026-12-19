@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<!-- สร้างอัตโนมัติจาก index.html โดย tools/make_wgb_page.py ห้ามแก้ไฟล์นี้ตรง ๆ -->
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://siege-count.rookiekrit6.workers.dev https://cloudflareinsights.com https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ศึกกิลด์ข้ามพิภพ</title>
+<meta name="description" content="ทีมตีที่ชนะเด็คศัตรูในศึกกิลด์ข้ามพิภพ Summoners War จากผลการต่อสู้จริง">
+<meta property="og:title" content="ศึกกิลด์ข้ามพิภพ">
+<meta property="og:description" content="ทีมตีที่ชนะเด็คศัตรูในศึกกิลด์ข้ามพิภพ">
+<meta property="og:image" content="https://siege.thaimapgame.com/icons/icon-512.png">
+<meta name="theme-color" content="#2f6b66">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/nst-thai-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css?v=20261220003018">
+<script src="i18n.js?v=20261220003018"></script>
+</head>
+<body>
+<main id="top">
+  <header class="hdr">
+    <img class="mascot" src="img/art/wave.webp" alt="" width="64" height="64">
+    <div class="hdr-text">
+      <h1>ศึกกิลด์ข้ามพิภพ</h1>
+      <p class="sub">กดเด็คศัตรูเพื่อดูทีมที่เราตีชนะ <span id="updated" class="ph">· อัปเดต 16 ธ.ค. 69</span></p>
+    </div>
+    <button type="button" id="donateBtn" class="donate-btn" aria-haspopup="dialog" aria-label="สนับสนุนค่าเว็บ">☕<span class="dl"> สนับสนุน</span></button>
+    <div class="hdr-btns">
+      <a class="box-btn game-btn" href="games.html">🎮 เกม</a>
+      <button type="button" id="boxBtn" class="box-btn" aria-expanded="false" aria-controls="box">📂 กล่องฉัน</button>
+      <a class="submit" href="https://docs.google.com/forms/d/e/1FAIpQLSc1rqq_RnKAq3Cj2cuzaY803iS1UplVPSjjcH0cPlXlvbo0Ig/viewform" target="_blank" rel="noopener">📤 ส่งข้อมูล</a>
+    </div>
+  </header>
+
+  <section class="box" id="box" hidden aria-label="กล่องมอนของฉัน">
+    <div class="box-head"><b>📂 กล่องมอนของฉัน</b><button type="button" id="boxClose" class="link-btn" aria-label="ปิด">✕</button></div>
+    <p>โหลดไฟล์ JSON จากโปรแกรม SWEX แล้วเว็บจะบอกว่าทีมตีไหนคุณมีมอนครบ และ SPD จากรูนของคุณพอหรือยัง</p>
+    <p class="hint">📁 ไฟล์อยู่ที่ Desktop → <b>Summoners War Exporter Files</b> → ไฟล์ที่ชื่อเป็น<b>ชื่อในเกมของคุณ</b> เช่น <code>ชื่อ-123456.json</code> (เลือกผิดไฟล์ เว็บจะบอกให้)</p>
+    <p class="hint">🔒 ไฟล์อ่านในเครื่องคุณเท่านั้น ไม่ได้ส่งขึ้นเว็บ เว็บจำไว้แค่รายชื่อมอนกับ SPD</p>
+    <div class="box-row">
+      <label class="results-btn file-btn">📂 เลือกไฟล์ ชื่อในเกม.json<input type="file" id="boxFile" accept=".json,.txt,application/json,text/plain" hidden></label>
+    </div>
+    <p class="box-status"><span id="boxStatus"></span> <button type="button" id="boxClear" class="link-btn" hidden>ลบข้อมูล</button></p>
+    <p class="hint"><a href="guide.html">วิธีทำไฟล์ SWEX</a> · SPD คำนวณจากรูน อาจคลาดจากในเกม ±1 · ถ้าเปิดในไลน์แล้วเลือกไฟล์ไม่ได้ ให้เปิดใน Chrome · <a href="import.html">ผู้ดูแล: นำเข้า SWEX</a></p>
+  </section>
+
+  <nav class="mswitch" aria-label="เลือกโหมด"><a href="./">🏰 สงครามยึดครอง</a><a href="wgb.html" aria-current="page">🌍 ศึกกิลด์ข้ามพิภพ</a></nav>
+  <div class="sticky">
+    <div class="tabs" id="tabs" role="group" aria-label="โหมด">
+      <button type="button" data-m="def" aria-pressed="true"><img class="ti" src="img/art/shield.webp" alt="">เด็คศัตรู</button>
+      <button type="button" data-m="atk" aria-pressed="false"><img class="ti" src="img/art/sword.webp" alt="">ทีมตีของเรา</button>
+      <button type="button" data-m="stats" aria-pressed="false">📊 สถิติ</button>
+    </div>
+  </div>
+
+  <form class="search-row" id="qForm" role="search" action="#" onsubmit="return false">
+    <input type="search" id="q" enterkeyhint="search" placeholder="ค้นชื่อมอนในทีม เช่น มิฮยาง หรือชื่อเล่น" aria-label="ค้นหาชื่อมอนสเตอร์" autocomplete="off">
+    <button type="button" id="pickToggle" class="pick-toggle" aria-expanded="false" aria-controls="picker">🎯 ไอคอน <span id="pickCount"></span></button>
+  </form>
+
+  <div class="picker" id="picker" hidden>
+    <div class="pick-tools">
+      <input type="search" id="pq" placeholder="พิมพ์กรองไอคอน" aria-label="กรองไอคอนมอนสเตอร์" autocomplete="off">
+      <button type="button" id="pickClear" class="link-btn">ล้างที่เลือก</button>
+    </div>
+    <div class="els small" id="pels" role="group" aria-label="กรองไอคอนตามธาตุ"></div>
+    <p class="hint" id="pickHint">เลือกได้สูงสุด 3 ตัว เลือกแล้วไอคอนจะเหลือเฉพาะตัวที่เคยอยู่ทีมเดียวกัน</p>
+    <div class="pick-grid" id="pickGrid"></div>
+    <button type="button" class="results-btn" id="pickDone">ดูผลลัพธ์</button>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <div class="filter-row">
+    <div class="els" id="els" role="group" aria-label="กรองทีมตามธาตุ"></div>
+    <span class="divider" aria-hidden="true"></span>
+    <div class="seg" id="dataSeg" role="group" aria-label="กรองตามข้อมูลรูน">
+      <button type="button" data-d="mine" class="mine-btn" aria-pressed="false" hidden>✓ ฉันมีครบ</button>
+      <button type="button" data-d="" aria-pressed="true">ทุกทีม</button>
+      <button type="button" data-d="with" aria-pressed="false">มีข้อมูล</button>
+      <button type="button" data-d="without" aria-pressed="false">ยังไม่มี</button>
+      <button type="button" data-d="two" aria-pressed="false">ตี 1–2 ตัว</button>
+    </div>
+    <select id="season" aria-label="ซีซั่น" hidden></select>
+  </div>
+
+  <div class="cnt" id="cnt" aria-live="polite">กำลังโหลดข้อมูล…</div>
+  <div id="list" class="loading"></div>
+
+  <p class="note">ทีมตั้งรับเรียงตามเด็คที่กิลด์เราเจอและตีแตกบ่อยก่อน ทีมโจมตีเรียงตามจำนวนครั้งที่ชนะ ที่เหลือเรียงตามอันดับ SWLens เปอร์เซ็นต์ชนะขึ้นเมื่อมีข้อมูลครบ 5 ครั้ง ธาตุกำหนดจากสีกรอบไอคอนโดยอัตโนมัติ อาจผิดได้บ้าง ข้อมูลทีมตีและรูนมาจากสมาชิกกิลด์ ตัดชื่อผู้เล่นออกทุกครั้ง ไอคอนมอนสเตอร์เป็นลิขสิทธิ์ของ Com2uS</p>
+</main>
+
+<div id="donate" class="donate" role="dialog" aria-modal="true" aria-labelledby="donateT" hidden>
+  <div class="donate-box">
+    <button type="button" class="donate-x" aria-label="ปิด">✕</button>
+    <h2 id="donateT">☕ สนับสนุนค่าเว็บ</h2>
+    <p class="donate-sub">ช่วยค่าโดเมนและค่าดูแลเว็บ ตามศรัทธาครับ</p>
+    <div class="donate-body">
+    <div class="donate-bankwrap"><div class="donate-or donate-or-bank">หรือโอนเข้าบัญชีธนาคารไทย</div><div class="donate-card">
+      <div class="donate-bank"><i>GSB</i>ธนาคารออมสิน</div>
+      <div class="donate-no">020-1-5503162-6</div>
+      <div class="donate-name">นาย กฤตเมธ มาฆทาน</div>
+    </div>
+    <button type="button" class="donate-copy" data-no="020155031626">📋 คัดลอกเลขบัญชี</button></div>
+    <div class="donate-pp">
+      <div class="donate-or">หรือ PayPal (สำหรับต่างประเทศ)</div>
+      <a class="donate-qr" href="https://paypal.me/kritaudio" target="_blank" rel="noopener" aria-label="PayPal paypal.me/kritaudio"><img src="img/paypal-qr.png" width="148" height="148" alt="QR PayPal paypal.me/kritaudio" loading="lazy"></a>
+      <div class="donate-pp-hint">สแกนด้วยกล้องมือถือ (ไม่ใช่แอปธนาคาร)</div>
+      <a class="donate-ppbtn" href="https://paypal.me/kritaudio" target="_blank" rel="noopener">PayPal · paypal.me/kritaudio</a>
+      <button type="button" class="donate-ppcopy" data-link="https://paypal.me/kritaudio">🔗 คัดลอกลิงก์ PayPal</button>
+    </div>
+    </div>
+    <p class="donate-thx">ขอบคุณทุกการสนับสนุนครับ 🙏</p>
+  </div>
+</div>
+<script>(function () {
+  var d = document.getElementById("donate"), b = document.getElementById("donateBtn");
+  if (!d || !b) return;
+  var show = function (o) { d.hidden = !o; document.body.style.overflow = o ? "hidden" : ""; };
+  b.onclick = function () { show(true); };
+  d.onclick = function (e) { if (e.target === d || e.target.closest(".donate-x")) show(false); };
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !d.hidden) show(false); });
+  var pc = d.querySelector(".donate-ppcopy");
+  if (pc) pc.onclick = function () {
+    var t = this, link = t.dataset.link, done = function () { t.textContent = "✓ คัดลอกแล้ว"; setTimeout(function () { t.textContent = "🔗 คัดลอกลิงก์ PayPal"; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, function () { prompt("PayPal", link); });
+    else prompt("PayPal", link);
+  };
+  d.querySelector(".donate-copy").onclick = function () {
+    var t = this, no = t.dataset.no, done = function () { t.textContent = "✓ คัดลอกแล้ว"; setTimeout(function () { t.textContent = "📋 คัดลอกเลขบัญชี"; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(no).then(done, function () { prompt(window.I18N ? I18N.t("คัดลอกเลขบัญชี") : "คัดลอกเลขบัญชี", no); });
+    else prompt(window.I18N ? I18N.t("คัดลอกเลขบัญชี") : "คัดลอกเลขบัญชี", no);
+  };
+})();</script>
+
+<button type="button" id="toTop" class="to-top" aria-label="กลับขึ้นบนสุด" hidden>↑</button>
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="ภาพรูนขนาดใหญ่" hidden>
+  <button type="button" class="lb-close" aria-label="ปิด">✕</button>
+  <div class="lb-scroll"><img alt=""></div>
+  <p class="lb-hint">แตะรูปเพื่อซูม · แตะพื้นหลังหรือ ✕ เพื่อปิด</p>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>window.SITE = "wgb"; window.APP_V = "20261220003018"; window.GC_CODE = ""; /* รหัส GoatCounter เช่น "swsiege" (ว่าง = ไม่นับ) */</script>
+<script src="app.js?v=20261220003018" defer></script>
+<!-- Cloudflare Web Analytics (ไม่ใช้คุกกี้) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9b18064985ae4c728ce87917ae65e707"}'></script>
+</body>
+</html>

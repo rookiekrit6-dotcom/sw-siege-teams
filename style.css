@@ -542,3 +542,9 @@ html[lang="th"] .donate-or-bank{display:none}
 .list-more{height:1px}
 
 .alt-btn{margin:6px auto 2px;padding:10px 16px;border-radius:12px;border:1px solid var(--gold,#d9b46a);background:rgba(217,180,106,.15);color:inherit;font:inherit;font-weight:700;cursor:pointer;max-width:100%}
+
+/* ปุ่มสลับโหมด สงครามยึดครอง ⇄ ศึกกิลด์ข้ามพิภพ */
+.mswitch{display:flex;gap:6px;margin:8px 0 6px;padding:4px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
+.mswitch a{position:relative;flex:1;text-align:center;padding:9px 4px;border-radius:10px;font-weight:700;font-size:.92rem;color:var(--mute);text-decoration:none;line-height:1.25}
+.mswitch a[aria-current]{background:linear-gradient(#f0d488,#c99a3e);color:#2a1a0c;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.mswitch .mnew{position:absolute;right:6px;top:-9px;background:#e3443b;color:#fff;font-size:.62rem;padding:1px 6px;border-radius:8px;font-weight:700}

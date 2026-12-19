@@ -10,6 +10,8 @@ for name in ("index.html", "guide.html", "games.html"):
   h = re.sub(r'window\.APP_V = "[^"]*"', f'window.APP_V = "{v}"', h)
   h = re.sub(r'(app\.js|style\.css|i18n\.js)\?v=[\w.]+', lambda m: f"{m.group(1)}?v={v}", h)
   open(p, "w", encoding="utf-8").write(h)
+# หน้า ศึกกิลด์ข้ามพิภพ (wgb.html) สร้างจาก index.html ทุกครั้ง โค้ดชุดเดียวกัน (app.js อ่าน window.SITE)
+subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_wgb_page.py")], check=True)
 json.dump({"v": v}, open(os.path.join(ROOT, "version.json"), "w"))
 print("version", v)
 
