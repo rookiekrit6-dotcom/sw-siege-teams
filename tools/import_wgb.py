@@ -59,10 +59,12 @@ def main():
                 res = b.get("win_lose_list") or []
                 for r, (a, d, w) in enumerate(zip(atk, dfn, res)):
                     k = f"{b['log_id']}-{r}"
-                    if k in seen or len(a) != 3 or len(d) != 3 or w not in (1, 2, 3):
+                    a = [int(x) for x in a if x]  # 0 = ช่องว่าง (ตีด้วย 1–2 ตัว)
+                    d = [int(x) for x in d if x]
+                    if k in seen or not a or not d or w not in (1, 2, 3):
                         continue
                     seen.add(k)
-                    add.append([bkk_date(b["log_ts"]), int(b.get("date_id") or ml.get("date_id")), "5", [int(x) for x in a], [int(x) for x in d], 1 if w == 1 else 0])
+                    add.append([bkk_date(b["log_ts"]), int(b.get("date_id") or ml.get("date_id")), "5", a, d, 1 if w == 1 else 0])
                     matches.add(b.get("match_id"))
     print(f"ไฟต์ใหม่ {len(add)} (ชนะ {sum(r[5] for r in add)}) จาก {len(matches)} แมตช์ · เดิม {len(cur['rows'])}")
     if dry or not add:

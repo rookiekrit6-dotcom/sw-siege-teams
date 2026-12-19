@@ -24,7 +24,7 @@ h, n = re.subn(r'\s*<div class="basetabs" id="baseSeg".*?</div>', "", h, flags=r
 if n != 1:
     raise SystemExit("make_wgb_page: ไม่เจอปุ่มบ้าน")
 rep('alt="">ทีมตั้งรับ</button>', 'alt="">เด็คศัตรู</button>')
-rep('alt="">ทีมโจมตี</button>', 'alt="">ทีมตีของเรา</button>')
+rep('alt="">ทีมโจมตี</button>', 'alt="">ทีมตี</button>')
 rep('window.APP_V = ', 'window.SITE = "wgb"; window.APP_V = ')
 h = h.replace("<!-- generated -->", "")
 h = h.replace("<html lang=\"th\">", "<html lang=\"th\">\n<!-- สร้างอัตโนมัติจาก index.html โดย tools/make_wgb_page.py ห้ามแก้ไฟล์นี้ตรง ๆ -->", 1)
