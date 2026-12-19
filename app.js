@@ -90,6 +90,18 @@
     }
     return n.some((x) => x.includes(nq));
   };
+  // ค้นการ์ด (เฉพาะ 3 ตัวหลัก): ทั้งคำตรงตัวไหนก็ได้ → เจอ (ชื่อที่มีเว้นวรรคยังค้นได้)
+  // ไม่งั้นถ้ามีเว้นวรรค → แยกเป็นหลายตัว ต้องเจอครบทุกตัวในการ์ดเดียว และเป็นคนละตัวกัน ("แฝดน้ำ จัสติสลม")
+  const QT = new Map();
+  const teamMatch = (ms, q) => {
+    if (ms.some((k) => monMatch(k, q))) return true;
+    let ts = QT.get(q);
+    if (!ts) { ts = q.split(/[\s,+&/]+/).filter((x) => norm(x)); QT.set(q, ts); }
+    if (ts.length < 2 || ts.length > ms.length) return false;
+    const used = new Set();
+    const go = (i) => i === ts.length || ms.some((k, j) => !used.has(j) && monMatch(k, ts[i]) && (used.add(j), go(i + 1) || (used.delete(j), false)));
+    return go(0);
+  };
   const monColor = (k) => (MON[k] && EL[MON[k].el] ? `var(${EL[MON[k].el][1]})` : "var(--line)");
   const bkk = (iso) => new Date(iso + "T00:00:00+07:00").getTime();
   const isOld = (iso) => !!iso && (Date.now() - bkk(iso)) / 864e5 > OLD_DAYS;
@@ -424,7 +436,7 @@
     if (state.data === "mine" && !(BOX && (t.side === "atk" ? mus.length && ownsAll(t.m) : mus.some((x) => ownsAll(x.atk))))) return false;
     if (state.season && !mus.length) return false;
     if (state.el && !t.m.some((k) => MON[k] && MON[k].el === state.el)) return false;
-    if (state.q && !t.m.some((k) => monMatch(k, state.q))) return false; // ค้นเฉพาะ 3 ตัวหลักของการ์ด ไม่นับทีมที่อยู่ด้านล่าง
+    if (state.q && !teamMatch(t.m, state.q)) return false; // ค้นเฉพาะ 3 ตัวหลักของการ์ด ไม่นับทีมที่อยู่ด้านล่าง
     if (!ignorePick && state.pick.length && !state.pick.every((k) => t.m.includes(k))) return false;
     return true;
   }
@@ -590,7 +602,7 @@
     $("#cnt").textContent = (filtered ? `แสดง ${rows.length} จาก ` : "ทั้งหมด ") + `${all.length} ทีม (บ้าน ${state.base}★) · มีข้อมูล ${nData} ทีม (มีรูน ${nRune})`;
     LIST_ROWS = rows; LIST_N = Math.min(CHUNK, rows.length);
     const alt = !rows.length && state.q ? altHit() : null; // หน้านี้ไม่เจอ แต่แท็บ/บ้านอื่นเจอ → ปุ่มพาไปเลย
-    $("#list").innerHTML = rows.slice(0, LIST_N).map(teamHTML).join("") + sentinel() || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>' + (alt ? `<button type="button" class="alt-btn" data-am="${alt.m}" data-ab="${alt.b}">เจอใน${alt.m === "atk" ? "ทีมโจมตี" : "ทีมตั้งรับ"} บ้าน ${alt.b}★ ${alt.n} ทีม · กดดู</button>` : 'ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น') + (LANG === "th" && state.q ? '<br><a href="guide.html#nick">ดูชื่อเล่นมอนที่พิมพ์ค้นหาได้</a>' : "") + '</div>';
+    $("#list").innerHTML = rows.slice(0, LIST_N).map(teamHTML).join("") + sentinel() || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>' + (alt ? `<button type="button" class="alt-btn" data-am="${alt.m}" data-ab="${alt.b}">เจอใน${alt.m === "atk" ? "ทีมโจมตี" : "ทีมตั้งรับ"} บ้าน ${alt.b}★ ${alt.n} ทีม · กดดู</button>` : (QT.get(state.q) || []).length > 1 ? 'ไม่มีทีมที่มีครบทุกตัวที่พิมพ์ ลองลบออกทีละตัว' : 'ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น') + (LANG === "th" && state.q ? '<br><a href="guide.html#nick">ดูชื่อเล่นมอนที่พิมพ์ค้นหาได้</a>' : "") + '</div>';
     watchMore();
     renderChips();
     const done = $("#pickDone");
