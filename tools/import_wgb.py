@@ -51,7 +51,7 @@ def main():
         for ml in j.get("match_log_list", []):
             for b in ml.get("battle_log_list", []):
                 if b.get("log_type") != 1:
-                    continue  # 1 = กิลด์เราเป็นฝ่ายตี
+                    continue  # 1 = กิลด์เราเป็นฝ่ายตี · 2 = ฝั่งตั้งรับ (เด็คกิลด์เรา) ไม่เอาตามที่ตกลงไว้
                 info = b.get("view_battle_deck_info") or []
                 if len(info) != 2:
                     continue
