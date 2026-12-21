@@ -377,7 +377,7 @@
     if (!rs.length) return '<p class="hint">ยังไม่มีข้อมูล</p>';
     const r = rs[S.r || 0], ok = rankOk(r);
     const big = (lab, w, n) => `<div class="card bigst"><span class="lab">${lab}</span><b class="${pct(w, n) >= 70 ? "ok" : pct(w, n) >= 40 ? "mid" : "bad"}">${pct(w, n)}%</b><small>${w}/${n}</small></div>`;
-    return `<h2>📜 สรุปหลังจบรอบ</h2>
+    return `<h2>📜 สรุปหลังจบรอบ</h2>${trend()}
       <div class="chips">${rs.map((x, i) => `<button data-r="${i}" aria-pressed="${(S.r || 0) === i}">${x.live ? "⏳ " : ""}${esc(x.date)}</button>`).join("")}</div>
       <p class="hint">${r.live ? `⏳ รอบนี้ยังไม่จบ · ข้อมูลถึง ${esc(D.updated)}` : `${ok ? `ห้องVIP ได้อันดับ ${r.rank} ${MED[r.rank - 1] || ""} · ` : "ไม่มีข้อมูลอันดับสุดท้าย · "}คนลงตี ${r.members} คน`}</p>
       <div class="bigs">${big("⚔️ เราตีชนะ", r.aw, r.an)}${big("🛡️ เรากันได้", r.dh, r.dn)}</div>
@@ -390,18 +390,63 @@
   }
 
   // ---------- 🛡️ เด็คเรา ----------
+  // ---------- 🛡️ ฝั่งป้องกัน ----------
+  const cls = (p, a, b) => (p >= a ? "ok" : p >= b ? "mid" : "bad");
+  const miniTeams = (ts) => ts.map((r) => `<div class="ctr">${team(r.t, 46)}<small class="${r.lvl === "g" ? "ok" : "mid"}">ชนะ ${r.w}/${r.n}</small></div>`).join("");
   function ours() {
-    const ds = D.ourdecks;
-    const weak = [...ds].sort((a, b) => pct(a.hold, a.n) - pct(b.hold, b.n)).slice(0, 8);
-    const strong = [...ds].sort((a, b) => pct(b.hold, b.n) - pct(a.hold, a.n)).slice(0, 8);
-    const row = (d) => `<div class="card dk">${team(d.d, 48)}<div class="dk-r"><b class="${pct(d.hold, d.n) >= 50 ? "ok" : pct(d.hold, d.n) >= 35 ? "mid" : "bad"}">${pct(d.hold, d.n)}%</b><small>กันได้ ${d.hold}/${d.n}</small><small>ใช้ ${d.owners} คน</small>${d.counters ? `<small class="bad">เว็บมีทีมแก้ ${d.counters}</small>` : ""}</div></div>`;
-    return `<h2>⚠️ เด็คที่ควรเปลี่ยน</h2><p class="hint">กันได้น้อยสุด · ทุกรอบรวมกัน · โดนตี 10 ครั้งขึ้นไป</p>${weak.map(row).join("")}
-      <h2>✅ เด็คที่ควรใช้ต่อ</h2><p class="hint">กันได้ดีสุด</p>${strong.map(row).join("")}`;
+    const X = D.defx || [];
+    const cur = (D.rsum || [])[0];
+    const weak = X.slice(0, 10);
+    const strong = [...X].sort((a, b) => b.h / b.n - a.h / a.n || b.n - a.n).filter((d) => d.h).slice(0, 6);
+    const dcard = (d) => {
+      const p = pct(d.h, d.n);
+      return `<div class="card dfx"><div class="dk">${team(d.d, 48)}<div class="dk-r"><b class="${cls(p, 50, 25)}">กันได้ ${p}%</b><small>${d.h}/${d.n} ครั้ง · ${d.rounds} รอบ</small>${d.cn ? `<small>รอบนี้ ${d.ch}/${d.cn}</small>` : ""}</div></div>
+        <p class="who">👤 ${d.own.map(esc).join(", ")}${d.nown > 3 ? ` +${d.nown - 3}` : ""}</p>
+        ${d.brk.length ? `<p class="who">💥 แตกโดย ${d.brk.map(([g, n]) => `${esc(g)} ×${n}`).join(" · ")}</p>` : ""}
+        ${d.ctr.length ? `<p class="lab2">⚔️ ทีมที่ตีเด็คแบบนี้แตกได้</p><div class="ctrs">${miniTeams(d.ctr)}</div>` : `<p class="who">ยังไม่มีข้อมูลทีมที่ตีแตก</p>`}</div>`;
+    };
+    return `<h2>🛡️ ฝั่งป้องกัน</h2>
+      ${cur ? `<div class="bigs">${[["รอบนี้", cur.dh, cur.dn], ["ทุกรอบ", D.rsum.reduce((a, r) => a + r.dh, 0), D.rsum.reduce((a, r) => a + r.dn, 0)]].map(([l, h, n]) => `<div class="card bigst"><span class="lab">🛡️ กันได้ ${l}</span><b class="${cls(pct(h, n), 40, 20)}">${pct(h, n)}%</b><small>${h}/${n}</small></div>`).join("")}</div>` : ""}
+      <p class="hint">ℹ️ ใน log ไม่มีข้อมูลว่าศัตรูใช้ทีมอะไรตีเราแตก (SWEX เก็บรีเพลย์เฉพาะที่เราเปิดดู) · "ทีมที่ตีแตกได้" มาจากทีมที่กิลด์เราเคยตีชนะเด็คแบบเดียวกัน + ข้อมูลบนเว็บ ใช้ดูว่าเด็คนี้แพ้ทางอะไร</p>
+      <h2>🔴 เด็คที่แตกบ่อยสุด → ควรเปลี่ยน</h2><p class="hint">โดนตี 5 ครั้งขึ้นไป · เรียงจากกันได้น้อยสุด</p>${weak.map(dcard).join("")}
+      <h2>✅ เด็คเราที่ยังกันได้ดี</h2>${strong.map(dcard).join("")}
+      ${(D.ideas || []).length ? `<h2>💡 ไอเดียเด็คใหม่</h2><p class="hint">เด็คของศัตรูที่กิลด์เราตีแตกยาก (โดนเราตี 6 ครั้งขึ้นไป กันได้ 30%+) · ถ้ามีมอนครบลองตั้งแบบนี้</p>${D.ideas.map((d) => `<div class="card dk">${team(d.d, 48)}<div class="dk-r"><b class="${cls(pct(d.held, d.n), 50, 30)}">กันเราได้ ${pct(d.held, d.n)}%</b><small>${d.held}/${d.n} · ${d.guilds} กิลด์</small></div></div>`).join("")}` : ""}`;
+  }
+
+  // ---------- 📈 กราฟแนวโน้ม ----------
+  function trend() {
+    const rs = [...(D.rsum || [])].reverse();
+    if (rs.length < 2) return "";
+    const Wd = 340, H = 170, L = 34, R = 22, T = 14, B = 30;
+    const xs = (i) => L + (i * (Wd - L - R)) / (rs.length - 1), ys = (p) => T + ((100 - p) * (H - T - B)) / 100;
+    const line = (f, c) => { const pts = rs.map((r, i) => [xs(i), ys(f(r))]); return `<polyline points="${pts.map((q) => q.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>${pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${c}"${rs[i].live ? ' stroke="#fff" stroke-width="1.5"' : ""}/><text x="${x}" y="${y - 9}" text-anchor="middle" font-size="11" fill="${c}">${f(rs[i])}</text>`).join("")}`; };
+    const grid = [0, 25, 50, 75, 100].map((p) => `<line x1="${L}" x2="${Wd - R}" y1="${ys(p)}" y2="${ys(p)}" stroke="#4a3826" stroke-width="1"/><text x="${L - 6}" y="${ys(p) + 4}" text-anchor="end" font-size="10" fill="#b9a68a">${p}</text>`).join("");
+    const xl = rs.map((r, i) => `<text x="${xs(i)}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="#b9a68a">${esc(r.date)}</text>`).join("");
+    return `<div class="card trend"><p class="pk-t">📈 แนวโน้ม ${rs.length} รอบ</p><svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="กราฟแนวโน้ม">${grid}${line((r) => pct(r.aw, r.an), "#5fd18b")}${line((r) => pct(r.dh, r.dn), "#ff8a5e")}${xl}</svg>
+      <p class="lg"><span style="--c:#5fd18b">⚔️ % ตีชนะ</span><span style="--c:#ff8a5e">🛡️ % กันได้</span></p></div>`;
+  }
+
+  // ---------- 👥 สมาชิก ----------
+  function members() {
+    const ms = D.members || [];
+    const ds = (D.rsum || []).map((r) => r.date);
+    const flag = (m) => m.an >= 10 && pct(m.aw, m.an) < 70;
+    const row = (m) => {
+      const op = S.open === "m:" + m.name, pa = pct(m.aw, m.an), pd = pct(m.dh, m.dn);
+      return `<div class="card mem${op ? " on" : ""}"><button class="mem-h" data-open="m:${esc(m.name)}" aria-expanded="${op}">
+        <b class="m-n">${flag(m) ? "⚠️ " : ""}${esc(m.name)}</b>
+        <span class="m-s"><b class="${m.an ? cls(pa, 80, 65) : ""}">⚔️ ${m.an ? pa + "%" : "-"}</b><small>${m.aw}/${m.an}</small></span>
+        <span class="m-s"><b class="${m.dn ? cls(pd, 40, 20) : ""}">🛡️ ${m.dn ? pd + "%" : "-"}</b><small>${m.dh}/${m.dn}</small></span><span class="m-c">${op ? "▾" : "›"}</span></button>
+        ${op ? `<div class="mem-b"><p class="lab2">ตีแต่ละรอบ (ล่าสุดก่อน)</p><div class="rr">${m.rr.map((x, i) => `<span class="${x ? cls(pct(x[0], x[1]), 80, 65) : "off"}"><small>${esc(ds[i] || "")}</small>${x ? `${x[0]}/${x[1]}` : "ไม่ได้ตี"}</span>`).join("")}</div>
+          ${m.lost.length ? `<p class="lab2">💥 แพ้เด็คแบบนี้บ่อย</p>${m.lost.map((l) => `<div class="dk">${team(l.d, 40)}<div class="dk-r"><b class="bad">แพ้ ${l.n}</b></div></div>`).join("")}` : ""}
+          ${m.dk.length ? `<p class="lab2">🛡️ เด็คกันของเขา</p>${m.dk.map((l) => `<div class="dk">${team(l.d, 40)}<div class="dk-r"><b class="${cls(pct(l.h, l.n), 40, 20)}">กันได้ ${l.h}/${l.n}</b></div></div>`).join("")}` : ""}</div>` : ""}</div>`;
+    };
+    return `<h2>👥 สถิติรายคน</h2><p class="hint">${ms.length} คน · ทุกรอบรวมกัน · ⚠️ = ตี 10 ครั้งขึ้นไปแต่ชนะไม่ถึง 70% · แตะชื่อเพื่อดูรายละเอียด</p>${ms.map(row).join("")}`;
   }
 
   function draw() {
     document.querySelectorAll(".nav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === S.tab)));
-    $("#main").innerHTML = S.tab === "rank" ? (S.g ? guild() : rank()) : S.tab === "plan" ? plan() : S.tab === "sum" ? rounds() : ours();
+    $("#main").innerHTML = S.tab === "rank" ? (S.g ? guild() : rank()) : S.tab === "plan" ? plan() : S.tab === "sum" ? rounds() : S.tab === "mem" ? members() : ours();
   }
   document.addEventListener("click", (e) => {
     if (!D) return;
