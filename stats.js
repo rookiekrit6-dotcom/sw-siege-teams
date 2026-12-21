@@ -1,0 +1,87 @@
+// หน้าสถิติการใช้งานเว็บ (ส่วนตัว) · ดึงจาก Worker siege-count /top · ต้องใส่รหัสสถิติก่อน (เก็บใน sessionStorage ของแท็บนี้เท่านั้น)
+(() => {
+  "use strict";
+  const API = "https://siege-count.rookiekrit6.workers.dev/top";
+  const SK = "skey.v1";
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const num = (n) => Number(n || 0).toLocaleString("th-TH");
+  const S = { days: 1, cat: "", show: 30, data: null, key: "", at: "" };
+  const catOf = (k) => String(k).split("/")[0];
+  const ICON = { "เปิดทีม": "👁️", "ค้นหา": "🔍", "ไม่มีทีมแก้": "❓", "สนับสนุน": "💛" };
+  const ico = (c) => ICON[c] || (/ข้ามพิภพ/.test(c) ? "🌐" : "•");
+  const ss = { get: (k) => { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* โหมดส่วนตัว */ } }, del: (k) => { try { sessionStorage.removeItem(k); } catch (e) { /* */ } } };
+
+  function login(msg) {
+    $("#out").hidden = true;
+    $("#main").innerHTML = `<form class="login" id="lf"><label for="pw">🔒 ใส่รหัสสถิติ</label><input id="pw" type="password" autocomplete="current-password" required><button type="submit">ดูสถิติ</button><p class="err" id="er">${esc(msg || "")}</p></form>`;
+    $("#lf").addEventListener("submit", (e) => { e.preventDefault(); const k = $("#pw").value.trim(); if (k) load(k, true); });
+  }
+
+  async function load(key, fromForm) {
+    const btn = document.querySelector("#lf button, .reload");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ กำลังโหลด…"; }
+    try {
+      const r = await fetch(`${API}?key=${encodeURIComponent(key)}&days=${S.days}&limit=1000`, { cache: "no-store", referrerPolicy: "no-referrer" });
+      if (r.status === 403) { ss.del(SK); login("รหัสไม่ถูกต้อง"); return; }
+      if (!r.ok) throw new Error(String(r.status));
+      S.data = await r.json(); S.key = key; S.at = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+      ss.set(SK, key);
+      $("#out").hidden = false;
+      draw();
+    } catch (e) {
+      if (fromForm || !S.data) login("เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง");
+      else if (btn) { btn.disabled = false; btn.textContent = "⚠️ เชื่อมต่อไม่ได้ · กดลองใหม่"; }
+    }
+  }
+
+  function dayChart(byDay) {
+    if (!byDay || byDay.length < 2) return "";
+    const W = 340, H = 150, L = 8, R = 8, T = 18, B = 26, mx = Math.max(...byDay.map((d) => d.n), 1);
+    const bw = (W - L - R) / byDay.length;
+    const bars = byDay.map((d, i) => {
+      const h = ((H - T - B) * d.n) / mx, x = L + i * bw + bw * 0.15, y = H - B - h;
+      const lab = d.day.slice(8, 10) + "/" + d.day.slice(5, 7);
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="#e8c46a"/>` +
+        (byDay.length <= 14 || i % Math.ceil(byDay.length / 10) === 0 ? `<text x="${(x + bw * 0.35).toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="10" fill="#cdb999">${lab}</text>` : "") +
+        (byDay.length <= 14 ? `<text x="${(x + bw * 0.35).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="10" fill="#f6ecd8">${d.n}</text>` : "");
+    }).join("");
+    return `<h2>📅 รายวัน</h2><div class="card days"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ยอดรายวัน">${bars}</svg></div>`;
+  }
+
+  function draw() {
+    const d = S.data, tot = d.total || [];
+    const all = tot.reduce((a, c) => a + c.n, 0), items = tot.reduce((a, c) => a + c.items, 0);
+    const mx = Math.max(...tot.map((c) => c.n), 1);
+    const top = (d.top || []).filter((x) => !S.cat || catOf(x.k) === S.cat);
+    const label = (x) => { const c = catOf(x.k), t = x.t && x.t !== x.k ? x.t : String(x.k).slice(c.length + 1) || x.k; return { c, t }; };
+    $("#main").innerHTML = `
+      <div class="chips">${[[1, "วันนี้"], [2, "2 วัน"], [7, "7 วัน"], [30, "30 วัน"], [90, "90 วัน"]].map(([n, l]) => `<button data-days="${n}" aria-pressed="${S.days === n}">${l}</button>`).join("")}</div>
+      <p class="hint">${S.days === 1 ? "วันนี้" : `ตั้งแต่ ${esc(d.since)}`} (เวลาไทย) · นับไม่ซ้ำในการเปิดเว็บครั้งเดียว · ไม่เก็บตัวตนผู้ใช้</p>
+      <div class="big"><div class="card"><span>ทั้งหมด</span><b>${num(all)}</b><span>ครั้ง</span></div><div class="card"><span>รายการไม่ซ้ำ</span><b>${num(items)}</b><span>อย่าง</span></div></div>
+      <h2>🗂️ แยกตามหมวด</h2>
+      <div class="card">${tot.length ? tot.map((c) => `<div class="cat"><b>${ico(c.cat)} ${esc(c.cat)}</b><span class="n">${num(c.n)}</span><div class="bar"><i style="width:${Math.max(2, (100 * c.n) / mx).toFixed(1)}%"></i></div><small>${num(c.items)} รายการ</small></div>`).join("") : `<p class="hint">ยังไม่มีคนใช้งานในช่วงนี้</p>`}</div>
+      ${dayChart(d.byDay)}
+      <h2>🏆 ใช้มากสุด</h2>
+      ${tot.length > 1 ? `<div class="chips"><button data-cat="" aria-pressed="${!S.cat}">ทุกหมวด</button>${tot.map((c) => `<button data-cat="${esc(c.cat)}" aria-pressed="${S.cat === c.cat}">${ico(c.cat)} ${esc(c.cat)}</button>`).join("")}</div>` : ""}
+      <div class="card">${top.length ? top.slice(0, S.show).map((x, i) => { const { c, t } = label(x); return `<div class="row"><span class="i">${i + 1}</span><span class="t">${esc(t)}${S.cat ? "" : `<small>${ico(c)} ${esc(c)}</small>`}</span><span class="n">${num(x.n)}</span></div>`; }).join("") : `<p class="hint">ไม่มีรายการ</p>`}</div>
+      ${top.length > S.show ? `<button class="more" data-more>ดูเพิ่ม (${num(top.length - S.show)} รายการ)</button>` : ""}
+      <button class="reload" data-reload>🔄 โหลดใหม่</button>
+      <p class="upd">โหลดล่าสุด ${esc(S.at)} น.</p>`;
+  }
+
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-days],[data-cat],[data-more],[data-reload],#out");
+    if (!t) return;
+    if (t.id === "out") { ss.del(SK); S.data = null; S.key = ""; login(""); return; }
+    if (!S.data) return;
+    if (t.dataset.days) { S.days = Number(t.dataset.days); S.cat = ""; S.show = 30; load(S.key); return; }
+    if (t.hasAttribute("data-reload")) { load(S.key); return; }
+    if (t.hasAttribute("data-more")) S.show += 50;
+    else if (t.hasAttribute("data-cat")) { S.cat = t.dataset.cat; S.show = 30; }
+    draw();
+  });
+
+  const saved = ss.get(SK);
+  if (saved) load(saved); else login("");
+})();
