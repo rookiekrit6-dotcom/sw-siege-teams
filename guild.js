@@ -4,7 +4,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let D = null;
-  const S = { tab: "rank", g: null, gf: "", pb: null, open: null };
+  const S = { tab: "rank", g: null, gf: "", pf: "", pb: null, open: null };
   const pct = (w, n) => (n ? Math.round((100 * w) / n) : 0);
   const ELC = { water: "#4aa3ff", fire: "#ff6a4a", wind: "#f2c94c", light: "#e9e4c8", dark: "#b06cff" };
 
@@ -24,7 +24,7 @@
   };
   const gidOf = (name) => { const g = D.guilds.find((x) => x.name === name); return g ? g.gid : 0; };
   const team = (t, size) => `<div class="tm">${t.map((k) => mon(k, size)).join("")}</div>`;
-  const bar = (p, good) => `<div class="bar"><i style="width:${p}%;background:${good ? "var(--ok)" : "var(--bad)"}"></i></div>`;
+  const bar = (p, good) => `<div class="bar"><i style="width:${p}%;background:${good === "mid" ? "var(--mid)" : good ? "var(--ok)" : "var(--bad)"}"></i></div>`;
   const hours = (h) => {
     const mx = Math.max(...h) || 1;
     return `<div class="heat">${h.map((v, i) => `<i title="${i}:00 · ${v}" style="opacity:${v ? 0.18 + (0.82 * v) / mx : 0.06}"></i>`).join("")}</div><div class="hx">${h.map((v, i) => `<span>${i % 3 ? "" : i}</span>`).join("")}</div>`;
@@ -77,21 +77,67 @@
   }
 
   // ---------- 🗺️ แผนบุก ----------
+  const LV = { g: ["🟢", "ชัว", "ok"], y: ["🟡", "พอได้", "mid"] };
+  const few = (r) => r.n < 3;
+  const recLv = (d) => (d.recs[0] ? d.recs[0].lvl : "");
+  const planFilter = () => D.plan.filter((p) => (!S.gf || p.guild === S.gf)
+    && (S.pf !== "open" || p.decks.some((d) => !d.st.w))
+    && (S.pf !== "nosure" || p.decks.some((d) => !d.st.w && recLv(d) !== "g")));
+  const stTag = (st) => st.w ? `<span class="stg ok">✅ ชนะแล้ว</span>` : st.l ? `<span class="stg bad">⚔️ แพ้ ${st.l} ครั้ง</span>` : `<span class="stg">⬜ ยังไม่มีใครตี</span>`;
   function plan() {
     const gs = [...new Set(D.plan.map((p) => p.guild))];
-    let ps = D.plan.filter((p) => !S.gf || p.guild === S.gf);
-    const LV = { g: ["🟢", "ชัว", "ok"], y: ["🟡", "พอได้", "mid"] };
-    const card = (p, i) => {
-      const lv = p.recs[0] ? LV[p.recs[0].lvl] : ["🔴", "ยังไม่มีทีมแก้", "bad"];
-      return `<div class="card base"><div class="b-h"><span class="b-no">🏠 ${p.base}</span><span class="b-o">${esc(p.owner)}<small class="b-g">${gico(gidOf(p.guild), p.guild, 22)}${esc(p.guild)}</small></span><span class="lv ${lv[2]}">${lv[0]} ${lv[1]}</span></div>
-        ${team(p.deck, 60)}
-        ${p.ours[1] ? `<p class="hint">กิลด์เราตีเด็คนี้มาแล้ว ชนะ ${p.ours[0]}/${p.ours[1]} ครั้ง</p>` : ""}
-        <div class="recs">${p.recs.map((r) => `<div class="rec"><span class="ic">⚔️</span>${team(r.t, 44)}<div class="rr"><b class="${r.lvl === "g" ? "ok" : "mid"}">ชนะ ${r.w}/${r.n}</b>${bar(pct(r.w, r.n), true)}${r.spd ? `<small>⚡ ตัวเร็วสุด +${r.spd}</small>` : ""}</div></div>`).join("")}
-        ${p.bad.map((r) => `<div class="rec no-use"><span class="ic">⛔</span>${team(r.t, 36)}<div class="rr"><b class="bad">อย่าใช้</b><small>แพ้ ${r.n - r.w}/${r.n}</small></div></div>`).join("")}</div></div>`;
+    const ps = planFilter();
+    const rec = (r) => `<div class="rec"><span class="ic">⚔️</span>${team(r.t, 44)}<div class="rr"><b class="${r.lvl === "g" && !few(r) ? "ok" : "mid"}">ชนะ ${r.w}/${r.n}</b>${bar(pct(r.w, r.n), r.lvl === "g" && !few(r) ? true : "mid")}${few(r) ? '<small class="mid">ข้อมูลน้อย</small>' : ""}${r.spd ? `<small>⚡ ตัวเร็วสุด +${r.spd}</small>` : ""}</div></div>${r.who && r.who.length ? `<p class="who">👤 เคยชนะ: ${r.who.map(esc).join(", ")}</p>` : ""}`;
+    const deck = (d) => {
+      if (d.st.w) return `<div class="dk-done"><span class="dk-ow">${esc(d.owner)}</span>${team(d.deck, 36)}${stTag(d.st)}</div>`;
+      const lv = d.recs[0] ? LV[d.recs[0].lvl] : ["🔴", "ยังไม่มีทีมแก้", "bad"];
+      return `<div class="dk-open"><div class="dk-h"><span class="dk-ow">${esc(d.owner)}</span>${stTag(d.st)}<span class="lv ${lv[2]}">${lv[0]} ${lv[1]}</span></div>
+        ${team(d.deck, 60)}
+        ${d.ours[1] ? `<p class="hint">กิลด์เราตีเด็คนี้มาแล้ว ชนะ ${d.ours[0]}/${d.ours[1]} ครั้ง (ทุกรอบ)</p>` : ""}
+        <div class="recs">${d.recs.map(rec).join("")}
+        ${d.bad.map((r) => `<div class="rec no-use"><span class="ic">⛔</span>${team(r.t, 36)}<div class="rr"><b class="bad">อย่าใช้</b><small>แพ้ ${r.n - r.w}/${r.n}</small></div></div>`).join("")}</div></div>`;
     };
-    return `<h2>🗺️ แผนบุกรอบนี้</h2><p class="hint">บ้านที่มีทีม 🟢 ชัว อยู่บนสุด · 🟢 = ชนะ 3 ครั้งขึ้นไปและ 80%+</p>
+    const card = (p) => {
+      const open = p.decks.filter((d) => !d.st.w).length;
+      return `<div class="card base"><div class="b-h"><span class="b-no">🏠 ${p.base}</span><span class="b-o"><span class="b-g">${gico(p.gid, p.guild, 26)}${esc(p.guild)}</span><small>${open ? `เหลือ ${open}/${p.decks.length} เด็ค` : `✅ ชนะครบ ${p.decks.length} เด็ค`}</small></span></div>
+        ${p.decks.map(deck).join("")}</div>`;
+    };
+    return `<h2>🗺️ แผนบุกรอบนี้</h2><p class="hint">ข้อมูล ณ ${esc(D.updated)} · บ้านที่ยังเหลือเด็คอยู่บนสุด · 🟢 ชัว = ชนะ 3 ครั้งขึ้นไปและ 80%+</p>
+      <div class="chips">${[["", "ทุกบ้าน"], ["open", "ยังเหลือเด็ค"], ["nosure", "ยังไม่มีทีมชัว"]].map(([k, l]) => `<button data-pf="${k}" aria-pressed="${S.pf === k}">${l}</button>`).join("")}</div>
       <div class="chips"><button data-gf="" aria-pressed="${!S.gf}">ทุกกิลด์</button>${gs.map((g) => `<button data-gf="${esc(g)}" aria-pressed="${S.gf === g}">${gico(gidOf(g), g, 28)}${esc(g)}</button>`).join("")}</div>
-      ${ps.map(card).join("") || '<p class="hint">ยังไม่มีข้อมูลบ้านรอบนี้ · เปิด SWEX แล้วกดเข้าดูบ้านศัตรู</p>'}`;
+      <button class="copy" data-copy>📋 คัดลอกแผนส่ง LINE <small>(${ps.length} บ้านที่เห็นอยู่ · เฉพาะเด็คที่ยังไม่ชนะ)</small></button>
+      ${ps.map(card).join("") || '<p class="hint">ไม่มีบ้านตามที่กรอง · ถ้ายังไม่มีข้อมูล เปิด SWEX แล้วกดเข้าดูบ้านศัตรู</p>'}`;
+  }
+  // ข้อความแผนสำหรับวางในไลน์กิลด์
+  function planText() {
+    const nm = (t) => t.map((k) => (D.mon[k] || { n: k }).n).join("/");
+    const L = [`🗺️ แผนบุก (ข้อมูล ${D.updated})`];
+    for (const p of planFilter()) {
+      const ds = p.decks.filter((d) => !d.st.w);
+      if (!ds.length) continue;
+      L.push("", `🏠${p.base} ${p.guild}`);
+      for (const d of ds) {
+        L.push(`• ${d.owner}: ${nm(d.deck)}${d.st.l ? ` (เราแพ้มา ${d.st.l})` : ""}`);
+        const r = d.recs[0];
+        if (r) L.push(`  ⚔️ ${nm(r.t)} ${r.lvl === "g" && !few(r) ? "🟢" : "🟡"}${r.w}/${r.n}${r.spd ? ` ⚡+${r.spd}` : ""}${r.who && r.who.length ? ` 👤${r.who.slice(0, 2).join(",")}` : ""}`);
+        else L.push("  🔴 ยังไม่มีทีมแก้");
+      }
+    }
+    return L.join("\n");
+  }
+  async function copyPlan(btn) {
+    const txt = planText();
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+      const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+      ta.remove();
+    }
+    const old = btn.innerHTML;
+    btn.innerHTML = ok ? "✅ คัดลอกแล้ว วางในไลน์ได้เลย" : "คัดลอกไม่ได้ ลองกดค้างที่ข้อความ";
+    if (!ok) { const pre = document.createElement("pre"); pre.className = "plan-txt"; pre.textContent = txt; btn.after(pre); }
+    setTimeout(() => { if (btn.isConnected) btn.innerHTML = old; }, 2500);
   }
 
   // ---------- 🛡️ เด็คเรา ----------
@@ -110,13 +156,15 @@
   }
   document.addEventListener("click", (e) => {
     if (!D) return;
-    const t = e.target.closest("[data-tab],[data-g],[data-back],[data-open],[data-gf]");
+    const t = e.target.closest("[data-tab],[data-g],[data-back],[data-open],[data-gf],[data-pf],[data-copy]");
     if (!t) return;
+    if (t.hasAttribute("data-copy")) { copyPlan(t); return; }
     if (t.dataset.tab) { S.tab = t.dataset.tab; S.g = null; window.scrollTo(0, 0); }
     else if (t.dataset.g) { S.g = t.dataset.g; S.open = null; window.scrollTo(0, 0); }
     else if (t.hasAttribute("data-back")) { S.g = null; }
     else if (t.dataset.open) { S.open = S.open === t.dataset.open ? null : t.dataset.open; }
     else if (t.hasAttribute("data-gf")) { S.gf = t.dataset.gf; }
+    else if (t.hasAttribute("data-pf")) { S.pf = t.dataset.pf; }
     draw();
   });
   // ---------- 🔒 ใส่รหัส ----------
