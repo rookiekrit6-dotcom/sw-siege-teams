@@ -9,7 +9,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const WGB = window.SITE === "wgb"; // หน้า ศึกกิลด์ข้ามพิภพ (wgb.html) ใช้โค้ดชุดเดียวกัน แต่อ่านข้อมูลจาก data/wgb/ และไม่มีแยกบ้าน
-  const state = { mode: "def", q: "", el: "", data: "", base: (() => { if (WGB) return "5"; try { return localStorage.getItem("base.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })(), season: "", pick: [], pq: "", pel: "", open: new Set(), runesOpen: new Set(), more: new Set() };
+  const state = { mode: "def", q: "", el: "", data: "", base: (() => { if (WGB) return "5"; try { return localStorage.getItem("base.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })(), season: "", pick: [], pq: "", pel: "", open: new Set(), runesOpen: new Set(), more: new Set(), star: (() => { try { return localStorage.getItem("star.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })() };
   let MON = {}, TEAMS = { def: [], atk: [] }, BY_ID = {}, UPDATED = "", SEASONS = [], MUS = [];
   // สกินคอลแลบ = มอนต้นฉบับ SW (สกิลชุดเดียวกัน ข้อมูลจาก SWARFARM skill_group) → รวมสถิติเป็นตัวเดียว แสดงชื่อต้นฉบับ
   // ตระกูลคอลแลบ → ตระกูลต้นฉบับ (เลขตระกูล = id ÷ 100 ปัดลง, ธาตุเดียวกัน)
@@ -427,7 +427,9 @@
   }
   // กรอง "ตี 1–2 ตัว": เหลือเฉพาะการ์ดที่ทีมตีใช้ไม่ถึง 3 ตัว (ทีมโจมตี = ทีมนั้นต้องมี 1–2 ตัว)
   const two = (t, x) => (t.side === "atk" ? t.m : x.atk).length <= 2;
-  const musFor = (t) => t.mus.filter((x) => (!state.season || x.season === state.season) && (state.data !== "two" || two(t, x)));
+  // ทีมตีที่ใช้แค่มอนเกิด ≤4 ดาว (ตัวกรอง "ทีมตี 4★ ลงไป")
+  const nat4 = (team) => team.filter(Boolean).every((k) => MON[k] && MON[k].s && MON[k].s <= 4);
+  const musFor = (t) => t.mus.filter((x) => (!state.season || x.season === state.season) && (state.data !== "two" || two(t, x)) && (state.star !== "4" || t.side !== "def" || nat4(x.atk)));
 
   /* ---------- filtering ---------- */
   function baseFilter(t, ignorePick) {
@@ -438,6 +440,7 @@
     if (state.data === "two" && !mus.length) return false;
     if (state.data === "mine" && !(BOX && (t.side === "atk" ? mus.length && ownsAll(t.m) : mus.some((x) => ownsAll(x.atk))))) return false;
     if (state.season && !mus.length) return false;
+    if (state.star === "4" && (t.side === "atk" ? !nat4(t.m) : !mus.length)) return false;
     if (state.el && !t.m.some((k) => MON[k] && MON[k].el === state.el)) return false;
     if (state.q && !teamMatch(t.m, state.q)) return false; // ค้นเฉพาะ 3 ตัวหลักของการ์ด ไม่นับทีมที่อยู่ด้านล่าง
     if (!ignorePick && state.pick.length && !state.pick.every((k) => t.m.includes(k))) return false;
@@ -535,7 +538,7 @@
     const title = t.side === "atk" ? `ตีชนะทีมตั้งรับ ${mus.length} ทีม` : `ทีมตีที่ชนะเด็คนี้ ${mus.length} ทีม`;
     const all = state.more.has(t.id), shown = all ? mus : mus.slice(0, SHOW_FIRST), rest = mus.length - shown.length;
     return `<div class="det" id="det-${esc(t.id)}"><h3><img class="h3-art" src="img/art/cheer.webp" alt="" width="34" height="34">${title}</h3>${shown.map((x) => matchupHTML(t, x)).join("")}
-      ${rest > 0 ? `<button type="button" class="more-btn" data-more="${esc(t.id)}">ดูอีก ${rest} ทีม ▾</button>` : ""}
+      ${rest > 0 ? `<button type="button" class="more-btn" data-more="${esc(t.id)}">ดูอีก ${rest} ทีม ▾</button>` : all && mus.length > SHOW_FIRST ? `<button type="button" class="more-btn" data-less="${esc(t.id)}">ซ่อน ▴</button>` : ""}
       <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์ทีมนี้</button></div></div>`;
   }
 
@@ -851,6 +854,15 @@
       const b = e.target.closest("button"); if (!b) return;
       setBase(b.dataset.b); render(); renderPicker();
     });
+    const starSeg = $("#starSeg");
+    if (starSeg) {
+      setPressed("#starSeg button", "s", state.star);
+      starSeg.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-s]"); if (!b) return;
+        state.star = b.dataset.s; try { localStorage.setItem("star.v1", state.star); } catch (err) {}
+        setPressed("#starSeg button", "s", state.star); render(); renderPicker();
+      });
+    }
     $("#dataSeg").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       state.data = b.dataset.d; setPressed("#dataSeg button", "d", state.data); render(); renderPicker();
@@ -910,6 +922,13 @@
       }
       const mb = e.target.closest("button[data-more]");
       if (mb) { state.more.add(mb.dataset.more); rerenderTeam(mb.dataset.more); return; }
+      const lb = e.target.closest("button[data-less]");
+      if (lb) {
+        const id = lb.dataset.less; state.more.delete(id); rerenderTeam(id);
+        const card = document.getElementById("t-" + id);
+        if (card) { const r = card.getBoundingClientRect(); if (r.top < 0) card.scrollIntoView({ block: "start" }); const h = card.querySelector("button.head"); if (h) h.focus({ preventScroll: true }); }
+        return;
+      }
       const sb = e.target.closest("button[data-share]");
       if (sb) { share(sb.dataset.share); return; }
       const hb = e.target.closest("button[data-team]");

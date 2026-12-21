@@ -548,3 +548,6 @@ html[lang="th"] .donate-or-bank{display:none}
 .mswitch a{position:relative;flex:1;text-align:center;padding:9px 4px;border-radius:10px;font-weight:700;font-size:.92rem;color:var(--mute);text-decoration:none;line-height:1.25}
 .mswitch a[aria-current]{background:linear-gradient(#f0d488,#c99a3e);color:#2a1a0c;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .mswitch .mnew{position:absolute;right:6px;top:-9px;background:#e3443b;color:#fff;font-size:.62rem;padding:1px 6px;border-radius:8px;font-weight:700}
+
+/* ตัวกรองทีมตีตามดาว */
+#starSeg .seg-l{display:inline-flex;align-items:center;padding:0 4px 0 12px;font-size:.78rem;color:var(--mute);white-space:nowrap}
