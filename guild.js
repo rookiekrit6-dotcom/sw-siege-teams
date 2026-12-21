@@ -70,15 +70,29 @@
         <p>⏰ บุกหนักช่วง <b>${g.peak.map(hh).join(" และ ") || "-"}</b></p>
         ${worst ? `<p>🛡️ เด็คเราที่โดนกิลด์นี้ตีแตกบ่อยสุด</p>${team(worst.d, 48)}<p class="hint">โดนตีแตก ${worst.w}/${worst.n} ครั้ง</p>` : ""}
       </div>
+      <h2>🎯 มอนที่ควรใช้ตีกิลด์นี้</h2><p class="hint">มอนที่อยู่ในทีมที่ชนะกิลด์นี้บ่อยสุด (ทุกรอบ)</p>
+      ${g.usemon.length ? `<div class="card um">${g.usemon.map((u) => `<span class="umi">${mon(u.k, 56)}<b class="ok">ชนะ ${u.w}</b><small>จาก ${u.n}</small></span>`).join("")}</div>` : '<p class="hint">ยังไม่มีข้อมูลพอ</p>'}
+      <h2>🗺️ แผนเตรียมรบ</h2><p class="hint">เด็คที่กิลด์นี้เคยตั้ง (เจอบ่อยสุดอยู่บน) + ทีมที่ควรใช้ตี · ใช้ได้ทันทีถ้าเจอกิลด์นี้อีก</p>
+      ${g.prep.map(prepCard).join("") || '<p class="hint">ยังไม่เคยตีกิลด์นี้</p>'}
+      <h2>🛡️ เด็คเราที่กันกิลด์นี้ได้</h2><p class="hint">กันได้ดีสุดอยู่บน · โดนตีน้อยกว่า 3 ครั้ง = ข้อมูลน้อย</p>
+      ${g.holds.length && g.holds.every((d) => !d.held) ? `<div class="card warn">⚠️ กิลด์นี้ตีแตกทุกเด็คของเรา (${g.atk_w}/${g.atk_n}) · ถ้าเจออีก ลองเด็คแนวใหม่ที่ยังไม่เคยตั้งให้เขาเห็น</div>` : ""}
+      ${g.holds.map((d) => `<div class="card dk">${team(d.d, 44)}<div class="dk-r"><b class="${!d.held ? "bad" : pct(d.held, d.n) >= 50 ? "ok" : "mid"}">กันได้ ${d.held}/${d.n}</b>${bar(pct(d.held, d.n), d.held ? (pct(d.held, d.n) >= 50 ? true : "mid") : false)}${d.n < 3 ? '<small class="mid">ข้อมูลน้อย</small>' : ""}</div></div>`).join("")}
       <h2>⏰ เวลาที่กิลด์นี้บุก</h2><div class="card">${hours(g.hours)}</div>
-      <h2>👑 คนที่มาตีเรา</h2><p class="hint">กดชื่อเพื่อดูว่าเขาตีเด็คไหนของเรา</p>${g.members.filter((m) => m.n).map(mrow).join("")}
-      <h2>🛡️ เด็คตั้งรับของกิลด์นี้</h2><p class="hint">เด็คที่เราเคยไปตี · กันเราได้มากสุดอยู่บน</p>
-      ${g.theirdecks.map((d) => `<div class="card dk">${team(d.d, 48)}<div class="dk-r"><b class="${pct(d.held, d.n) >= 50 ? "bad" : "ok"}">${pct(d.n - d.held, d.n)}%</b><small>เราชนะ ${d.n - d.held}/${d.n}</small></div></div>`).join("")}`;
+      <h2>👑 คนที่มาตีเรา</h2><p class="hint">กดชื่อเพื่อดูว่าเขาตีเด็คไหนของเรา</p>${g.members.filter((m) => m.n).map(mrow).join("")}`;
   }
 
   // ---------- 🗺️ แผนบุก ----------
   const LV = { g: ["🟢", "ชัว", "ok"], y: ["🟡", "พอได้", "mid"] };
   const few = (r) => r.n < 3;
+  const nmT = (t) => t.map((k) => (D.mon[k] || { n: k }).n).join("/");
+  const rec = (r) => {
+    const sure = r.lvl === "g" && !few(r);
+    return `<div class="rec"><span class="ic">⚔️</span>${team(r.t, 44)}<div class="rr"><b class="${sure ? "ok" : "mid"}">ชนะ ${r.w}/${r.n}</b>${bar(pct(r.w, r.n), sure ? true : "mid")}${few(r) ? '<small class="mid">ข้อมูลน้อย</small>' : ""}${r.spd ? `<small>⚡ ตัวเร็วสุด +${r.spd}</small>` : ""}</div></div>${r.sim ? `<p class="who">🔍 จากเด็คคล้าย (เหมือน 2 ใน 3): ${esc(nmT(r.sim))}</p>` : ""}${r.who && r.who.length ? `<p class="who">👤 เคยชนะ: ${r.who.map(esc).join(", ")}</p>` : ""}`;
+  };
+  const badRow = (r) => `<div class="rec no-use"><span class="ic">⛔</span>${team(r.t, 36)}<div class="rr"><b class="bad">อย่าใช้</b><small>แพ้ ${r.n - r.w}/${r.n}</small></div></div>`;
+  const prepCard = (x) => `<div class="card base"><div class="dk-h"><span class="dk-ow">เจอ ${x.n} ครั้ง · ${x.owners} คนตั้ง</span><span class="stg ${x.held ? "bad" : "ok"}">กันเราได้ ${x.held}/${x.n}</span>${x.prev ? '<span class="stg">🔮 รอบก่อน</span>' : ""}</div>
+      ${team(x.d, 56)}
+      <div class="recs">${x.recs.map(rec).join("") || '<p class="hint">🔴 ยังไม่มีทีมแก้</p>'}${x.bad.map(badRow).join("")}</div></div>`;
   const recLv = (d) => (d.recs[0] ? d.recs[0].lvl : "");
   const planFilter = () => D.plan.filter((p) => (!S.gf || p.guild === S.gf)
     && (S.pf !== "open" || p.decks.some((d) => !d.st.w))
@@ -87,7 +101,6 @@
   function plan() {
     const gs = [...new Set(D.plan.map((p) => p.guild))];
     const ps = planFilter();
-    const rec = (r) => `<div class="rec"><span class="ic">⚔️</span>${team(r.t, 44)}<div class="rr"><b class="${r.lvl === "g" && !few(r) ? "ok" : "mid"}">ชนะ ${r.w}/${r.n}</b>${bar(pct(r.w, r.n), r.lvl === "g" && !few(r) ? true : "mid")}${few(r) ? '<small class="mid">ข้อมูลน้อย</small>' : ""}${r.spd ? `<small>⚡ ตัวเร็วสุด +${r.spd}</small>` : ""}</div></div>${r.who && r.who.length ? `<p class="who">👤 เคยชนะ: ${r.who.map(esc).join(", ")}</p>` : ""}`;
     const deck = (d) => {
       if (d.st.w) return `<div class="dk-done"><span class="dk-ow">${esc(d.owner)}</span>${team(d.deck, 36)}${stTag(d.st)}</div>`;
       const lv = d.recs[0] ? LV[d.recs[0].lvl] : ["🔴", "ยังไม่มีทีมแก้", "bad"];
@@ -95,7 +108,7 @@
         ${team(d.deck, 60)}
         ${d.ours[1] ? `<p class="hint">กิลด์เราตีเด็คนี้มาแล้ว ชนะ ${d.ours[0]}/${d.ours[1]} ครั้ง (ทุกรอบ)</p>` : ""}
         <div class="recs">${d.recs.map(rec).join("")}
-        ${d.bad.map((r) => `<div class="rec no-use"><span class="ic">⛔</span>${team(r.t, 36)}<div class="rr"><b class="bad">อย่าใช้</b><small>แพ้ ${r.n - r.w}/${r.n}</small></div></div>`).join("")}</div></div>`;
+        ${d.bad.map(badRow).join("")}</div></div>`;
     };
     const card = (p) => {
       const open = p.decks.filter((d) => !d.st.w).length;
@@ -106,11 +119,21 @@
       <div class="chips">${[["", "ทุกบ้าน"], ["open", "ยังเหลือเด็ค"], ["nosure", "ยังไม่มีทีมชัว"]].map(([k, l]) => `<button data-pf="${k}" aria-pressed="${S.pf === k}">${l}</button>`).join("")}</div>
       <div class="chips"><button data-gf="" aria-pressed="${!S.gf}">ทุกกิลด์</button>${gs.map((g) => `<button data-gf="${esc(g)}" aria-pressed="${S.gf === g}">${gico(gidOf(g), g, 28)}${esc(g)}</button>`).join("")}</div>
       <button class="copy" data-copy>📋 คัดลอกแผนส่ง LINE <small>(${ps.length} บ้านที่เห็นอยู่ · เฉพาะเด็คที่ยังไม่ชนะ)</small></button>
-      ${ps.map(card).join("") || '<p class="hint">ไม่มีบ้านตามที่กรอง · ถ้ายังไม่มีข้อมูล เปิด SWEX แล้วกดเข้าดูบ้านศัตรู</p>'}`;
+      ${ps.map(card).join("") || '<p class="hint">ไม่มีบ้านตามที่กรอง · ถ้ายังไม่มีข้อมูล เปิด SWEX แล้วกดเข้าดูบ้านศัตรู</p>'}
+      ${predict()}`;
+  }
+  // 🔮 เด็คที่กิลด์คู่แข่งรอบนี้เคยตั้งในรอบก่อน แต่รอบนี้ยังไม่เห็น
+  function predict() {
+    const seen = new Set(D.plan.flatMap((p) => p.decks.map((d) => [...d.deck].sort().join("|"))));
+    const out = D.guilds.filter((g) => g.cur && (!S.gf || g.name === S.gf)).map((g) => {
+      const xs = g.prep.filter((x) => x.prev && !seen.has([...x.d].sort().join("|")));
+      return xs.length ? `<h3 class="pr-h">${gico(g.gid, g.name, 28)}${esc(g.name)}</h3>${xs.map(prepCard).join("")}` : "";
+    }).join("");
+    return out ? `<h2>🔮 เด็คที่คาดว่าจะเจอ (จากรอบก่อน)</h2><p class="hint">กิลด์นี้เคยตั้งเด็คเหล่านี้ในรอบก่อน แต่รอบนี้ยังไม่เห็น · พอเปิดดูบ้านใน SWEX จะย้ายขึ้นไปอยู่ในแผนด้านบน</p>${out}` : "";
   }
   // ข้อความแผนสำหรับวางในไลน์กิลด์
   function planText() {
-    const nm = (t) => t.map((k) => (D.mon[k] || { n: k }).n).join("/");
+    const nm = nmT;
     const L = [`🗺️ แผนบุก (ข้อมูล ${D.updated})`];
     for (const p of planFilter()) {
       const ds = p.decks.filter((d) => !d.st.w);
