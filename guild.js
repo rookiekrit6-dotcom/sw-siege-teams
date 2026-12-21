@@ -4,7 +4,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let D = null;
-  const S = { tab: "rank", g: null, gf: "", pf: "", pb: null, open: null };
+  const S = { tab: "rank", g: null, gf: "", pf: "", pb: null, open: null, r: 0 };
   const pct = (w, n) => (n ? Math.round((100 * w) / n) : 0);
   const ELC = { water: "#4aa3ff", fire: "#ff6a4a", wind: "#f2c94c", light: "#e9e4c8", dark: "#b06cff" };
 
@@ -118,7 +118,10 @@
     return `<h2>🗺️ แผนบุกรอบนี้</h2><p class="hint">ข้อมูล ณ ${esc(D.updated)} · บ้านที่ยังเหลือเด็คอยู่บนสุด · 🟢 ชัว = ชนะ 3 ครั้งขึ้นไปและ 80%+</p>
       <div class="chips">${[["", "ทุกบ้าน"], ["open", "ยังเหลือเด็ค"], ["nosure", "ยังไม่มีทีมชัว"]].map(([k, l]) => `<button data-pf="${k}" aria-pressed="${S.pf === k}">${l}</button>`).join("")}</div>
       <div class="chips"><button data-gf="" aria-pressed="${!S.gf}">ทุกกิลด์</button>${gs.map((g) => `<button data-gf="${esc(g)}" aria-pressed="${S.gf === g}">${gico(gidOf(g), g, 28)}${esc(g)}</button>`).join("")}</div>
-      <button class="copy" data-copy>📋 คัดลอกแผนส่ง LINE <small>(${ps.length} บ้านที่เห็นอยู่ · เฉพาะเด็คที่ยังไม่ชนะ)</small></button>
+      ${peakCard()}
+      <div class="btn2"><button class="copy" data-img="plan">🖼️ สร้างรูปแผนบุก</button><button class="copy alt" data-copy>📋 คัดลอก</button></div>
+      <p class="hint">ใช้บ้านตามที่กรองอยู่ (${ps.length} บ้าน) · เฉพาะเด็คที่ยังไม่ชนะ</p>
+      <div id="imgout"></div>
       ${ps.map(card).join("") || '<p class="hint">ไม่มีบ้านตามที่กรอง · ถ้ายังไม่มีข้อมูล เปิด SWEX แล้วกดเข้าดูบ้านศัตรู</p>'}
       ${predict()}`;
   }
@@ -135,6 +138,8 @@
   function planText() {
     const nm = nmT;
     const L = [`🗺️ แผนบุก (ข้อมูล ${D.updated})`];
+    const pk = peakInfo();
+    if (pk) L.push(`⏰ ศัตรูบุกหนัก ${pk.spans.map(span).join(", ")} รีบตีก่อนช่วงนี้`);
     for (const p of planFilter()) {
       const ds = p.decks.filter((d) => !d.st.w);
       if (!ds.length) continue;
@@ -163,6 +168,227 @@
     setTimeout(() => { if (btn.isConnected) btn.innerHTML = old; }, 2500);
   }
 
+  // ---------- ⏰ ช่วงที่ศัตรูบุกหนัก (รวมกิลด์คู่แข่งรอบนี้) ----------
+  const bkkHour = () => { try { return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", hourCycle: "h23" }).format(new Date())); } catch (e) { return new Date().getHours(); } };
+  function peakInfo() {
+    const cur = D.guilds.filter((g) => g.cur);
+    const sum = Array(24).fill(0);
+    cur.forEach((g) => g.hours.forEach((v, i) => { sum[i] += v; }));
+    const mx = Math.max(...sum);
+    if (!mx) return null;
+    const hot = sum.map((v) => v >= mx * 0.5);
+    // ช่วงต่อเนื่องของชั่วโมงที่บุกหนัก
+    const spans = [];
+    for (let h = 0; h < 24; h++) if (hot[h] && !hot[(h + 23) % 24]) { let e = h; while (hot[(e + 1) % 24] && e - h < 23) e++; spans.push([h, (e + 1) % 24]); }
+    const now = bkkHour();
+    let next = null;
+    if (!hot[now]) for (let k = 1; k < 24; k++) if (hot[(now + k) % 24]) { next = k; break; }
+    return { cur, sum, hot, spans, now, next, inNow: hot[now] };
+  }
+  const span = ([a, b]) => `${String(a).padStart(2, "0")}:00–${String(b).padStart(2, "0")}:00`;
+  function peakCard() {
+    const p = peakInfo();
+    if (!p) return "";
+    const mx = Math.max(...p.sum);
+    return `<div class="card peak${p.inNow ? " hotnow" : ""}">
+      <p class="pk-t">${p.inNow ? `🔴 ตอนนี้ (${String(p.now).padStart(2, "0")}:xx) ศัตรูกำลังบุกหนัก` : `⏰ อีกประมาณ <b>${p.next}</b> ชม. ถึงช่วงศัตรูบุกหนัก`}</p>
+      <p>ช่วงบุกหนัก: <b>${p.spans.map(span).join(", ")}</b></p>
+      <div class="heat">${p.sum.map((v, i) => `<i class="${i === p.now ? "nowh" : ""}" title="${i}:00 · ${v}" style="opacity:${v ? 0.18 + (0.82 * v) / mx : 0.06}"></i>`).join("")}</div><div class="hx">${p.sum.map((v, i) => `<span>${i % 3 ? "" : i}</span>`).join("")}</div>
+      <p class="hint">${p.cur.map((g) => `${esc(g.name)} ${g.peak.map((h) => String(h).padStart(2, "0") + ":00").join("/") || "-"}`).join(" · ")} · ▮ ขอบขาว = ตอนนี้ · คิดจากทุกครั้งที่กิลด์เหล่านี้เคยตีเรา</p>
+      <p class="hint">💡 ก่อนถึงช่วงนี้: ให้คนที่ยังไม่ได้ตีรีบตี และตั้งเด็คที่กันได้ดีไว้ก่อน</p></div>`;
+  }
+
+  // ---------- 🖼️ วาดรูป (canvas) ----------
+  const W = 1080, PAD = 36, FONT = '"Noto Sans Thai", sans-serif';
+  const imgCache = {};
+  const loadImg = (src) => imgCache[src] || (imgCache[src] = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
+  const monSrc = (k) => { const m = D.mon[k]; return m && m.img ? m.img.replace(/^_sample\/gi\/(\d+)/, "img/mon/g$1") : ""; };
+  async function preload(keys, gids) {
+    await Promise.all([...new Set(keys)].map(monSrc).filter(Boolean).map(loadImg).concat([...new Set(gids)].map((g) => D.gicon && D.gicon[g]).filter(Boolean).map(loadImg)));
+    try { await Promise.all(["400", "600", "800"].map((w) => document.fonts.load(`${w} 24px "Noto Sans Thai"`, "กขคABC"))); } catch (e) { /* ใช้ฟอนต์สำรอง */ }
+  }
+  const C = { bg: "#17110b", card: "#251b12", line: "#4a3826", txt: "#f4ead8", mute: "#b9a68a", gold: "#f0c060", ok: "#5fd18b", mid: "#f2c94c", bad: "#ff6b5e" };
+  function fit(x, s, w) { s = String(s); if (x.measureText(s).width <= w) return s; while (s.length > 1 && x.measureText(s + "…").width > w) s = s.slice(0, -1); return s + "…"; }
+  function text(x, s, X, Y, o) {
+    o = o || {}; x.font = `${o.w || 400} ${o.s || 26}px ${FONT}`; x.fillStyle = o.c || C.txt; x.textAlign = o.a || "left"; x.textBaseline = "alphabetic";
+    const t = o.max ? fit(x, s, o.max) : String(s); x.fillText(t, X, Y); return x.measureText(t).width;
+  }
+  function rr(x, X, Y, w, h, r, fill, stroke) { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 2; x.stroke(); } }
+  async function drawMon(x, k, X, Y, s, names) {
+    const m = D.mon[k] || { n: k, el: "light" };
+    const nm = /^id\d+$/.test(m.n) ? "มอนใหม่" : m.n;
+    const im = monSrc(k) ? await loadImg(monSrc(k)) : null;
+    rr(x, X, Y, s, s, 12, "#2c2117", ELC[m.el] || "#888");
+    if (im) { x.save(); rr(x, X + 2, Y + 2, s - 4, s - 4, 10); x.clip(); x.drawImage(im, X + 2, Y + 2, s - 4, s - 4); x.restore(); }
+    else text(x, "?", X + s / 2, Y + s * 0.65, { s: s * 0.45, w: 800, c: C.mute, a: "center" });
+    if (names) text(x, nm, X + s / 2, Y + s + 22, { s: 17, c: C.mute, a: "center", max: s + 14 });
+  }
+  async function drawTeam(x, t, X, Y, s, names) { for (let i = 0; i < t.length; i++) await drawMon(x, t[i], X + i * (s + 12), Y, s, names); return t.length * (s + 12) - 12; }
+  async function drawGicon(x, gid, name, X, Y, s) {
+    const u = D.gicon && D.gicon[gid], im = u ? await loadImg(u) : null;
+    if (im) { x.save(); rr(x, X, Y, s, s, s * 0.18); x.clip(); x.drawImage(im, X, Y, s, s); x.restore(); return; }
+    rr(x, X, Y, s, s, s * 0.18, `hsl(${(Number(gid) * 47) % 360} 45% 32%)`);
+    const ch = [...String(name || "").replace(/[^\p{L}\p{N}]/gu, "")][0] || "?";
+    text(x, ch.toUpperCase(), X + s / 2, Y + s * 0.68, { s: s * 0.5, w: 800, c: "#fff", a: "center" });
+  }
+  // วาดบล็อกต่อกันลงหลายหน้า (หน้าละไม่เกิน MAXH) แล้วคืน dataURL
+  const MAXH = 3600;
+  async function render(blocks, title) {
+    const pages = []; let cur = [], h = 0;
+    for (const b of blocks) { if (cur.length && h + b.h > MAXH - 60) { pages.push(cur); cur = []; h = 0; } cur.push(b); h += b.h; }
+    if (cur.length) pages.push(cur);
+    const out = [];
+    for (let p = 0; p < pages.length; p++) {
+      const H = pages[p].reduce((a, b) => a + b.h, 0) + PAD * 2 + 50;
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const x = cv.getContext("2d");
+      x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+      let y = PAD;
+      for (const b of pages[p]) { await b.draw(x, y); y += b.h; }
+      text(x, `${title}${pages.length > 1 ? ` · หน้า ${p + 1}/${pages.length}` : ""} · ห้องVIP`, W / 2, H - PAD + 4, { s: 18, c: C.mute, a: "center" });
+      out.push(cv.toDataURL("image/png"));
+    }
+    return out;
+  }
+  const pctTxt = (w, n) => `${pct(w, n)}%`;
+
+  // 1) รูปแผนบุก
+  async function planImage() {
+    const ps = planFilter().map((p) => ({ ...p, od: p.decks.filter((d) => !d.st.w) })).filter((p) => p.od.length);
+    const keys = ps.flatMap((p) => p.od.flatMap((d) => d.deck.concat(d.recs[0] ? d.recs[0].t : [])));
+    await preload(keys, ps.map((p) => p.gid));
+    const pk = peakInfo();
+    const blocks = [{ h: pk ? 150 : 110, draw: async (x, y) => {
+      text(x, "🗺️ แผนบุกวันนี้", PAD, y + 48, { s: 46, w: 800, c: C.gold });
+      text(x, `ข้อมูล ${D.updated} · เหลือ ${ps.reduce((a, p) => a + p.od.length, 0)} เด็คใน ${ps.length} บ้าน`, PAD, y + 92, { s: 26, c: C.mute });
+      if (pk) text(x, `⏰ ศัตรูบุกหนัก ${pk.spans.map(span).join(", ")} — รีบตีก่อนช่วงนี้`, PAD, y + 132, { s: 26, w: 600, c: C.bad, max: W - PAD * 2 });
+    } }];
+    if (!ps.length) blocks.push({ h: 120, draw: async (x, y) => { rr(x, PAD, y, W - PAD * 2, 100, 18, C.card, C.line); text(x, "🎉 ชนะครบทุกบ้านแล้ว", W / 2, y + 64, { s: 36, w: 800, c: C.ok, a: "center" }); } });
+    for (const p of ps) {
+      blocks.push({ h: 84, draw: async (x, y) => {
+        rr(x, PAD, y + 10, W - PAD * 2, 64, 14, "#3a2a1a");
+        const bw = text(x, `🏠 ${p.base}`, PAD + 18, y + 54, { s: 32, w: 800, c: C.gold });
+        await drawGicon(x, p.gid, p.guild, PAD + 40 + bw, y + 18, 48);
+        text(x, p.guild, PAD + 100 + bw, y + 54, { s: 28, w: 600, max: 560 - bw });
+        text(x, `เหลือ ${p.od.length}/${p.decks.length} เด็ค`, W - PAD - 18, y + 54, { s: 24, c: C.mute, a: "right" });
+      } });
+      for (const d of p.od) {
+        const r = d.recs[0];
+        blocks.push({ h: 214, draw: async (x, y) => {
+          rr(x, PAD, y + 6, W - PAD * 2, 200, 16, C.card, C.line);
+          text(x, d.owner, PAD + 20, y + 46, { s: 26, w: 700, max: 560 });
+          const st = d.st.l ? [`⚔️ เราแพ้มา ${d.st.l} ครั้ง`, C.bad] : ["⬜ ยังไม่มีใครตี", C.mute];
+          text(x, st[0], W - PAD - 20, y + 46, { s: 22, c: st[1], a: "right" });
+          await drawTeam(x, d.deck, PAD + 20, y + 62, 76, true);
+          text(x, "➜", PAD + 296, y + 112, { s: 40, w: 800, c: C.gold, a: "center" });
+          if (r) {
+            await drawTeam(x, r.t, PAD + 330, y + 62, 76, true);
+            const sure = r.lvl === "g" && !few(r);
+            const tx = PAD + 610;
+            text(x, `${sure ? "🟢 ชัว" : "🟡 พอได้"}`, tx, y + 92, { s: 26, w: 800, c: sure ? C.ok : C.mid });
+            text(x, `ชนะ ${r.w}/${r.n}${r.spd ? ` · ⚡+${r.spd}` : ""}`, tx, y + 126, { s: 24, c: C.txt, max: W - PAD - 20 - tx });
+            const sub = r.who && r.who.length ? `👤 ${r.who.slice(0, 2).join(", ")}` : r.sim ? "🔍 จากเด็คคล้าย" : "";
+            if (sub) text(x, sub, tx, y + 160, { s: 21, c: C.mute, max: W - PAD - 20 - tx });
+          } else text(x, "🔴 ยังไม่มีทีมแก้", PAD + 330, y + 112, { s: 28, w: 800, c: C.bad });
+        } });
+      }
+    }
+    return render(blocks, `แผนบุก ${D.updated}`);
+  }
+
+  // 3) รูปสรุปหลังจบรอบ
+  const MED = ["🥇", "🥈", "🥉"];
+  const rankOk = (r) => !r.live && new Set([r.rank].concat(r.opp.map((o) => o.rank))).size === r.opp.length + 1;
+  async function sumImage(r) {
+    const keys = r.best.flatMap((b) => b.d);
+    await preload(keys, r.opp.map((o) => o.gid));
+    const ok = rankOk(r);
+    const blocks = [];
+    blocks.push({ h: 120, draw: async (x, y) => {
+      text(x, `📜 สรุปซีจรอบ ${r.date}`, PAD, y + 50, { s: 46, w: 800, c: C.gold });
+      text(x, r.live ? `⏳ รอบนี้ยังไม่จบ · ข้อมูลถึง ${D.updated}` : `${ok ? `ห้องVIP ได้อันดับ ${r.rank} ${MED[r.rank - 1] || ""} · ` : ""}คนลงตี ${r.members} คน`, PAD, y + 96, { s: 26, c: C.mute });
+    } });
+    blocks.push({ h: 170, draw: async (x, y) => {
+      const bw = (W - PAD * 2 - 20) / 2;
+      for (const [i, [lab, w, n, good]] of [["⚔️ เราตีชนะ", r.aw, r.an, true], ["🛡️ เรากันได้", r.dh, r.dn, true]].entries()) {
+        const X = PAD + i * (bw + 20); rr(x, X, y + 6, bw, 150, 18, C.card, C.line);
+        text(x, lab, X + 24, y + 50, { s: 26, c: C.mute });
+        text(x, pctTxt(w, n), X + 24, y + 120, { s: 64, w: 800, c: pct(w, n) >= 70 ? C.ok : pct(w, n) >= 40 ? C.mid : C.bad });
+        text(x, `${w}/${n}`, X + bw - 24, y + 120, { s: 28, c: C.mute, a: "right" });
+      }
+    } });
+    for (const o of r.opp) blocks.push({ h: 112, draw: async (x, y) => {
+      rr(x, PAD, y + 6, W - PAD * 2, 100, 16, C.card, C.line);
+      await drawGicon(x, o.gid, o.name, PAD + 16, y + 20, 72);
+      text(x, `${ok ? (MED[o.rank - 1] || "") + " " : ""}${o.name}`, PAD + 104, y + 52, { s: 28, w: 700, max: 470 });
+      text(x, `⚔️ เราตีชนะ ${o.aw}/${o.an} · 🛡️ กันได้ ${o.dh}/${o.dn}`, PAD + 104, y + 88, { s: 22, c: C.mute, max: 560 });
+      text(x, pctTxt(o.aw, o.an), W - PAD - 24, y + 72, { s: 40, w: 800, c: pct(o.aw, o.an) >= 70 ? C.ok : C.mid, a: "right" });
+    } });
+    if (r.top_a.length) {
+      blocks.push({ h: 60, draw: async (x, y) => text(x, "👑 ตัวตีเด่น", PAD, y + 44, { s: 32, w: 800, c: C.gold }) });
+      r.top_a.forEach((m, i) => blocks.push({ h: 56, draw: async (x, y) => {
+        text(x, `${i < 3 ? MED[i] : i + 1 + "."}  ${m.name}`, PAD + 10, y + 38, { s: 28, w: i < 3 ? 700 : 400, max: 700 });
+        text(x, `ชนะ ${m.w}/${m.n}`, W - PAD - 10, y + 38, { s: 28, w: 700, c: m.w === m.n ? C.ok : C.txt, a: "right" });
+      } }));
+    }
+    if (r.top_d.length) {
+      blocks.push({ h: 70, draw: async (x, y) => text(x, "🛡️ คนที่เด็คกันได้บ่อยสุด", PAD, y + 54, { s: 32, w: 800, c: C.gold }) });
+      r.top_d.forEach((m, i) => blocks.push({ h: 56, draw: async (x, y) => {
+        text(x, `${MED[i]}  ${m.name}`, PAD + 10, y + 38, { s: 28, w: 600, max: 700 });
+        text(x, `กันได้ ${m.h}/${m.n}`, W - PAD - 10, y + 38, { s: 28, w: 700, c: C.ok, a: "right" });
+      } }));
+    }
+    if (r.best.length) {
+      blocks.push({ h: 70, draw: async (x, y) => text(x, "✅ เด็คที่กันได้ดีรอบนี้", PAD, y + 54, { s: 32, w: 800, c: C.gold }) });
+      r.best.forEach((b) => blocks.push({ h: 130, draw: async (x, y) => {
+        rr(x, PAD, y + 4, W - PAD * 2, 120, 16, C.card, C.line);
+        await drawTeam(x, b.d, PAD + 20, y + 14, 72, true);
+        text(x, `กันได้ ${b.h}/${b.n}`, W - PAD - 24, y + 74, { s: 30, w: 800, c: pct(b.h, b.n) >= 50 ? C.ok : C.mid, a: "right" });
+      } }));
+    }
+    return render(blocks, `สรุปซีจ ${r.date}`);
+  }
+  // แสดงรูปที่สร้าง + ปุ่มบันทึก/แชร์
+  async function makeImg(btn, kind) {
+    const box = $("#imgout"); if (!box) return;
+    const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = "⏳ กำลังสร้างรูป…";
+    let urls = [];
+    try { urls = kind === "plan" ? await planImage() : await sumImage(D.rsum[S.r || 0]); }
+    catch (e) { box.innerHTML = `<p class="err">สร้างรูปไม่ได้ (${esc(e.message)})</p>`; }
+    btn.disabled = false; btn.innerHTML = old;
+    if (!urls.length) return;
+    const name = kind === "plan" ? "แผนบุก" : "สรุปซีจ";
+    box.innerHTML = urls.map((u, i) => `<div class="imgw"><img src="${u}" alt="${name} ${i + 1}"><div class="img-b"><a class="copy sm" href="${u}" download="${name}-${i + 1}.png">💾 บันทึกรูป${urls.length > 1 ? ` ${i + 1}/${urls.length}` : ""}</a>${navigator.canShare ? `<button class="copy sm alt" data-share="${i}">📤 แชร์ (LINE)</button>` : ""}</div></div>`).join("");
+    box._urls = urls; box._name = name;
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  async function shareImg(i) {
+    const box = $("#imgout"); const u = box && box._urls && box._urls[i]; if (!u) return;
+    try {
+      const b = await (await fetch(u)).blob();
+      const f = new File([b], `${box._name}-${i + 1}.png`, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });
+    } catch (e) { /* ผู้ใช้กดยกเลิก */ }
+  }
+
+  // ---------- 📜 สรุปรอบ ----------
+  function rounds() {
+    const rs = D.rsum || [];
+    if (!rs.length) return '<p class="hint">ยังไม่มีข้อมูล</p>';
+    const r = rs[S.r || 0], ok = rankOk(r);
+    const big = (lab, w, n) => `<div class="card bigst"><span class="lab">${lab}</span><b class="${pct(w, n) >= 70 ? "ok" : pct(w, n) >= 40 ? "mid" : "bad"}">${pct(w, n)}%</b><small>${w}/${n}</small></div>`;
+    return `<h2>📜 สรุปหลังจบรอบ</h2>
+      <div class="chips">${rs.map((x, i) => `<button data-r="${i}" aria-pressed="${(S.r || 0) === i}">${x.live ? "⏳ " : ""}${esc(x.date)}</button>`).join("")}</div>
+      <p class="hint">${r.live ? `⏳ รอบนี้ยังไม่จบ · ข้อมูลถึง ${esc(D.updated)}` : `${ok ? `ห้องVIP ได้อันดับ ${r.rank} ${MED[r.rank - 1] || ""} · ` : "ไม่มีข้อมูลอันดับสุดท้าย · "}คนลงตี ${r.members} คน`}</p>
+      <div class="bigs">${big("⚔️ เราตีชนะ", r.aw, r.an)}${big("🛡️ เรากันได้", r.dh, r.dn)}</div>
+      ${r.opp.map((o) => `<div class="card vs">${gico(o.gid, o.name, 56)}<span class="vs-n"><b>${ok ? (MED[o.rank - 1] || "") + " " : ""}${esc(o.name)}</b><small>⚔️ เราตีชนะ ${o.aw}/${o.an} · 🛡️ กันได้ ${o.dh}/${o.dn}</small></span><b class="vs-p ${pct(o.aw, o.an) >= 70 ? "ok" : "mid"}">${pct(o.aw, o.an)}%</b></div>`).join("")}
+      <button class="copy" data-img="sum">🖼️ สร้างรูปสรุปรอบ ${esc(r.date)} <small>(บันทึกหรือแชร์ส่งไลน์กิลด์ได้)</small></button>
+      <div id="imgout"></div>
+      <h2>👑 ตัวตีเด่น</h2>${r.top_a.map((m, i) => `<div class="card lr"><span>${i < 3 ? MED[i] : i + 1}</span><b class="m-n">${esc(m.name)}</b><b class="${m.w === m.n ? "ok" : ""}">ชนะ ${m.w}/${m.n}</b></div>`).join("")}
+      ${r.top_d.length ? `<h2>🛡️ คนที่เด็คกันได้บ่อยสุด</h2>${r.top_d.map((m, i) => `<div class="card lr"><span>${MED[i]}</span><b class="m-n">${esc(m.name)}</b><b class="ok">กันได้ ${m.h}/${m.n}</b></div>`).join("")}` : ""}
+      ${r.best.length ? `<h2>✅ เด็คที่กันได้ดีรอบนี้</h2><p class="hint">โดนตี 3 ครั้งขึ้นไป</p>${r.best.map((b) => `<div class="card dk">${team(b.d, 48)}<div class="dk-r"><b class="${pct(b.h, b.n) >= 50 ? "ok" : "mid"}">กันได้ ${b.h}/${b.n}</b>${bar(pct(b.h, b.n), pct(b.h, b.n) >= 50 ? true : "mid")}</div></div>`).join("")}` : ""}`;
+  }
+
   // ---------- 🛡️ เด็คเรา ----------
   function ours() {
     const ds = D.ourdecks;
@@ -175,19 +401,22 @@
 
   function draw() {
     document.querySelectorAll(".nav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === S.tab)));
-    $("#main").innerHTML = S.tab === "rank" ? (S.g ? guild() : rank()) : S.tab === "plan" ? plan() : ours();
+    $("#main").innerHTML = S.tab === "rank" ? (S.g ? guild() : rank()) : S.tab === "plan" ? plan() : S.tab === "sum" ? rounds() : ours();
   }
   document.addEventListener("click", (e) => {
     if (!D) return;
-    const t = e.target.closest("[data-tab],[data-g],[data-back],[data-open],[data-gf],[data-pf],[data-copy]");
+    const t = e.target.closest("[data-tab],[data-g],[data-back],[data-open],[data-gf],[data-pf],[data-copy],[data-img],[data-share],[data-r]");
     if (!t) return;
     if (t.hasAttribute("data-copy")) { copyPlan(t); return; }
+    if (t.dataset.img) { makeImg(t, t.dataset.img); return; }
+    if (t.dataset.share) { shareImg(Number(t.dataset.share)); return; }
     if (t.dataset.tab) { S.tab = t.dataset.tab; S.g = null; window.scrollTo(0, 0); }
     else if (t.dataset.g) { S.g = t.dataset.g; S.open = null; window.scrollTo(0, 0); }
     else if (t.hasAttribute("data-back")) { S.g = null; }
     else if (t.dataset.open) { S.open = S.open === t.dataset.open ? null : t.dataset.open; }
     else if (t.hasAttribute("data-gf")) { S.gf = t.dataset.gf; }
     else if (t.hasAttribute("data-pf")) { S.pf = t.dataset.pf; }
+    else if (t.dataset.r) { S.r = Number(t.dataset.r); }
     draw();
   });
   // ---------- 🔒 ใส่รหัส ----------
