@@ -15,6 +15,14 @@
     const src = m.img ? m.img.replace(/^_sample\/gi\/(\d+)/, "img/mon/g$1") : "";
     return `<span class="mn" style="--c:${ELC[m.el] || "#888"};--s:${size || 56}px">${src ? `<img src="${esc(src)}" alt="" loading="lazy" width="${size || 56}" height="${size || 56}">` : `<i class="noimg">?</i>`}<small>${esc(m.n)}</small></span>`;
   };
+  // ไอคอนกิลด์: รูปจริง (ตัดจากภาพหน้าจอเกม เก็บหลังรหัส) ถ้าไม่มีใช้อักษรแรกบนสีประจำกิลด์
+  const gico = (gid, name, size) => {
+    const s = size || 44, u = D.gicon && D.gicon[gid];
+    if (u) return `<img class="gi" src="${esc(u)}" width="${s}" height="${s}" alt="" style="--gs:${s}px">`;
+    const ch = [...String(name || "").replace(/[^\p{L}\p{N}]/gu, "")][0] || "?";
+    return `<span class="gi gl" style="--gs:${s}px;--h:${(Number(gid) * 47) % 360}" aria-hidden="true">${esc(ch.toUpperCase())}</span>`;
+  };
+  const gidOf = (name) => { const g = D.guilds.find((x) => x.name === name); return g ? g.gid : 0; };
   const team = (t, size) => `<div class="tm">${t.map((k) => mon(k, size)).join("")}</div>`;
   const bar = (p, good) => `<div class="bar"><i style="width:${p}%;background:${good ? "var(--ok)" : "var(--bad)"}"></i></div>`;
   const hours = (h) => {
@@ -26,7 +34,7 @@
   // ---------- 🏆 อันดับกิลด์ ----------
   function rank() {
     const row = (g, i) => `<button class="card g-row${g.cur ? " cur" : ""}" data-g="${g.gid}">
-      <div class="g-top"><span class="no">${g.cur ? "🔴" : i}</span><b class="g-n">${esc(g.name)}</b>${g.few ? '<span class="pill">ข้อมูลน้อย</span>' : ""}<span class="score">${g.score}<small>คะแนนความโหด</small></span></div>
+      <div class="g-top"><span class="no">${g.cur ? "🔴" : i}</span>${gico(g.gid, g.name, 48)}<b class="g-n">${esc(g.name)}</b>${g.few ? '<span class="pill">ข้อมูลน้อย</span>' : ""}<span class="score">${g.score}<small>คะแนนความโหด</small></span></div>
       <div class="two">
         <div><span class="lab">⚔️ ตีเราชนะ</span><b>${pct(g.atk_w, g.atk_n)}%</b><small>${g.atk_w}/${g.atk_n}</small>${bar(pct(g.atk_w, g.atk_n), false)}</div>
         <div><span class="lab">🛡️ กันเราได้</span><b>${pct(g.def_hold, g.def_n)}%</b><small>${g.def_hold}/${g.def_n}</small>${bar(pct(g.def_hold, g.def_n), false)}</div>
@@ -50,7 +58,7 @@
         ${open ? `<div class="m-d">${m.hits.length ? m.hits.map((h) => `<div class="hit">${team(h.d, 44)}<span class="${h.w ? "bad" : "ok"}">${h.w ? `💥 ตีแตก ${h.w}` : "🛡️ กันได้"}${h.n > 1 ? ` / ${h.n}` : ""}</span></div>`).join("") : '<p class="hint">ยังไม่เคยมาตีเรา</p>'}${m.dn ? `<p class="hint">🛡️ เด็คของเขากันเราได้ ${m.dh}/${m.dn} ครั้ง</p>` : ""}</div>` : ""}</div>`;
     };
     return `<button class="back" data-back>‹ กลับ</button>
-      <h1 class="gt">${esc(g.name)}</h1>
+      <h1 class="gt">${gico(g.gid, g.name, 64)}<span>${esc(g.name)}</span></h1>
       <div class="sum card">
         <p>⚔️ ตัวตีหลัก ${Math.min(5, top.length)} คน ทำได้ <b>${pct(topW, g.atk_w)}%</b> ของไฟต์ที่ตีเราแตก</p>
         <p>⏰ บุกหนักช่วง <b>${g.peak.map(hh).join(" และ ") || "-"}</b></p>
@@ -69,14 +77,14 @@
     const LV = { g: ["🟢", "ชัว", "ok"], y: ["🟡", "พอได้", "mid"] };
     const card = (p, i) => {
       const lv = p.recs[0] ? LV[p.recs[0].lvl] : ["🔴", "ยังไม่มีทีมแก้", "bad"];
-      return `<div class="card base"><div class="b-h"><span class="b-no">🏠 ${p.base}</span><span class="b-o">${esc(p.owner)}<small>${esc(p.guild)}</small></span><span class="lv ${lv[2]}">${lv[0]} ${lv[1]}</span></div>
+      return `<div class="card base"><div class="b-h"><span class="b-no">🏠 ${p.base}</span><span class="b-o">${esc(p.owner)}<small class="b-g">${gico(gidOf(p.guild), p.guild, 22)}${esc(p.guild)}</small></span><span class="lv ${lv[2]}">${lv[0]} ${lv[1]}</span></div>
         ${team(p.deck, 60)}
         ${p.ours[1] ? `<p class="hint">กิลด์เราตีเด็คนี้มาแล้ว ชนะ ${p.ours[0]}/${p.ours[1]} ครั้ง</p>` : ""}
         <div class="recs">${p.recs.map((r) => `<div class="rec"><span class="ic">⚔️</span>${team(r.t, 44)}<div class="rr"><b class="${r.lvl === "g" ? "ok" : "mid"}">ชนะ ${r.w}/${r.n}</b>${bar(pct(r.w, r.n), true)}${r.spd ? `<small>⚡ ตัวเร็วสุด +${r.spd}</small>` : ""}</div></div>`).join("")}
         ${p.bad.map((r) => `<div class="rec no-use"><span class="ic">⛔</span>${team(r.t, 36)}<div class="rr"><b class="bad">อย่าใช้</b><small>แพ้ ${r.n - r.w}/${r.n}</small></div></div>`).join("")}</div></div>`;
     };
     return `<h2>🗺️ แผนบุกรอบนี้</h2><p class="hint">บ้านที่มีทีม 🟢 ชัว อยู่บนสุด · 🟢 = ชนะ 3 ครั้งขึ้นไปและ 80%+</p>
-      <div class="chips"><button data-gf="" aria-pressed="${!S.gf}">ทุกกิลด์</button>${gs.map((g) => `<button data-gf="${esc(g)}" aria-pressed="${S.gf === g}">${esc(g)}</button>`).join("")}</div>
+      <div class="chips"><button data-gf="" aria-pressed="${!S.gf}">ทุกกิลด์</button>${gs.map((g) => `<button data-gf="${esc(g)}" aria-pressed="${S.gf === g}">${gico(gidOf(g), g, 28)}${esc(g)}</button>`).join("")}</div>
       ${ps.map(card).join("") || '<p class="hint">ยังไม่มีข้อมูลบ้านรอบนี้ · เปิด SWEX แล้วกดเข้าดูบ้านศัตรู</p>'}`;
   }
 
