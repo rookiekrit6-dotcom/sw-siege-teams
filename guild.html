@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src https://siege-count.rookiekrit6.workers.dev; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>สถิติกิลด์ ห้องVIP</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#17110c;--card:#2a1f16;--soft:#3a2c20;--line:#5b4632;--txt:#f6ecd8;--mute:#cdb999;--gold:#e8c46a;--ok:#46c77a;--bad:#ff6b5e;--mid:#f2b84b}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.5 "Sarabun","Noto Sans Thai",system-ui,sans-serif;padding:0 14px calc(96px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 6px}
+header h1{font-size:22px;margin:0;flex:1}
+header small{color:var(--mute);font-size:13px}
+h2{font-size:22px;margin:22px 0 6px}
+.hint{color:var(--mute);font-size:15px;margin:2px 0 10px}
+.card{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+button.card{cursor:pointer}
+.g-row.cur{border:2px solid var(--bad)}
+.g-top{display:flex;align-items:center;gap:10px}
+.no{font-size:20px;font-weight:800;min-width:30px;text-align:center}
+.g-n{font-size:20px;flex:1;min-width:0;overflow-wrap:anywhere}
+.score{text-align:center;font-size:28px;font-weight:800;color:var(--gold);line-height:1}
+.score small{display:block;font-size:11px;font-weight:400;color:var(--mute);margin-top:3px}
+.pill{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.two .lab{display:block;font-size:15px;color:var(--mute)}
+.two b{font-size:26px}.two small{margin-left:6px;color:var(--mute);font-size:14px}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:99px}
+.go{margin-top:10px;color:var(--gold);font-size:15px;text-align:right}
+.tm{display:flex;gap:6px;flex-wrap:nowrap}
+.mn{display:inline-flex;flex-direction:column;align-items:center;width:calc(var(--s) + 14px);text-align:center}
+.mn img,.mn .noimg{width:var(--s);height:var(--s);border-radius:12px;border:3px solid var(--c);background:var(--soft);display:block}
+.mn .noimg{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;color:var(--mute)}
+.mn small{font-size:12px;line-height:1.25;margin-top:3px;color:var(--mute);overflow-wrap:anywhere;max-width:100%}
+.back{font:inherit;font-size:18px;color:var(--gold);background:none;border:0;padding:10px 0;cursor:pointer;min-height:48px}
+.gt{font-size:26px;margin:0 0 10px;overflow-wrap:anywhere}
+.sum p{margin:4px 0 8px;font-size:17px}.sum b{color:var(--gold)}
+.heat{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}
+.heat i{display:block;height:36px;border-radius:4px;background:var(--bad)}
+.hx{display:grid;grid-template-columns:repeat(24,1fr);font-size:12px;color:var(--mute);text-align:center;margin-top:3px}
+.m-row{padding:0}
+.m-h{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:inherit;background:none;border:0;padding:14px;min-height:60px;cursor:pointer;text-align:left}
+.m-n{flex:1;min-width:0;font-size:18px;overflow-wrap:anywhere}
+.m-s{text-align:right}.m-s b{font-size:22px;display:block;line-height:1.1}.m-s small{font-size:13px;color:var(--mute)}
+.chev{color:var(--mute);font-size:18px}
+.m-d{border-top:1px solid var(--line);padding:10px 14px}
+.hit{display:flex;align-items:center;gap:10px;padding:6px 0;justify-content:space-between}
+.hit span{font-size:16px;font-weight:700;white-space:nowrap}
+.dk{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.dk-r{text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.dk-r b{font-size:26px;line-height:1.1}.dk-r small{font-size:13px;color:var(--mute)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mid{color:var(--mid)}
+.base .b-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.b-no{font-size:24px;font-weight:800;color:var(--gold);white-space:nowrap}
+.b-o{flex:1;min-width:0;font-size:17px;font-weight:700;overflow-wrap:anywhere}.b-o small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.lv{font-size:16px;font-weight:800;white-space:nowrap}
+.recs{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
+.rec{display:flex;align-items:center;gap:8px;padding:8px 0}
+.rec .ic{font-size:22px}
+.rr{flex:1;min-width:84px;text-align:right}.rr b{font-size:18px;display:block}.rr small{display:block;font-size:13px;color:var(--mute)}
+.no-use{opacity:.85}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.chips button{flex:none;font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--mute);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--gold);color:#2a1a0c;border-color:var(--gold)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#1f1710;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav button{font:inherit;font-size:15px;font-weight:700;color:var(--mute);background:none;border:0;min-height:64px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.nav button span{font-size:24px;line-height:1}
+.nav button[aria-current=true]{color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}
+.login{max-width:420px;margin:40px auto 0}.login label{display:block;font-size:18px;margin:0 0 8px}.login input{width:100%;font:inherit;font-size:20px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--txt);min-height:56px}.login button{width:100%;margin-top:14px;font:inherit;font-size:20px;font-weight:800;min-height:56px;border:0;border-radius:12px;background:var(--gold);color:#2a1a0c;cursor:pointer}.login button:disabled{opacity:.6}.err{color:var(--bad);font-size:16px;min-height:24px;margin:10px 0 0}.out{font:inherit;font-size:14px;color:var(--mute);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:40px;cursor:pointer}.nav[hidden]{display:none}.x{position:fixed;left:8px;bottom:calc(74px + env(safe-area-inset-bottom));background:#e3443b;color:#fff;font-size:12px;padding:3px 9px;border-radius:8px;z-index:9}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>📊 สถิติกิลด์ ห้องVIP</h1><small id="upd"></small><button class="out" id="out" hidden>ออกจากระบบ</button></header>
+  <div id="main"><p class="hint">กำลังโหลด…</p></div>
+</main>
+<nav class="nav" hidden><button data-tab="rank"><span>🏆</span>อันดับกิลด์</button><button data-tab="plan"><span>🗺️</span>แผนบุก</button><button data-tab="def"><span>🛡️</span>เด็คเรา</button></nav>
+<script src="guild.js"></script>
+</body>
+</html>

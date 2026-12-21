@@ -1,0 +1,138 @@
+/* หน้าสถิติกิลด์ (ส่วนตัว) — ไม่มีลิงก์จากหน้าอื่น · ข้อมูลอยู่หลังรหัสผ่านใน Worker siege-count (D1) ไม่ได้อยู่ใน GitHub */
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  let D = null;
+  const S = { tab: "rank", g: null, gf: "", pb: null, open: null };
+  const pct = (w, n) => (n ? Math.round((100 * w) / n) : 0);
+  const ELC = { water: "#4aa3ff", fire: "#ff6a4a", wind: "#f2c94c", light: "#e9e4c8", dark: "#b06cff" };
+
+  const EL = { 1: "water", 2: "fire", 3: "wind", 4: "light", 5: "dark" };
+  const mon = (k, size) => {
+    let m = D.mon[k] || { n: k, img: null, el: "light" };
+    if (/^id\d+$/.test(m.n)) m = { n: "มอนใหม่", img: null, el: EL[k.slice(-1)] || "light" };
+    const src = m.img ? m.img.replace(/^_sample\/gi\/(\d+)/, "img/mon/g$1") : "";
+    return `<span class="mn" style="--c:${ELC[m.el] || "#888"};--s:${size || 56}px">${src ? `<img src="${esc(src)}" alt="" loading="lazy" width="${size || 56}" height="${size || 56}">` : `<i class="noimg">?</i>`}<small>${esc(m.n)}</small></span>`;
+  };
+  const team = (t, size) => `<div class="tm">${t.map((k) => mon(k, size)).join("")}</div>`;
+  const bar = (p, good) => `<div class="bar"><i style="width:${p}%;background:${good ? "var(--ok)" : "var(--bad)"}"></i></div>`;
+  const hours = (h) => {
+    const mx = Math.max(...h) || 1;
+    return `<div class="heat">${h.map((v, i) => `<i title="${i}:00 · ${v}" style="opacity:${v ? 0.18 + (0.82 * v) / mx : 0.06}"></i>`).join("")}</div><div class="hx">${h.map((v, i) => `<span>${i % 3 ? "" : i}</span>`).join("")}</div>`;
+  };
+  const hh = (h) => `${String(h).padStart(2, "0")}:00–${String(h + 1).padStart(2, "0")}:00`;
+
+  // ---------- 🏆 อันดับกิลด์ ----------
+  function rank() {
+    const row = (g, i) => `<button class="card g-row${g.cur ? " cur" : ""}" data-g="${g.gid}">
+      <div class="g-top"><span class="no">${g.cur ? "🔴" : i}</span><b class="g-n">${esc(g.name)}</b>${g.few ? '<span class="pill">ข้อมูลน้อย</span>' : ""}<span class="score">${g.score}<small>คะแนนความโหด</small></span></div>
+      <div class="two">
+        <div><span class="lab">⚔️ ตีเราชนะ</span><b>${pct(g.atk_w, g.atk_n)}%</b><small>${g.atk_w}/${g.atk_n}</small>${bar(pct(g.atk_w, g.atk_n), false)}</div>
+        <div><span class="lab">🛡️ กันเราได้</span><b>${pct(g.def_hold, g.def_n)}%</b><small>${g.def_hold}/${g.def_n}</small>${bar(pct(g.def_hold, g.def_n), false)}</div>
+      </div>
+      <div class="go">เจอ ${g.rounds.length} รอบ · ดูรายละเอียด ›</div></button>`;
+    const cur = D.guilds.filter((g) => g.cur), rest = D.guilds.filter((g) => !g.cur);
+    return `<h2>🔴 กำลังสู้รอบนี้</h2>${cur.map((g) => row(g, "")).join("")}
+      <h2>🏆 อันดับกิลด์ที่เคยเจอ</h2><p class="hint">เรียงตามคะแนนความโหด = (⚔️ ตีเราชนะ % + 🛡️ กันเราได้ %) ÷ 2</p>${rest.map((g, i) => row(g, i + 1)).join("")}`;
+  }
+
+  // ---------- หน้ากิลด์ ----------
+  function guild() {
+    const g = D.guilds.find((x) => String(x.gid) === String(S.g));
+    if (!g) return rank();
+    const top = g.members.filter((m) => m.w > 0);
+    const topW = top.slice(0, 5).reduce((a, m) => a + m.w, 0);
+    const worst = g.ourdecks[0];
+    const mrow = (m, i) => {
+      const open = S.open === "m" + i;
+      return `<div class="card m-row"><button class="m-h" data-open="m${i}"><span class="no">${i < 3 && m.w ? "👑" : i + 1}</span><b class="m-n">${esc(m.name)}</b><span class="m-s"><b class="${pct(m.w, m.n) >= 70 ? "bad" : ""}">${m.n ? pct(m.w, m.n) + "%" : "-"}</b><small>⚔️ ชนะ ${m.w}/${m.n}</small></span><span class="chev">${open ? "▴" : "▾"}</span></button>
+        ${open ? `<div class="m-d">${m.hits.length ? m.hits.map((h) => `<div class="hit">${team(h.d, 44)}<span class="${h.w ? "bad" : "ok"}">${h.w ? `💥 ตีแตก ${h.w}` : "🛡️ กันได้"}${h.n > 1 ? ` / ${h.n}` : ""}</span></div>`).join("") : '<p class="hint">ยังไม่เคยมาตีเรา</p>'}${m.dn ? `<p class="hint">🛡️ เด็คของเขากันเราได้ ${m.dh}/${m.dn} ครั้ง</p>` : ""}</div>` : ""}</div>`;
+    };
+    return `<button class="back" data-back>‹ กลับ</button>
+      <h1 class="gt">${esc(g.name)}</h1>
+      <div class="sum card">
+        <p>⚔️ ตัวตีหลัก ${Math.min(5, top.length)} คน ทำได้ <b>${pct(topW, g.atk_w)}%</b> ของไฟต์ที่ตีเราแตก</p>
+        <p>⏰ บุกหนักช่วง <b>${g.peak.map(hh).join(" และ ") || "-"}</b></p>
+        ${worst ? `<p>🛡️ เด็คเราที่โดนกิลด์นี้ตีแตกบ่อยสุด</p>${team(worst.d, 48)}<p class="hint">โดนตีแตก ${worst.w}/${worst.n} ครั้ง</p>` : ""}
+      </div>
+      <h2>⏰ เวลาที่กิลด์นี้บุก</h2><div class="card">${hours(g.hours)}</div>
+      <h2>👑 คนที่มาตีเรา</h2><p class="hint">กดชื่อเพื่อดูว่าเขาตีเด็คไหนของเรา</p>${g.members.filter((m) => m.n).map(mrow).join("")}
+      <h2>🛡️ เด็คตั้งรับของกิลด์นี้</h2><p class="hint">เด็คที่เราเคยไปตี · กันเราได้มากสุดอยู่บน</p>
+      ${g.theirdecks.map((d) => `<div class="card dk">${team(d.d, 48)}<div class="dk-r"><b class="${pct(d.held, d.n) >= 50 ? "bad" : "ok"}">${pct(d.n - d.held, d.n)}%</b><small>เราชนะ ${d.n - d.held}/${d.n}</small></div></div>`).join("")}`;
+  }
+
+  // ---------- 🗺️ แผนบุก ----------
+  function plan() {
+    const gs = [...new Set(D.plan.map((p) => p.guild))];
+    let ps = D.plan.filter((p) => !S.gf || p.guild === S.gf);
+    const LV = { g: ["🟢", "ชัว", "ok"], y: ["🟡", "พอได้", "mid"] };
+    const card = (p, i) => {
+      const lv = p.recs[0] ? LV[p.recs[0].lvl] : ["🔴", "ยังไม่มีทีมแก้", "bad"];
+      return `<div class="card base"><div class="b-h"><span class="b-no">🏠 ${p.base}</span><span class="b-o">${esc(p.owner)}<small>${esc(p.guild)}</small></span><span class="lv ${lv[2]}">${lv[0]} ${lv[1]}</span></div>
+        ${team(p.deck, 60)}
+        ${p.ours[1] ? `<p class="hint">กิลด์เราตีเด็คนี้มาแล้ว ชนะ ${p.ours[0]}/${p.ours[1]} ครั้ง</p>` : ""}
+        <div class="recs">${p.recs.map((r) => `<div class="rec"><span class="ic">⚔️</span>${team(r.t, 44)}<div class="rr"><b class="${r.lvl === "g" ? "ok" : "mid"}">ชนะ ${r.w}/${r.n}</b>${bar(pct(r.w, r.n), true)}${r.spd ? `<small>⚡ ตัวเร็วสุด +${r.spd}</small>` : ""}</div></div>`).join("")}
+        ${p.bad.map((r) => `<div class="rec no-use"><span class="ic">⛔</span>${team(r.t, 36)}<div class="rr"><b class="bad">อย่าใช้</b><small>แพ้ ${r.n - r.w}/${r.n}</small></div></div>`).join("")}</div></div>`;
+    };
+    return `<h2>🗺️ แผนบุกรอบนี้</h2><p class="hint">บ้านที่มีทีม 🟢 ชัว อยู่บนสุด · 🟢 = ชนะ 3 ครั้งขึ้นไปและ 80%+</p>
+      <div class="chips"><button data-gf="" aria-pressed="${!S.gf}">ทุกกิลด์</button>${gs.map((g) => `<button data-gf="${esc(g)}" aria-pressed="${S.gf === g}">${esc(g)}</button>`).join("")}</div>
+      ${ps.map(card).join("") || '<p class="hint">ยังไม่มีข้อมูลบ้านรอบนี้ · เปิด SWEX แล้วกดเข้าดูบ้านศัตรู</p>'}`;
+  }
+
+  // ---------- 🛡️ เด็คเรา ----------
+  function ours() {
+    const ds = D.ourdecks;
+    const weak = [...ds].sort((a, b) => pct(a.hold, a.n) - pct(b.hold, b.n)).slice(0, 8);
+    const strong = [...ds].sort((a, b) => pct(b.hold, b.n) - pct(a.hold, a.n)).slice(0, 8);
+    const row = (d) => `<div class="card dk">${team(d.d, 48)}<div class="dk-r"><b class="${pct(d.hold, d.n) >= 50 ? "ok" : pct(d.hold, d.n) >= 35 ? "mid" : "bad"}">${pct(d.hold, d.n)}%</b><small>กันได้ ${d.hold}/${d.n}</small><small>ใช้ ${d.owners} คน</small>${d.counters ? `<small class="bad">เว็บมีทีมแก้ ${d.counters}</small>` : ""}</div></div>`;
+    return `<h2>⚠️ เด็คที่ควรเปลี่ยน</h2><p class="hint">กันได้น้อยสุด · ทุกรอบรวมกัน · โดนตี 10 ครั้งขึ้นไป</p>${weak.map(row).join("")}
+      <h2>✅ เด็คที่ควรใช้ต่อ</h2><p class="hint">กันได้ดีสุด</p>${strong.map(row).join("")}`;
+  }
+
+  function draw() {
+    document.querySelectorAll(".nav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === S.tab)));
+    $("#main").innerHTML = S.tab === "rank" ? (S.g ? guild() : rank()) : S.tab === "plan" ? plan() : ours();
+  }
+  document.addEventListener("click", (e) => {
+    if (!D) return;
+    const t = e.target.closest("[data-tab],[data-g],[data-back],[data-open],[data-gf]");
+    if (!t) return;
+    if (t.dataset.tab) { S.tab = t.dataset.tab; S.g = null; window.scrollTo(0, 0); }
+    else if (t.dataset.g) { S.g = t.dataset.g; S.open = null; window.scrollTo(0, 0); }
+    else if (t.hasAttribute("data-back")) { S.g = null; }
+    else if (t.dataset.open) { S.open = S.open === t.dataset.open ? null : t.dataset.open; }
+    else if (t.hasAttribute("data-gf")) { S.gf = t.dataset.gf; }
+    draw();
+  });
+  // ---------- 🔒 ใส่รหัส ----------
+  const API = "https://siege-count.rookiekrit6.workers.dev/guild";
+  const KEY = "gpw.v1";
+  const store = { get: () => { try { return sessionStorage.getItem(KEY) || ""; } catch (e) { return ""; } }, set: (v) => { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch (e) { /* ignore */ } } };
+  function login(msg) {
+    D = null;
+    $(".nav").hidden = true; $("#out").hidden = true; $("#upd").textContent = "";
+    $("#main").innerHTML = `<form class="login" id="lf"><label for="pw">🔒 ใส่รหัสผ่านเพื่อดูสถิติ</label><input id="pw" type="password" autocomplete="current-password" maxlength="200" required><button type="submit">เข้าดู</button><p class="err" id="err" role="alert">${esc(msg || "")}</p></form>`;
+    $("#pw").focus();
+  }
+  async function load(pw) {
+    const btn = $("#lf button");
+    if (btn) { btn.disabled = true; btn.textContent = "กำลังโหลด…"; }
+    let r;
+    try { r = await fetch(API, { method: "POST", body: pw, cache: "no-store" }); }
+    catch (e) { return login("เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง"); }
+    if (r.ok) {
+      try { D = await r.json(); } catch (e) { return login("ข้อมูลเสียหาย"); }
+      store.set(pw);
+      $(".nav").hidden = false; $("#out").hidden = false;
+      $("#upd").textContent = `อัปเดต ${D.updated}`;
+      return draw();
+    }
+    store.set("");
+    login(r.status === 403 ? "รหัสไม่ถูกต้อง" : r.status === 429 ? "ใส่รหัสผิดหลายครั้ง ลองใหม่ในอีก 10 นาที" : r.status === 404 ? "ยังไม่มีข้อมูล" : "ระบบขัดข้อง (" + r.status + ")");
+  }
+  document.addEventListener("submit", (e) => { if (e.target.id === "lf") { e.preventDefault(); const v = $("#pw").value; if (v) load(v); } });
+  $("#out").addEventListener("click", () => { store.set(""); login(""); });
+  const saved = store.get();
+  if (saved) { $("#main").innerHTML = '<p class="hint">กำลังโหลด…</p>'; load(saved); } else login("");
+})();
