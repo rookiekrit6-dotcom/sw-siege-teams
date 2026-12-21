@@ -32,14 +32,20 @@
   const hh = (h) => `${String(h).padStart(2, "0")}:00–${String(h + 1).padStart(2, "0")}:00`;
 
   // ---------- 🏆 อันดับกิลด์ ----------
+  // การ์ดกิลด์: ซ้าย = รูปกิลด์ใหญ่ (+ป้ายอันดับ) · ขวาบน = ชื่อ | คะแนน · ขวาล่าง = ⚔️ ตีเราชนะ | 🛡️ กันเราได้
+  const gcard = (g, no, link) => {
+    const a = pct(g.atk_w, g.atk_n), d = pct(g.def_hold, g.def_n);
+    const tag = link ? "button" : "div";
+    return `<${tag} class="card g-row${g.cur ? " cur" : ""}${link ? "" : " head"}"${link ? ` data-g="${g.gid}"` : ""}>
+      <span class="gw">${gico(g.gid, g.name, 88)}${no !== "" ? `<span class="rk${g.cur ? " now" : ""}">${g.cur ? "🔴" : "#" + no}</span>` : ""}</span>
+      <span class="top"><span class="gn"><b class="g-n">${esc(g.name)}</b><small>เจอ ${g.rounds.length} รอบ${g.few ? ' · <span class="pill">ข้อมูลน้อย</span>' : ""}</small></span>
+      <span class="score">${g.score}<small>ความโหด</small></span></span>
+      <span class="st"><span class="lab">⚔️ ตีเราชนะ</span><b>${a}%</b><small>${g.atk_w}/${g.atk_n}</small>${bar(a, false)}</span>
+      <span class="st"><span class="lab">🛡️ กันเราได้</span><b>${d}%</b><small>${g.def_hold}/${g.def_n}</small>${bar(d, false)}</span>
+      ${link ? '<span class="chev2" aria-hidden="true">›</span>' : ""}</${tag}>`;
+  };
   function rank() {
-    const row = (g, i) => `<button class="card g-row${g.cur ? " cur" : ""}" data-g="${g.gid}">
-      <div class="g-top"><span class="no">${g.cur ? "🔴" : i}</span>${gico(g.gid, g.name, 48)}<b class="g-n">${esc(g.name)}</b>${g.few ? '<span class="pill">ข้อมูลน้อย</span>' : ""}<span class="score">${g.score}<small>คะแนนความโหด</small></span></div>
-      <div class="two">
-        <div><span class="lab">⚔️ ตีเราชนะ</span><b>${pct(g.atk_w, g.atk_n)}%</b><small>${g.atk_w}/${g.atk_n}</small>${bar(pct(g.atk_w, g.atk_n), false)}</div>
-        <div><span class="lab">🛡️ กันเราได้</span><b>${pct(g.def_hold, g.def_n)}%</b><small>${g.def_hold}/${g.def_n}</small>${bar(pct(g.def_hold, g.def_n), false)}</div>
-      </div>
-      <div class="go">เจอ ${g.rounds.length} รอบ · ดูรายละเอียด ›</div></button>`;
+    const row = (g, i) => gcard(g, i, true);
     const cur = D.guilds.filter((g) => g.cur), rest = D.guilds.filter((g) => !g.cur);
     return `<h2>🔴 กำลังสู้รอบนี้</h2>${cur.map((g) => row(g, "")).join("")}
       <h2>🏆 อันดับกิลด์ที่เคยเจอ</h2><p class="hint">เรียงตามคะแนนความโหด = (⚔️ ตีเราชนะ % + 🛡️ กันเราได้ %) ÷ 2</p>${rest.map((g, i) => row(g, i + 1)).join("")}`;
@@ -58,7 +64,7 @@
         ${open ? `<div class="m-d">${m.hits.length ? m.hits.map((h) => `<div class="hit">${team(h.d, 44)}<span class="${h.w ? "bad" : "ok"}">${h.w ? `💥 ตีแตก ${h.w}` : "🛡️ กันได้"}${h.n > 1 ? ` / ${h.n}` : ""}</span></div>`).join("") : '<p class="hint">ยังไม่เคยมาตีเรา</p>'}${m.dn ? `<p class="hint">🛡️ เด็คของเขากันเราได้ ${m.dh}/${m.dn} ครั้ง</p>` : ""}</div>` : ""}</div>`;
     };
     return `<button class="back" data-back>‹ กลับ</button>
-      <h1 class="gt">${gico(g.gid, g.name, 64)}<span>${esc(g.name)}</span></h1>
+      ${gcard(g, g.cur ? "x" : D.guilds.filter((x) => !x.cur).indexOf(g) + 1, false)}
       <div class="sum card">
         <p>⚔️ ตัวตีหลัก ${Math.min(5, top.length)} คน ทำได้ <b>${pct(topW, g.atk_w)}%</b> ของไฟต์ที่ตีเราแตก</p>
         <p>⏰ บุกหนักช่วง <b>${g.peak.map(hh).join(" และ ") || "-"}</b></p>
