@@ -427,7 +427,19 @@
       <p class="hint">ℹ️ ใน log ไม่มีข้อมูลว่าศัตรูใช้ทีมอะไรตีเราแตก (SWEX เก็บรีเพลย์เฉพาะที่เราเปิดดู) · "ทีมที่ตีแตกได้" มาจากทีมที่กิลด์เราเคยตีชนะเด็คแบบเดียวกัน + ข้อมูลบนเว็บ ใช้ดูว่าเด็คนี้แพ้ทางอะไร</p>
       <h2>🔴 เด็คที่แตกบ่อยสุด → ควรเปลี่ยน</h2><p class="hint">โดนตี 5 ครั้งขึ้นไป · เรียงจากกันได้น้อยสุด</p>${weak.map(dcard).join("")}
       <h2>✅ เด็คเราที่ยังกันได้ดี</h2><p class="hint">โดนตี 10 ครั้งขึ้นไป · เด็คที่โดนตีเยอะแล้วยังกันได้ดีอยู่บน (ไม่ใช่ดูแค่ %)</p>${strong.map(dcard).join("")}
+      ${statCards()}
       ${(D.ideas || []).length ? `<h2>💡 ไอเดียเด็คใหม่</h2><p class="hint">เด็คของศัตรูที่กิลด์เราตีแตกยาก · เจอ 10 ครั้งขึ้นไป กันเราได้ 30%+ · เรียงจากเจอบ่อยสุด (ข้อมูลแน่นสุด) · ถ้ามีมอนครบลองตั้งแบบนี้</p>${D.ideas.map((d) => `<div class="card dk">${team(d.d, 48)}<div class="dk-r"><b class="seen">เจอ ${d.n} ครั้ง</b><small>${d.guilds} กิลด์</small><b class="${cls(pct(d.held, d.n), 50, 30)}">กันเราได้ ${pct(d.held, d.n)}%</b><small>${d.held}/${d.n}</small></div></div>`).join("")}` : ""}`;
+  }
+
+  // ---------- 📋 ตั้งแบบนี้ (สเตตัสจริงจากรูน) ----------
+  function statCards() {
+    const C = D.defcards || [];
+    if (!C.length) return "";
+    const nf = (v) => Number(v).toLocaleString("en-US");
+    const row = (u) => `<div class="su">${mon(u.k, 40, true)}<div class="sv"><p class="sets">${u.sets.map(esc).join(" + ") || "-"}</p><div class="sg">${[["SPD", u.spd], ["HP", nf(u.hp)], ["DEF", nf(u.df)], ["ATK", nf(u.atk)], ["ACC", u.acc + "%"], ["RES", u.res + "%"], ["CR", u.cr + "%"], ["CD", u.cd + "%"]].map(([l, v]) => `<span><small>${l}</small><b>${v}</b></span>`).join("")}</div></div></div>`;
+    const card = (c) => `<div class="card sc">${team(c.d, 44, true)}<p class="who">👤 <b>${esc(c.o)}</b> · ${c.n ? `กันได้ <b class="${cls(pct(c.h, c.n), 50, 25)}">${c.h}/${c.n}</b>` : "ยังไม่มีสถิติรอบนี้"}</p>${c.u.map(row).join("")}</div>`;
+    const first = C.slice(0, 6).map(card).join(""), rest = C.slice(6).map(card).join("");
+    return `<h2>📋 ตั้งแบบนี้ · สเตตัสจริง</h2><p class="hint">ค่ารวมรูน + อาร์ติแฟกต์ + เรลิค (ยังไม่รวมลีดเดอร์และหอคอย) · ตรงกับหน้าสเตตัสในเกม · เรียงจากเด็คที่กันได้ดีและโดนตีเยอะ · ${C.length} เด็ค</p>${first}${rest ? `<details class="owm"><summary>ดูอีก ${C.length - 6} เด็ค</summary>${rest}</details>` : ""}`;
   }
 
   // ---------- 📈 กราฟแนวโน้ม ----------
