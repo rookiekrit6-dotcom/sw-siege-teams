@@ -437,7 +437,7 @@
     if (!C.length) return "";
     const nf = (v) => Number(v).toLocaleString("en-US");
     const row = (u) => `<div class="su">${mon(u.k, 40, true)}<div class="sv"><p class="sets">${u.sets.map(esc).join(" + ") || "-"}</p><div class="sg">${[["SPD", u.spd], ["HP", nf(u.hp)], ["DEF", nf(u.df)], ["ATK", nf(u.atk)], ["ACC", u.acc + "%"], ["RES", u.res + "%"], ["CR", u.cr + "%"], ["CD", u.cd + "%"]].map(([l, v]) => `<span><small>${l}</small><b>${v}</b></span>`).join("")}</div></div></div>`;
-    const card = (c) => `<div class="card sc">${team(c.d, 44, true)}<p class="who">👤 <b>${esc(c.o)}</b> · ${c.n ? `กันได้ <b class="${cls(pct(c.h, c.n), 50, 25)}">${c.h}/${c.n}</b>` : "ยังไม่มีสถิติรอบนี้"}</p>${c.u.map(row).join("")}</div>`;
+    const card = (c) => `<div class="card sc">${team(c.d, 44, true)}<p class="who">${c.n ? `กันได้ <b class="${cls(pct(c.h, c.n), 50, 25)}">${c.h}/${c.n}</b>` : "ยังไม่มีสถิติรอบนี้"}</p>${c.u.map(row).join("")}</div>`;
     const first = C.slice(0, 6).map(card).join(""), rest = C.slice(6).map(card).join("");
     return `<h2>📋 ตั้งแบบนี้ · สเตตัสจริง</h2><p class="hint">ค่ารวมรูน + อาร์ติแฟกต์ + เรลิค (ยังไม่รวมลีดเดอร์และหอคอย) · ตรงกับหน้าสเตตัสในเกม · เรียงจากเด็คที่กันได้ดีและโดนตีเยอะ · ${C.length} เด็ค</p>${first}${rest ? `<details class="owm"><summary>ดูอีก ${C.length - 6} เด็ค</summary>${rest}</details>` : ""}`;
   }
