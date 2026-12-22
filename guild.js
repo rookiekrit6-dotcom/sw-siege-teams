@@ -480,7 +480,7 @@
 
   function draw() {
     document.querySelectorAll(".nav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === S.tab)));
-    $("#main").innerHTML = (S.tab === "rank" ? (S.g ? guild() : rank()) : S.tab === "plan" ? plan() : S.tab === "sum" ? rounds() : S.tab === "mem" ? members() : ours()) + guideLink();
+    $("#main").innerHTML = (S.tab === "rank" ? (S.g ? guild() : rank()) : S.tab === "plan" ? plan() : S.tab === "sum" ? rounds() : S.tab === "mem" ? members() : ours());
   }
   document.addEventListener("click", (e) => {
     if (!D) return;
