@@ -636,6 +636,40 @@
       ${open ? detailHTML(t) : ""}</article>`;
   }
 
+  // ค้นไม่เจอเลยทุกแท็บ: เดาว่าพิมพ์ผิดหรือพิมพ์ติดกัน → ปุ่ม "หมายถึง ...?" (เช่น ชีร่า→ซีร่า, โซเบล→โซลเบร, โอดินซิลเวีย→โอดิน ซิลเวีย)
+  const lev = (a, b) => {
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const c = [i];
+      for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      p = c;
+    }
+    return p[b.length];
+  };
+  function didYouMean(q) {
+    const used = new Set();
+    for (const m of ["atk", "def"]) for (const t of TEAMS[m] || []) t.m.forEach((k) => used.add(k));
+    const full = new Set();
+    for (const k of used) [monName(k), (MON[k] || {}).n, (MON[k] || {}).en, (MON[k] || {}).f].filter(Boolean).forEach((x) => full.add(norm(x)));
+    nickIdx().ex.forEach((_, x) => full.add(norm(x)));
+    const out = [], split = [];
+    const raw = q.replace(/\s+/g, "");
+    if (!/\s/.test(q)) for (let i = 2; i <= raw.length - 2; i++) { const a = raw.slice(0, i), b = raw.slice(i); if (full.has(norm(a)) && full.has(norm(b))) { split.push(a + " " + b); break; } }
+    const nq = norm(q);
+    if (nq.length >= 2) {
+      const lim = nq.length <= 4 ? 1 : 2, best = [];
+      for (const k of used) {
+        const nm = [monName(k), (MON[k] || {}).n, (MON[k] || {}).en].filter(Boolean);
+        let d = 9, shown = "";
+        for (const x of nm) { const dx = lev(nq, norm(x)); if (dx < d) { d = dx; shown = x; } }
+        if (d <= lim) best.push([d, LANG === "th" ? monName(k) : shown]);
+      }
+      best.sort((a, b) => a[0] - b[0]).forEach(([, x]) => { if (!out.includes(x)) out.push(x); });
+    }
+    return split.concat(out).slice(0, 3);
+  }
+
   // ค้นแล้วหน้านี้ว่าง: ลองแท็บอื่นบ้านเดิม → แท็บเดิมอีกบ้าน → แท็บอื่นอีกบ้าน (ใช้ตัวกรองเดิมทั้งหมด)
   function altHit() {
     if (state.mode !== "def" && state.mode !== "atk") return null;
@@ -662,7 +696,7 @@
       : (filtered ? `แสดง ${rows.length} จาก ` : "ทั้งหมด ") + `${all.length} ทีม (บ้าน ${state.base}★) · มีข้อมูล ${nData} ทีม (มีรูน ${nRune})`;
     LIST_ROWS = rows; LIST_N = Math.min(CHUNK, rows.length);
     const alt = !rows.length && state.q ? altHit() : null; // หน้านี้ไม่เจอ แต่แท็บ/บ้านอื่นเจอ → ปุ่มพาไปเลย
-    $("#list").innerHTML = rows.slice(0, LIST_N).map(teamHTML).join("") + sentinel() || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>' + (alt ? `<button type="button" class="alt-btn" data-am="${alt.m}" data-ab="${alt.b}">${WGB ? `เจอใน${alt.m === "atk" ? "ทีมตีของเรา" : "เด็คศัตรู"} ${alt.n} ทีม · กดดู` : `เจอใน${alt.m === "atk" ? "ทีมโจมตี" : "ทีมตั้งรับ"} บ้าน ${alt.b}★ ${alt.n} ทีม · กดดู`}</button>` : (QT.get(state.q) || []).length > 1 ? 'ไม่มีทีมที่มีครบทุกตัวที่พิมพ์ ลองลบออกทีละตัว' : 'ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น') + (LANG === "th" && state.q ? '<br><a href="guide.html#nick">ดูชื่อเล่นมอนที่พิมพ์ค้นหาได้</a>' : "") + '</div>';
+    $("#list").innerHTML = rows.slice(0, LIST_N).map(teamHTML).join("") + sentinel() || '<div class="empty"><img class="empty-art" src="img/art/search.webp" alt="" width="110" height="110"><br>' + (alt ? `<button type="button" class="alt-btn" data-am="${alt.m}" data-ab="${alt.b}">${WGB ? `เจอใน${alt.m === "atk" ? "ทีมตีของเรา" : "เด็คศัตรู"} ${alt.n} ทีม · กดดู` : `เจอใน${alt.m === "atk" ? "ทีมโจมตี" : "ทีมตั้งรับ"} บ้าน ${alt.b}★ ${alt.n} ทีม · กดดู`}</button>` : (QT.get(state.q) || []).length > 1 ? 'ไม่มีทีมที่มีครบทุกตัวที่พิมพ์ ลองลบออกทีละตัว' : 'ไม่พบทีมที่ตรงกับตัวกรอง ลองล้างช่องค้นหา ตัวที่เลือก หรือเลือกธาตุอื่น') + (!alt && state.q ? ((s) => s.length ? `<div class="dym">${LANG === "th" ? "หมายถึง" : "Did you mean"} ${s.map((x) => `<button type="button" class="alt-btn dym-b" data-sq="${esc(x)}">${esc(x)}</button>`).join(" ")} ${LANG === "th" ? "ใช่ไหม?" : "?"}</div>` : "")(didYouMean(state.q)) : "") + (LANG === "th" && state.q ? '<br><a href="guide.html#nick">ดูชื่อเล่นมอนที่พิมพ์ค้นหาได้</a>' : "") + '</div>';
     watchMore();
     renderChips();
     const done = $("#pickDone");
@@ -902,6 +936,7 @@
     });
     $("#list").addEventListener("click", (e) => {
       const a = e.target.closest(".alt-btn"); if (!a) return;
+      if (a.dataset.sq) { $("#q").value = a.dataset.sq; state.q = a.dataset.sq.trim().toLowerCase(); render(); renderPicker(); track("ค้นหา/แก้คำ/" + a.dataset.sq); return; }
       setMode(a.dataset.am); setBase(a.dataset.ab); render(); renderPicker(); goResults();
     });
     if ($("#baseSeg")) $("#baseSeg").addEventListener("click", (e) => {

@@ -570,3 +570,5 @@ body.ms-on{overflow:hidden}
 .ms-box h3{margin:16px 0 6px;font-size:1rem}
 .ms-pals{flex-wrap:wrap;gap:4px}
 .ms-pal{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit}
+.dym{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.dym-b{margin:0!important}
