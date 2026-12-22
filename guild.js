@@ -47,7 +47,7 @@
   function rank() {
     const row = (g, i) => gcard(g, i, true);
     const cur = D.guilds.filter((g) => g.cur), rest = D.guilds.filter((g) => !g.cur);
-    return `<h2>🔴 กำลังสู้รอบนี้</h2>${cur.map((g) => row(g, "") + vsHist(g)).join("")}
+    return `<h2>${(D.rsum || [])[0] && !D.rsum[0].live ? "🏁 รอบล่าสุด (จบแล้ว)" : "🔴 กำลังสู้รอบนี้"}</h2>${cur.map((g) => row(g, "") + vsHist(g)).join("")}
       <h2>🏆 อันดับกิลด์ที่เคยเจอ</h2><p class="hint">เรียงตามคะแนนความโหด = (⚔️ ตีเราชนะ % + 🛡️ กันเราได้ %) ÷ 2 · มอนคอลแลบรวมกับตัวต้นฉบับแล้ว (สกิลเหมือนกัน เช่น ซีรี → ฟีโอน่า) ตัวที่รวมแสดงเป็นตัวอักษรสีทองใต้ชื่อ</p>${rest.map((g, i) => row(g, i + 1)).join("")}`;
   }
 
