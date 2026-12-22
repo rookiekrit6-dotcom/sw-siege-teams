@@ -400,10 +400,17 @@
     const cur = (D.rsum || [])[0];
     const weak = X.slice(0, 10);
     const strong = [...X].sort((a, b) => b.h / b.n - a.h / a.n || b.n - a.n).filter((d) => d.h).slice(0, 6);
+    const owners = (d) => {
+      if (!d.ow) return `<p class="who">👤 ${d.own.map(esc).join(", ")}${d.nown > 3 ? ` +${d.nown - 3}` : ""}</p>`;
+      const chip = (o, i) => `<span class="owc${i === 0 && o[1] ? " top" : ""}">${i === 0 && o[1] ? "⭐ " : ""}${esc(o[0])} <small class="${cls(pct(o[1], o[2]), 50, 25)}">${o[1]}/${o[2]}</small></span>`;
+      const head = `<p class="lab2">👤 คนที่ตั้งเด็คนี้ · ${d.ow.length} คน <small>(ไปลอกหรือขอซ้อมตีได้)</small></p>`;
+      const first = d.ow.slice(0, 6).map(chip).join(""), rest = d.ow.slice(6).map((o, i) => chip(o, i + 6)).join("");
+      return `${head}<div class="owl">${first}</div>${rest ? `<details class="owm"><summary>ดูอีก ${d.ow.length - 6} คน</summary><div class="owl">${rest}</div></details>` : ""}`;
+    };
     const dcard = (d) => {
       const p = pct(d.h, d.n);
       return `<div class="card dfx"><div class="dk">${team(d.d, 48)}<div class="dk-r"><b class="${cls(p, 50, 25)}">กันได้ ${p}%</b><small>${d.h}/${d.n} ครั้ง · ${d.rounds} รอบ</small>${d.cn ? `<small>รอบนี้ ${d.ch}/${d.cn}</small>` : ""}</div></div>
-        <p class="who">👤 ${d.own.map(esc).join(", ")}${d.nown > 3 ? ` +${d.nown - 3}` : ""}</p>
+        ${owners(d)}
         ${d.brk.length ? `<p class="who">💥 แตกโดย ${d.brk.map(([g, n]) => `${esc(g)} ×${n}`).join(" · ")}</p>` : ""}
         ${d.ctr.length ? `<p class="lab2">⚔️ ทีมที่ตีเด็คแบบนี้แตกได้</p><div class="ctrs">${miniTeams(d.ctr)}</div>` : `<p class="who">ยังไม่มีข้อมูลทีมที่ตีแตก</p>`}</div>`;
     };
