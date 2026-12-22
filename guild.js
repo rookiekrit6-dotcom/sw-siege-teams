@@ -47,8 +47,23 @@
   function rank() {
     const row = (g, i) => gcard(g, i, true);
     const cur = D.guilds.filter((g) => g.cur), rest = D.guilds.filter((g) => !g.cur);
-    return `<h2>🔴 กำลังสู้รอบนี้</h2>${cur.map((g) => row(g, "")).join("")}
+    return `<h2>🔴 กำลังสู้รอบนี้</h2>${cur.map((g) => row(g, "") + vsHist(g)).join("")}
       <h2>🏆 อันดับกิลด์ที่เคยเจอ</h2><p class="hint">เรียงตามคะแนนความโหด = (⚔️ ตีเราชนะ % + 🛡️ กันเราได้ %) ÷ 2 · มอนคอลแลบรวมกับตัวต้นฉบับแล้ว (สกิลเหมือนกัน เช่น ซีรี → ฟีโอน่า) ตัวที่รวมแสดงเป็นตัวอักษรสีทองใต้ชื่อ</p>${rest.map((g, i) => row(g, i + 1)).join("")}`;
+  }
+
+  // ประวัติคู่แข่งรอบนี้: เคยเจอไหม ผลรอบก่อน ๆ ช่วงที่เขาบุก และทีมตีที่เคยชนะเด็คเขา
+  function vsHist(g) {
+    const past = (D.rsum || []).filter((r) => !r.live).map((r) => ({ r, o: (r.opp || []).find((o) => String(o.gid) === String(g.gid)) })).filter((x) => x.o);
+    const recs = [];
+    for (const p of g.prep || []) for (const c of p.recs || []) if (c.lvl === "g" && !recs.some((x) => x.t.join() === c.t.join())) recs.push(c);
+    recs.sort((a, b) => b.w - a.w);
+    const hist = past.length
+      ? `<p>📅 เคยเจอ <b>${past.length} รอบ</b></p>${past.slice(0, 4).map(({ r, o }) => `<p class="hint">• ${esc(r.date)}: เราตีชนะ ${o.aw}/${o.an} · กันได้ ${o.dh}/${o.dn}${rankOk(r) ? ` · เขาได้อันดับ ${o.rank} · เรา ${r.rank}` : ""}</p>`).join("")}`
+      : `<p>🆕 <b>เจอครั้งแรก</b> ยังไม่มีประวัติรอบก่อน</p>`;
+    return `<div class="card sum vsh">${hist}
+      ${g.peak && g.peak.length ? `<p>⏰ เขาบุกหนักช่วง <b>${g.peak.map(hh).join(" และ ")}</b></p>` : ""}
+      ${recs.length ? `<p>⚔️ ทีมตีที่เคยชนะเด็คเขา</p>${recs.slice(0, 3).map((c) => `<div class="dk">${team(c.t, 40)}<div class="dk-r"><b class="ok">ชนะ ${c.w}/${c.n}</b></div></div>`).join("")}` : ""}
+      <button class="link-btn" data-g="${esc(String(g.gid))}">ดูรายละเอียดกิลนี้ ›</button></div>`;
   }
 
   // ---------- หน้ากิลด์ ----------
@@ -461,6 +476,17 @@
   }
 
   // ---------- 👥 สมาชิก ----------
+  // สรุปรายคนสั้น ๆ: ลงตีกี่รอบ · ชนะเฉลี่ย · รอบล่าสุดเทียบค่าเฉลี่ย · จุดอ่อน/เด็คกันดีสุด
+  function memSum(m) {
+    const played = m.rr.filter(Boolean), tot = m.rr.length, avg = pct(m.aw, m.an);
+    const last = m.rr[0], lp = last ? pct(last[0], last[1]) : null;
+    const trend = last == null ? "รอบล่าสุดไม่ได้ลงตี" : played.length < 2 ? `รอบล่าสุด ${last[0]}/${last[1]}` : `รอบล่าสุด ${last[0]}/${last[1]} (${lp >= avg + 5 ? "ดีกว่าปกติ 📈" : lp <= avg - 5 ? "แย่กว่าปกติ 📉" : "พอ ๆ กับปกติ"})`;
+    const bestD = m.dk.filter((d) => d.n >= 3).sort((a, b) => b.h / b.n - a.h / a.n)[0];
+    const bits = [`ลงตี ${played.length}/${tot} รอบ`, m.an ? `ชนะเฉลี่ย ${avg}%` : "", trend,
+      m.lost[0] ? `แพ้เด็ค ${m.lost[0].d.map(esc).join(" / ")} บ่อยสุด` : "",
+      bestD && bestD.h ? `เด็คกันดีสุด ${bestD.d.map(esc).join(" / ")} (${bestD.h}/${bestD.n})` : ""].filter(Boolean);
+    return `<p class="msum">📝 ${bits.join(" · ")}</p>`;
+  }
   function members() {
     const ms = D.members || [];
     const ds = (D.rsum || []).map((r) => r.date);
@@ -471,7 +497,7 @@
         <b class="m-n">${flag(m) ? "⚠️ " : ""}${esc(m.name)}</b>
         <span class="m-s"><b class="${m.an ? cls(pa, 80, 65) : ""}">⚔️ ${m.an ? pa + "%" : "-"}</b><small>${m.aw}/${m.an}</small></span>
         <span class="m-s"><b class="${m.dn ? cls(pd, 40, 20) : ""}">🛡️ ${m.dn ? pd + "%" : "-"}</b><small>${m.dh}/${m.dn}</small></span><span class="m-c">${op ? "▾" : "›"}</span></button>
-        ${op ? `<div class="mem-b"><p class="lab2">ตีแต่ละรอบ (ล่าสุดก่อน)</p><div class="rr">${m.rr.map((x, i) => `<span class="${x ? cls(pct(x[0], x[1]), 80, 65) : "off"}"><small>${esc(ds[i] || "")}</small>${x ? `${x[0]}/${x[1]}` : "ไม่ได้ตี"}</span>`).join("")}</div>
+        ${op ? `<div class="mem-b">${memSum(m)}<p class="lab2">ตีแต่ละรอบ (ล่าสุดก่อน)</p><div class="rr">${m.rr.map((x, i) => `<span class="${x ? cls(pct(x[0], x[1]), 80, 65) : "off"}"><small>${esc(ds[i] || "")}</small>${x ? `${x[0]}/${x[1]}` : "ไม่ได้ตี"}</span>`).join("")}</div>
           ${m.lost.length ? `<p class="lab2">💥 แพ้เด็คแบบนี้บ่อย</p>${m.lost.map((l) => `<div class="dk">${team(l.d, 40)}<div class="dk-r"><b class="bad">แพ้ ${l.n}</b></div></div>`).join("")}` : ""}
           ${m.dk.length ? `<p class="lab2">🛡️ เด็คกันของเขา</p>${m.dk.map((l) => `<div class="dk">${team(l.d, 40)}<div class="dk-r"><b class="${cls(pct(l.h, l.n), 40, 20)}">กันได้ ${l.h}/${l.n}</b></div></div>`).join("")}` : ""}</div>` : ""}</div>`;
     };

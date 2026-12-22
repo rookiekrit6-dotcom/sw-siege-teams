@@ -539,8 +539,61 @@
     const all = state.more.has(t.id), shown = all ? mus : mus.slice(0, SHOW_FIRST), rest = mus.length - shown.length;
     return `<div class="det" id="det-${esc(t.id)}"><h3><img class="h3-art" src="img/art/cheer.webp" alt="" width="34" height="34">${title}</h3>${shown.map((x) => matchupHTML(t, x)).join("")}
       ${rest > 0 ? `<button type="button" class="more-btn" data-more="${esc(t.id)}">ดูอีก ${rest} ทีม ▾</button>` : all && mus.length > SHOW_FIRST ? `<button type="button" class="more-btn" data-less="${esc(t.id)}">ซ่อน ▴</button>` : ""}
-      <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์ทีมนี้</button></div></div>`;
+      <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์ทีมนี้</button></div>${monBtns(t.m)}</div>`;
   }
+
+  // ---------- 📖 หน้ามอนแต่ละตัว: อยู่ในทีมตีไหน / เด็คป้องกันไหน / คู่หูที่ใช้บ่อย (ดูตามบ้านที่เลือกอยู่) ----------
+  const monBtns = (ms) => `<span class="mon-links">${ms.filter(Boolean).map((k) => `<button type="button" class="link-btn" data-mon="${esc(k)}">📖 ${esc(monName(k))}</button>`).join("")}</span>`;
+  function monSheetHTML(k) {
+    const m = MON[k] || {}, b = state.base;
+    const atk = (TEAMS.atk || []).filter((t) => t.base === b && t.m.includes(k));
+    const def = (TEAMS.def || []).filter((t) => t.base === b && t.m.includes(k));
+    const aw = atk.reduce((a, t) => a + (t.useW || 0), 0), an = atk.reduce((a, t) => a + (t.use || 0), 0);
+    const seen = def.reduce((a, t) => a + (t.seen || 0), 0);
+    const pal = {};
+    for (const t of atk) for (const o of t.m) if (o !== k) pal[o] = (pal[o] || 0) + Math.max(1, t.useW || 0);
+    const pals = Object.keys(pal).sort((x, y) => pal[y] - pal[x]).slice(0, 6);
+    const topA = atk.filter((t) => t.use || t.mus.length).sort((x, y) => (y.useW || 0) - (x.useW || 0) || (y.use || 0) - (x.use || 0)).slice(0, 5);
+    const topD = def.slice().sort((x, y) => (y.seen || 0) - (x.seen || 0) || y.mus.length - x.mus.length).slice(0, 5);
+    const row = (t, tag) => `<a class="st-deck" href="#${esc(t.id)}" data-msgo="1"><span class="mons">${t.m.map((x) => monHTML(x, "", "")).join("")}</span><span class="tag">${tag}</span></a>`;
+    const star = m.s ? "★".repeat(Math.min(6, m.s)) : "";
+    return `<div class="ms-box" role="document">
+      <button type="button" class="ms-close" data-msclose="1" aria-label="ปิด">✕</button>
+      <div class="ms-head">${dimg(k, 'alt="" width="72" height="72"')}<div><h2>${esc(monName(k))}</h2><p class="hint">${EL[m.el] ? "ธาตุ" + esc(EL[m.el][0]) : ""} ${star} · ข้อมูลบ้าน ${b}★</p></div></div>
+      <div class="ms-stats"><div><b>${atk.length}</b><small>ทีมตีที่มีตัวนี้</small></div><div><b>${an ? (an >= MIN_N ? Math.round((aw / an) * 100) + "%" : aw + "/" + an) : "-"}</b><small>ตีชนะรวม${an >= MIN_N ? ` (${aw}/${an})` : ""}</small></div><div><b>${def.length}</b><small>เด็คป้องกันที่มีตัวนี้</small></div></div>
+      ${topA.length ? `<h3>⚔️ ทีมตีที่ใช้ตัวนี้</h3>${topA.map((t) => row(t, t.use ? `ชนะ ${t.useW || 0}/${t.use}` : `ตีได้ ${t.mus.length} ทีม`)).join("")}` : ""}
+      ${topD.length ? `<h3>🛡️ เด็คป้องกันที่มีตัวนี้</h3>${topD.map((t) => row(t, t.mus.length ? `มีทีมแก้ ${t.mus.length} ทีม` : "ยังไม่มีทีมแก้")).join("")}${seen ? `<p class="hint">เจอในสงครามรวม ${seen} ครั้ง</p>` : ""}` : ""}
+      ${pals.length ? `<h3>🤝 ตัวที่จับคู่ตีด้วยบ่อย</h3><div class="mons ms-pals">${pals.map((x) => `<button type="button" class="ms-pal" data-mon="${esc(x)}">${monHTML(x, "", "")}</button>`).join("")}</div>` : ""}
+      ${!atk.length && !def.length ? `<p class="nodata">ยังไม่มีข้อมูลตัวนี้ในบ้าน ${b}★</p>` : ""}
+      <div class="det-foot"><button type="button" class="link-btn" data-monpick="${esc(k)}">🔎 ดูทุกทีมที่มีตัวนี้</button><button type="button" class="link-btn" data-monshare="${esc(k)}">🔗 คัดลอกลิงก์</button></div>
+    </div>`;
+  }
+  function openMon(k) {
+    if (!MON[k]) return;
+    let el = document.getElementById("ms");
+    if (!el) { el = document.createElement("div"); el.id = "ms"; el.className = "ms"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el); }
+    el.setAttribute("aria-label", monName(k));
+    el.innerHTML = monSheetHTML(k); el.hidden = false; el.scrollTop = 0;
+    document.body.classList.add("ms-on");
+    const c = el.querySelector(".ms-close"); if (c) c.focus({ preventScroll: true });
+    track("มอน/" + (MON[k].id || k), "ดูมอน: " + monName(k));
+  }
+  function closeMon() { const el = document.getElementById("ms"); if (el) el.hidden = true; document.body.classList.remove("ms-on"); }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-mon],[data-msclose],[data-msgo],[data-monpick],[data-monshare],#ms");
+    if (!t) return;
+    if (t.dataset.mon) { e.preventDefault(); openMon(t.dataset.mon); return; }
+    if (t.dataset.msclose) { closeMon(); return; }
+    if (t.dataset.msgo) { closeMon(); return; } // ลิงก์ #ทีม → hashchange เปิดการ์ดเอง
+    if (t.dataset.monpick) { const k = t.dataset.monpick; closeMon(); resetFilters(); state.pick = [k]; render(); renderPicker(); window.scrollTo(0, 0); return; }
+    if (t.dataset.monshare) {
+      const url = location.origin + location.pathname + "#mon-" + (MON[t.dataset.monshare].id || "");
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast("คัดลอกลิงก์แล้ว"), () => prompt("ลิงก์", url));
+      return;
+    }
+    if (t.id === "ms" && e.target === t) closeMon(); // แตะพื้นหลัง
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const el = document.getElementById("ms"); if (el && !el.hidden) closeMon(); } });
 
   // เปอร์เซ็นต์ชนะ: โชว์เมื่อมีข้อมูลครบ MIN_N ครั้ง (น้อยกว่านั้นโชว์แค่ ชนะ/ครั้ง กันตัวเลขหลอกจากข้อมูลน้อย) · สี: เขียว ≥70% ทอง 50–69% แดง <50%
   const rateTag = (label, w, n, cls = "tag") => {
@@ -569,7 +622,7 @@
       return `<article class="team side-${t.side}" id="t-${esc(t.id)}">
       <button type="button" class="head" data-team="${esc(t.id)}" aria-expanded="${open}" aria-controls="det-${esc(t.id)}">${rk}${mons}${t.seen || t.hit || t.use || patchTag(t.m) ? `<span class="badges">${t.seen || t.hit ? '<span class="tag need">ยังไม่มีทีมแก้</span>' : ""}${t.side === "atk" && t.use ? rateTag("ชนะ", t.useW, t.use) : ""}${seenTag(t)}${patchTag(t.m)}</span>` : ""}</button>
       ${open ? `<div class="det" id="det-${esc(t.id)}"><p class="nodata"><img class="nd-art" src="img/art/sleep.webp" alt="" width="56" height="44">${msg} ถ้าเคยตีชนะ ส่งภาพหน้าจอมาได้เลย</p>
-        <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<a class="link-btn" href="${FORM_URL}" target="_blank" rel="noopener">📤 ส่งข้อมูลทีมนี้</a><button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์</button></div></div>` : ""}</article>`;
+        <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<a class="link-btn" href="${FORM_URL}" target="_blank" rel="noopener">📤 ส่งข้อมูลทีมนี้</a><button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์</button></div>${monBtns(t.m)}</div>` : ""}</article>`;
     }
     let label = t.side === "atk" ? `ตีได้ ${mus.length} ทีม` : `มีทีมแก้ ${mus.length} ทีม`;
     let myBadge = "";
@@ -725,7 +778,7 @@
 
   function renderChips() {
     $("#chips").innerHTML = state.pick.map((k) => `<span class="chip">${esc(monName(k))}<button type="button" data-unpick="${esc(k)}" aria-label="เอา ${esc(monName(k))} ออก">×</button></span>`).join("")
-      + (state.pick.length ? '<button type="button" class="link-btn" data-unpick="*">ล้างทั้งหมด</button>' : "");
+      + (state.pick.length ? '<button type="button" class="link-btn" data-unpick="*">ล้างทั้งหมด</button>' + monBtns(state.pick) : "");
     $("#pickCount").textContent = state.pick.length ? `(${state.pick.length}/${MAX_PICK})` : "";
   }
 
@@ -805,6 +858,7 @@
   }
   function openFromHash() {
     const id = decodeURIComponent(location.hash.slice(1));
+    if (/^mon-\d+$/.test(id)) { const k = build.byId && build.byId[id.slice(4)]; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} if (k) openMon(k); return; }
     if (id === "stats") { setMode("stats"); render(); window.scrollTo(0, 0); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} return; }
     const t = BY_ID[id] || BY_ID[oldId(id)];
     if (!t) return;
