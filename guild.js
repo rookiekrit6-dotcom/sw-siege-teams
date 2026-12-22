@@ -74,9 +74,9 @@
       ${g.usemon.length ? `<div class="card um">${g.usemon.map((u) => `<span class="umi">${mon(u.k, 56)}<b class="ok">ชนะ ${u.w}</b><small>จาก ${u.n}</small></span>`).join("")}</div>` : '<p class="hint">ยังไม่มีข้อมูลพอ</p>'}
       <h2>🗺️ แผนเตรียมรบ</h2><p class="hint">เด็คที่กิลด์นี้เคยตั้ง (เจอบ่อยสุดอยู่บน) + ทีมที่ควรใช้ตี · ใช้ได้ทันทีถ้าเจอกิลด์นี้อีก</p>
       ${g.prep.map(prepCard).join("") || '<p class="hint">ยังไม่เคยตีกิลด์นี้</p>'}
-      <h2>🛡️ เด็คเราที่กันกิลด์นี้ได้</h2><p class="hint">กันได้ดีสุดอยู่บน · โดนตีน้อยกว่า 3 ครั้ง = ข้อมูลน้อย</p>
+      <h2>🛡️ เด็คเราที่กันกิลด์นี้ได้</h2><p class="hint">กันได้ดีสุดอยู่บน · โดนตีน้อยกว่า 3 ครั้ง = ข้อมูลน้อย (ไว้ท้าย) · ตัวเลขข้างชื่อ = คนนั้นกันกิลด์นี้ได้กี่ครั้ง</p>
       ${g.holds.length && g.holds.every((d) => !d.held) ? `<div class="card warn">⚠️ กิลด์นี้ตีแตกทุกเด็คของเรา (${g.atk_w}/${g.atk_n}) · ถ้าเจออีก ลองเด็คแนวใหม่ที่ยังไม่เคยตั้งให้เขาเห็น</div>` : ""}
-      ${g.holds.map((d) => `<div class="card dk">${team(d.d, 44)}<div class="dk-r"><b class="${!d.held ? "bad" : pct(d.held, d.n) >= 50 ? "ok" : "mid"}">กันได้ ${d.held}/${d.n}</b>${bar(pct(d.held, d.n), d.held ? (pct(d.held, d.n) >= 50 ? true : "mid") : false)}${d.n < 3 ? '<small class="mid">ข้อมูลน้อย</small>' : ""}</div></div>`).join("")}
+      ${g.holds.map((d) => `<div class="card hold"><div class="dk">${team(d.d, 44)}<div class="dk-r"><b class="${!d.held ? "bad" : pct(d.held, d.n) >= 50 ? "ok" : "mid"}">กันได้ ${d.held}/${d.n}</b>${bar(pct(d.held, d.n), d.held ? (pct(d.held, d.n) >= 50 ? true : "mid") : false)}${d.n < 3 ? '<small class="mid">ข้อมูลน้อย</small>' : ""}</div></div>${ownChips(d.ow, "คนที่ตั้ง")}</div>`).join("")}
       <h2>⏰ เวลาที่กิลด์นี้บุก</h2><div class="card">${hours(g.hours)}</div>
       <h2>👑 คนที่มาตีเรา</h2><p class="hint">กดชื่อเพื่อดูว่าเขาตีเด็คไหนของเรา</p>${g.members.filter((m) => m.n).map(mrow).join("")}`;
   }
@@ -395,12 +395,20 @@
   // ---------- 🛡️ ฝั่งป้องกัน ----------
   const cls = (p, a, b) => (p >= a ? "ok" : p >= b ? "mid" : "bad");
   const miniTeams = (ts) => ts.map((r) => `<div class="ctr">${team(r.t, 46)}<small class="${r.lvl === "g" ? "ok" : "mid"}">ชนะ ${r.w}/${r.n}</small></div>`).join("");
+  function ownChips(ow, title) {
+    if (!ow || !ow.length) return "";
+    const chip = (o, i) => `<span class="owc${i === 0 && o[1] ? " top" : ""}">${i === 0 && o[1] ? "⭐ " : ""}${esc(o[0])} <small class="${pct(o[1], o[2]) >= 50 ? "ok" : pct(o[1], o[2]) >= 25 ? "mid" : "bad"}">${o[1]}/${o[2]}</small></span>`;
+    const first = ow.slice(0, 6).map(chip).join(""), rest = ow.slice(6).map((o, i) => chip(o, i + 6)).join("");
+    return `<p class="lab2">👤 ${title} · ${ow.length} คน <small>(ไปลอกหรือขอซ้อมตีได้)</small></p><div class="owl">${first}</div>${rest ? `<details class="owm"><summary>ดูอีก ${ow.length - 6} คน</summary><div class="owl">${rest}</div></details>` : ""}`;
+  }
   function ours() {
     const X = D.defx || [];
     const cur = (D.rsum || [])[0];
     const weak = X.slice(0, 10);
-    const strong = [...X].sort((a, b) => b.h / b.n - a.h / a.n || b.n - a.n).filter((d) => d.h).slice(0, 6);
+    const wl = (h, n) => { const z = 1.28, p = h / n, z2 = z * z / n; return (p + z2 / 2 - z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n))) / (1 + z2); };
+    const strong = X.filter((d) => d.h && d.n >= 10).sort((a, b) => wl(b.h, b.n) - wl(a.h, a.n) || b.n - a.n).slice(0, 6);
     const owners = (d) => {
+      if (d.ow) return ownChips(d.ow, "คนที่ตั้งเด็คนี้");
       if (!d.ow) return `<p class="who">👤 ${d.own.map(esc).join(", ")}${d.nown > 3 ? ` +${d.nown - 3}` : ""}</p>`;
       const chip = (o, i) => `<span class="owc${i === 0 && o[1] ? " top" : ""}">${i === 0 && o[1] ? "⭐ " : ""}${esc(o[0])} <small class="${cls(pct(o[1], o[2]), 50, 25)}">${o[1]}/${o[2]}</small></span>`;
       const head = `<p class="lab2">👤 คนที่ตั้งเด็คนี้ · ${d.ow.length} คน <small>(ไปลอกหรือขอซ้อมตีได้)</small></p>`;
@@ -418,8 +426,8 @@
       ${cur ? `<div class="bigs">${[["รอบนี้", cur.dh, cur.dn], ["ทุกรอบ", D.rsum.reduce((a, r) => a + r.dh, 0), D.rsum.reduce((a, r) => a + r.dn, 0)]].map(([l, h, n]) => `<div class="card bigst"><span class="lab">🛡️ กันได้ ${l}</span><b class="${cls(pct(h, n), 40, 20)}">${pct(h, n)}%</b><small>${h}/${n}</small></div>`).join("")}</div>` : ""}
       <p class="hint">ℹ️ ใน log ไม่มีข้อมูลว่าศัตรูใช้ทีมอะไรตีเราแตก (SWEX เก็บรีเพลย์เฉพาะที่เราเปิดดู) · "ทีมที่ตีแตกได้" มาจากทีมที่กิลด์เราเคยตีชนะเด็คแบบเดียวกัน + ข้อมูลบนเว็บ ใช้ดูว่าเด็คนี้แพ้ทางอะไร</p>
       <h2>🔴 เด็คที่แตกบ่อยสุด → ควรเปลี่ยน</h2><p class="hint">โดนตี 5 ครั้งขึ้นไป · เรียงจากกันได้น้อยสุด</p>${weak.map(dcard).join("")}
-      <h2>✅ เด็คเราที่ยังกันได้ดี</h2>${strong.map(dcard).join("")}
-      ${(D.ideas || []).length ? `<h2>💡 ไอเดียเด็คใหม่</h2><p class="hint">เด็คของศัตรูที่กิลด์เราตีแตกยาก (โดนเราตี 6 ครั้งขึ้นไป กันได้ 30%+) · ถ้ามีมอนครบลองตั้งแบบนี้</p>${D.ideas.map((d) => `<div class="card dk">${team(d.d, 48)}<div class="dk-r"><b class="${cls(pct(d.held, d.n), 50, 30)}">กันเราได้ ${pct(d.held, d.n)}%</b><small>${d.held}/${d.n} · ${d.guilds} กิลด์</small></div></div>`).join("")}` : ""}`;
+      <h2>✅ เด็คเราที่ยังกันได้ดี</h2><p class="hint">โดนตี 10 ครั้งขึ้นไป · เด็คที่โดนตีเยอะแล้วยังกันได้ดีอยู่บน (ไม่ใช่ดูแค่ %)</p>${strong.map(dcard).join("")}
+      ${(D.ideas || []).length ? `<h2>💡 ไอเดียเด็คใหม่</h2><p class="hint">เด็คของศัตรูที่กิลด์เราตีแตกยาก · เจอ 10 ครั้งขึ้นไป กันเราได้ 30%+ · เรียงจากเจอบ่อยสุด (ข้อมูลแน่นสุด) · ถ้ามีมอนครบลองตั้งแบบนี้</p>${D.ideas.map((d) => `<div class="card dk">${team(d.d, 48)}<div class="dk-r"><b class="seen">เจอ ${d.n} ครั้ง</b><small>${d.guilds} กิลด์</small><b class="${cls(pct(d.held, d.n), 50, 30)}">กันเราได้ ${pct(d.held, d.n)}%</b><small>${d.held}/${d.n}</small></div></div>`).join("")}` : ""}`;
   }
 
   // ---------- 📈 กราฟแนวโน้ม ----------
