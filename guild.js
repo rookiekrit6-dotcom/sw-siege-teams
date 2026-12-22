@@ -431,6 +431,11 @@
       ${(D.ideas || []).length ? `<h2>💡 ไอเดียเด็คใหม่</h2><p class="hint">เด็คของศัตรูที่กิลด์เราตีแตกยาก · เจอ 10 ครั้งขึ้นไป กันเราได้ 30%+ · เรียงจากเจอบ่อยสุด (ข้อมูลแน่นสุด) · ถ้ามีมอนครบลองตั้งแบบนี้</p>${D.ideas.map((d) => `<div class="card dk">${team(d.d, 48)}<div class="dk-r"><b class="seen">เจอ ${d.n} ครั้ง</b><small>${d.guilds} กิลด์</small><b class="${cls(pct(d.held, d.n), 50, 30)}">กันเราได้ ${pct(d.held, d.n)}%</b><small>${d.held}/${d.n}</small></div></div>`).join("")}` : ""}`;
   }
 
+  function guideLink() {
+    const u = typeof D.guide === "string" && /^https:\/\/claude\.ai\/artifact\/[A-Za-z0-9_-]+$/.test(D.guide) ? D.guide : "";
+    return u ? `<p class="guide"><a href="${u}" target="_blank" rel="noopener">📘 ไกด์ทำเว็บทีมสามทางด้วย Claude <small>(ลับ · เฉพาะห้องVIP)</small></a></p>` : "";
+  }
+
   // ---------- 📋 ตั้งแบบนี้ (สเตตัสจริงจากรูน) ----------
   function statCards() {
     const C = D.defcards || [];
@@ -475,7 +480,7 @@
 
   function draw() {
     document.querySelectorAll(".nav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === S.tab)));
-    $("#main").innerHTML = S.tab === "rank" ? (S.g ? guild() : rank()) : S.tab === "plan" ? plan() : S.tab === "sum" ? rounds() : S.tab === "mem" ? members() : ours();
+    $("#main").innerHTML = (S.tab === "rank" ? (S.g ? guild() : rank()) : S.tab === "plan" ? plan() : S.tab === "sum" ? rounds() : S.tab === "mem" ? members() : ours()) + guideLink();
   }
   document.addEventListener("click", (e) => {
     if (!D) return;
