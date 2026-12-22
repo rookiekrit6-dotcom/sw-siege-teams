@@ -9,11 +9,11 @@
   const ELC = { water: "#4aa3ff", fire: "#ff6a4a", wind: "#f2c94c", light: "#e9e4c8", dark: "#b06cff" };
 
   const EL = { 1: "water", 2: "fire", 3: "wind", 4: "light", 5: "dark" };
-  const mon = (k, size) => {
+  const mon = (k, size, nocm) => {
     let m = D.mon[k] || { n: k, img: null, el: "light" };
     if (/^id\d+$/.test(m.n)) m = { n: "มอนใหม่", img: null, el: EL[k.slice(-1)] || "light" };
     const src = m.img ? m.img.replace(/^_sample\/gi\/(\d+)/, "img/mon/g$1") : "";
-    return `<span class="mn" style="--c:${ELC[m.el] || "#888"};--s:${size || 56}px">${src ? `<img src="${esc(src)}" alt="" loading="lazy" width="${size || 56}" height="${size || 56}">` : `<i class="noimg">?</i>`}<small>${esc(m.n)}</small></span>`;
+    return `<span class="mn" style="--c:${ELC[m.el] || "#888"};--s:${size || 56}px">${src ? `<img src="${esc(src)}" alt="" loading="lazy" width="${size || 56}" height="${size || 56}">` : `<i class="noimg">?</i>`}<small>${esc(m.n)}</small>${m.cm && !nocm ? `<em class="cm" title="รวมสถิติมอนคอลแลบ ${esc(m.cm.join(", "))} (สกิลเหมือนกัน)">+${esc(m.cm.join(", "))}</em>` : ""}</span>`;
   };
   // ไอคอนกิลด์: รูปจริง (ตัดจากภาพหน้าจอเกม เก็บหลังรหัส) ถ้าไม่มีใช้อักษรแรกบนสีประจำกิลด์
   const gico = (gid, name, size) => {
@@ -23,7 +23,7 @@
     return `<span class="gi gl" style="--gs:${s}px;--h:${(Number(gid) * 47) % 360}" aria-hidden="true">${esc(ch.toUpperCase())}</span>`;
   };
   const gidOf = (name) => { const g = D.guilds.find((x) => x.name === name); return g ? g.gid : 0; };
-  const team = (t, size) => `<div class="tm">${t.map((k) => mon(k, size)).join("")}</div>`;
+  const team = (t, size, nocm) => `<div class="tm">${t.map((k) => mon(k, size, nocm)).join("")}</div>`;
   const bar = (p, good) => `<div class="bar"><i style="width:${p}%;background:${good === "mid" ? "var(--mid)" : good ? "var(--ok)" : "var(--bad)"}"></i></div>`;
   const hours = (h) => {
     const mx = Math.max(...h) || 1;
@@ -48,7 +48,7 @@
     const row = (g, i) => gcard(g, i, true);
     const cur = D.guilds.filter((g) => g.cur), rest = D.guilds.filter((g) => !g.cur);
     return `<h2>🔴 กำลังสู้รอบนี้</h2>${cur.map((g) => row(g, "")).join("")}
-      <h2>🏆 อันดับกิลด์ที่เคยเจอ</h2><p class="hint">เรียงตามคะแนนความโหด = (⚔️ ตีเราชนะ % + 🛡️ กันเราได้ %) ÷ 2</p>${rest.map((g, i) => row(g, i + 1)).join("")}`;
+      <h2>🏆 อันดับกิลด์ที่เคยเจอ</h2><p class="hint">เรียงตามคะแนนความโหด = (⚔️ ตีเราชนะ % + 🛡️ กันเราได้ %) ÷ 2 · มอนคอลแลบรวมกับตัวต้นฉบับแล้ว (สกิลเหมือนกัน เช่น ซีรี → ฟีโอน่า) ตัวที่รวมแสดงเป็นตัวอักษรสีทองใต้ชื่อ</p>${rest.map((g, i) => row(g, i + 1)).join("")}`;
   }
 
   // ---------- หน้ากิลด์ ----------
@@ -102,10 +102,11 @@
     const gs = [...new Set(D.plan.map((p) => p.guild))];
     const ps = planFilter();
     const deck = (d) => {
-      if (d.st.w) return `<div class="dk-done"><span class="dk-ow">${esc(d.owner)}</span>${team(d.deck, 36)}${stTag(d.st)}</div>`;
+      const real = d.real ? `<p class="who">🎭 ตัวที่ตั้งจริง: ${esc(d.real.join(" / "))}</p>` : "";
+      if (d.st.w) return `<div class="dk-done"><span class="dk-ow">${esc(d.owner)}</span>${team(d.deck, 36, true)}${stTag(d.st)}${d.real ? `<small class="real">🎭 ตัวจริง: ${esc(d.real.join(" / "))}</small>` : ""}</div>`;
       const lv = d.recs[0] ? LV[d.recs[0].lvl] : ["🔴", "ยังไม่มีทีมแก้", "bad"];
       return `<div class="dk-open"><div class="dk-h"><span class="dk-ow">${esc(d.owner)}</span>${stTag(d.st)}<span class="lv ${lv[2]}">${lv[0]} ${lv[1]}</span></div>
-        ${team(d.deck, 60)}
+        ${team(d.deck, 60, true)}${real}
         ${d.ours[1] ? `<p class="hint">กิลด์เราตีเด็คนี้มาแล้ว ชนะ ${d.ours[0]}/${d.ours[1]} ครั้ง (ทุกรอบ)</p>` : ""}
         <div class="recs">${d.recs.map(rec).join("")}
         ${d.bad.map(badRow).join("")}</div></div>`;
@@ -145,7 +146,7 @@
       if (!ds.length) continue;
       L.push("", `🏠${p.base} ${p.guild}`);
       for (const d of ds) {
-        L.push(`• ${d.owner}: ${nm(d.deck)}${d.st.l ? ` (เราแพ้มา ${d.st.l})` : ""}`);
+        L.push(`• ${d.owner}: ${nm(d.deck)}${d.real ? ` [ตัวจริง: ${d.real.join("/")}]` : ""}${d.st.l ? ` (เราแพ้มา ${d.st.l})` : ""}`);
         const r = d.recs[0];
         if (r) L.push(`  ⚔️ ${nm(r.t)} ${r.lvl === "g" && !few(r) ? "🟢" : "🟡"}${r.w}/${r.n}${r.spd ? ` ⚡+${r.spd}` : ""}${r.who && r.who.length ? ` 👤${r.who.slice(0, 2).join(",")}` : ""}`);
         else L.push("  🔴 ยังไม่มีทีมแก้");
@@ -280,6 +281,7 @@
           const st = d.st.l ? [`⚔️ เราแพ้มา ${d.st.l} ครั้ง`, C.bad] : ["⬜ ยังไม่มีใครตี", C.mute];
           text(x, st[0], W - PAD - 20, y + 46, { s: 22, c: st[1], a: "right" });
           await drawTeam(x, d.deck, PAD + 20, y + 62, 76, true);
+          if (d.real) text(x, `🎭 ตัวจริง: ${d.real.join(" / ")}`, PAD + 20, y + 194, { s: 17, c: C.gold, max: W - PAD * 2 - 40 });
           text(x, "➜", PAD + 296, y + 112, { s: 40, w: 800, c: C.gold, a: "center" });
           if (r) {
             await drawTeam(x, r.t, PAD + 330, y + 62, 76, true);
