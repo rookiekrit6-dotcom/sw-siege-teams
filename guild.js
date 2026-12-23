@@ -261,7 +261,7 @@
       x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
       let y = PAD;
       for (const b of pages[p]) { await b.draw(x, y); y += b.h; }
-      text(x, `${title}${pages.length > 1 ? ` · หน้า ${p + 1}/${pages.length}` : ""} · ห้องVIP`, W / 2, H - PAD + 4, { s: 18, c: C.mute, a: "center" });
+      text(x, `${title}${pages.length > 1 ? ` · หน้า ${p + 1}/${pages.length}` : ""} · กิลด์เรา`, W / 2, H - PAD + 4, { s: 18, c: C.mute, a: "center" });
       out.push(cv.toDataURL("image/png"));
     }
     return out;
@@ -323,7 +323,7 @@
     const blocks = [];
     blocks.push({ h: 120, draw: async (x, y) => {
       text(x, `📜 สรุปซีจรอบ ${r.date}`, PAD, y + 50, { s: 46, w: 800, c: C.gold });
-      text(x, r.live ? `⏳ รอบนี้ยังไม่จบ · ข้อมูลถึง ${D.updated}` : `${ok ? `ห้องVIP ได้อันดับ ${r.rank} ${MED[r.rank - 1] || ""} · ` : ""}คนลงตี ${r.members} คน`, PAD, y + 96, { s: 26, c: C.mute });
+      text(x, r.live ? `⏳ รอบนี้ยังไม่จบ · ข้อมูลถึง ${D.updated}` : `${ok ? `กิลด์เราได้อันดับ ${r.rank} ${MED[r.rank - 1] || ""} · ` : ""}คนลงตี ${r.members} คน`, PAD, y + 96, { s: 26, c: C.mute });
     } });
     blocks.push({ h: 170, draw: async (x, y) => {
       const bw = (W - PAD * 2 - 20) / 2;
@@ -396,7 +396,7 @@
     const big = (lab, w, n) => `<div class="card bigst"><span class="lab">${lab}</span><b class="${pct(w, n) >= 70 ? "ok" : pct(w, n) >= 40 ? "mid" : "bad"}">${pct(w, n)}%</b><small>${w}/${n}</small></div>`;
     return `<h2>📜 สรุปหลังจบรอบ</h2>${trend()}
       <div class="chips">${rs.map((x, i) => `<button data-r="${i}" aria-pressed="${(S.r || 0) === i}">${x.live ? "⏳ " : ""}${esc(x.date)}</button>`).join("")}</div>
-      <p class="hint">${r.live ? `⏳ รอบนี้ยังไม่จบ · ข้อมูลถึง ${esc(D.updated)}` : `${ok ? `ห้องVIP ได้อันดับ ${r.rank} ${MED[r.rank - 1] || ""} · ` : "ไม่มีข้อมูลอันดับสุดท้าย · "}คนลงตี ${r.members} คน`}</p>
+      <p class="hint">${r.live ? `⏳ รอบนี้ยังไม่จบ · ข้อมูลถึง ${esc(D.updated)}` : `${ok ? `กิลด์เราได้อันดับ ${r.rank} ${MED[r.rank - 1] || ""} · ` : "ไม่มีข้อมูลอันดับสุดท้าย · "}คนลงตี ${r.members} คน`}</p>
       <div class="bigs">${big("⚔️ เราตีชนะ", r.aw, r.an)}${big("🛡️ เรากันได้", r.dh, r.dn)}</div>
       ${r.opp.map((o) => `<div class="card vs">${gico(o.gid, o.name, 56)}<span class="vs-n"><b>${ok ? (MED[o.rank - 1] || "") + " " : ""}${esc(o.name)}</b><small>⚔️ เราตีชนะ ${o.aw}/${o.an} · 🛡️ กันได้ ${o.dh}/${o.dn}</small></span><b class="vs-p ${pct(o.aw, o.an) >= 70 ? "ok" : "mid"}">${pct(o.aw, o.an)}%</b></div>`).join("")}
       <button class="copy" data-img="sum">🖼️ สร้างรูปสรุปรอบ ${esc(r.date)} <small>(บันทึกหรือแชร์ส่งไลน์กิลด์ได้)</small></button>
@@ -448,7 +448,7 @@
 
   function guideLink() {
     const u = typeof D.guide === "string" && /^https:\/\/claude\.ai\/artifact\/[A-Za-z0-9_-]+$/.test(D.guide) ? D.guide : "";
-    return u ? `<p class="guide"><a href="${u}" target="_blank" rel="noopener">📘 ไกด์ทำเว็บทีมสามทางด้วย Claude <small>(ลับ · เฉพาะห้องVIP)</small></a></p>` : "";
+    return u ? `<p class="guide"><a href="${u}" target="_blank" rel="noopener">📘 ไกด์ทำเว็บทีมสามทางด้วย Claude <small>(ลับ · เฉพาะในกิลด์)</small></a></p>` : "";
   }
 
   // ---------- 📋 ตั้งแบบนี้ (สเตตัสจริงจากรูน) ----------
