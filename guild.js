@@ -388,6 +388,36 @@
     } catch (e) { /* ผู้ใช้กดยกเลิก */ }
   }
 
+  // ---------- 🏅 แยกตามระดับ (G1–G3 รูนไม่เท่ากัน ต้องดูแยก) ----------
+  const TIER_ID = { 2026110501: 4002, 2026120101: 3502, 2026120201: 4001, 2026120202: 4002, 2026120301: 4001, 2026120302: 4002, 2026120401: 4003 };
+  const tierName = (id) => ({ 4001: "G1", 4002: "G2", 4003: "G3", 3501: "P1", 3502: "P2", 3503: "P3" })[id] || "?";
+  const tierOf = (sid) => { const r = (D.rsum || []).find((x) => String(x.sid) === String(sid)); return (r && r.tier) || TIER_ID[sid] || 0; };
+  function tiers() {
+    const rs = (D.rsum || []).filter((r) => tierOf(r.sid));
+    if (!rs.length) return "";
+    const ids = [...new Set(rs.map((r) => tierOf(r.sid)))].sort((a, b) => b - a);
+    const add = (m, k, d, w, n) => { const key = [...d].sort().join("|"); const o = m.get(key) || { d, w: 0, n: 0 }; o.w += w; o.n += n; m.set(key, o); };
+    const block = (t) => {
+      const rr = rs.filter((r) => tierOf(r.sid) === t);
+      const aw = rr.reduce((a, r) => a + r.aw, 0), an = rr.reduce((a, r) => a + r.an, 0), dh = rr.reduce((a, r) => a + r.dh, 0), dn = rr.reduce((a, r) => a + r.dn, 0);
+      const sids = new Set(rr.map((r) => String(r.sid)));
+      // กิลด์ที่เจอเฉพาะในระดับนี้ (ถ้าเคยเจอหลายระดับ ไม่นับ เพราะแยกเด็คตามรอบไม่ได้)
+      const gs = D.guilds.filter((g) => g.rounds.length && g.rounds.every((s) => sids.has(String(s))));
+      const en = new Map(), ow = new Map();
+      for (const g of gs) { for (const x of g.prep || []) add(en, 0, x.d, x.held, x.n); for (const h of g.holds || []) add(ow, 0, h.d, h.held, h.n); }
+      const top = [...en.values()].sort((a, b) => b.n - a.n).slice(0, 5);
+      const good = [...ow.values()].filter((o) => o.n >= 3 && o.w).sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n).slice(0, 3);
+      const open = S.open === "t" + t;
+      return `<div class="card tier"><button class="tier-h" data-open="t${t}" aria-expanded="${open}"><b class="tier-n">${tierName(t)}</b><span class="m-s"><small>${rr.length} รอบ</small></span>
+        <span class="m-s"><b class="${cls(pct(aw, an), 80, 65)}">⚔️ ${pct(aw, an)}%</b><small>${aw}/${an}</small></span>
+        <span class="m-s"><b class="${cls(pct(dh, dn), 40, 20)}">🛡️ ${pct(dh, dn)}%</b><small>${dh}/${dn}</small></span><span class="m-c">${open ? "▾" : "›"}</span></button>
+        ${open ? `<div class="mem-b"><p class="hint">รอบ: ${rr.map((r) => esc(r.date)).join(", ")}</p>
+          ${top.length ? `<p class="lab2">🛡️ เด็คศัตรูที่เจอบ่อยในระดับนี้</p>${top.map((o) => `<div class="dk">${team(o.d, 40)}<div class="dk-r"><b class="seen">เจอ ${o.n}</b><small class="${cls(pct(o.w, o.n), 50, 30)}">กันเราได้ ${o.w}/${o.n}</small></div></div>`).join("")}` : ""}
+          ${good.length ? `<p class="lab2">✅ เด็คเราที่กันได้ดีในระดับนี้</p>${good.map((o) => `<div class="dk">${team(o.d, 40)}<div class="dk-r"><b class="${cls(pct(o.w, o.n), 40, 20)}">กันได้ ${o.w}/${o.n}</b></div></div>`).join("")}` : ""}</div>` : ""}</div>`;
+    };
+    return `<h2>🏅 แยกตามระดับ</h2><p class="hint">รูนของกิลด์แต่ละระดับไม่เท่ากัน ดูแยกจะแม่นกว่า · แตะเพื่อดูเด็คที่เจอบ่อย</p>${ids.map(block).join("")}`;
+  }
+
   // ---------- 📜 สรุปรอบ ----------
   function rounds() {
     const rs = D.rsum || [];
@@ -396,14 +426,15 @@
     const big = (lab, w, n) => `<div class="card bigst"><span class="lab">${lab}</span><b class="${pct(w, n) >= 70 ? "ok" : pct(w, n) >= 40 ? "mid" : "bad"}">${pct(w, n)}%</b><small>${w}/${n}</small></div>`;
     return `<h2>📜 สรุปหลังจบรอบ</h2>${trend()}
       <div class="chips">${rs.map((x, i) => `<button data-r="${i}" aria-pressed="${(S.r || 0) === i}">${x.live ? "⏳ " : ""}${esc(x.date)}</button>`).join("")}</div>
-      <p class="hint">${r.live ? `⏳ รอบนี้ยังไม่จบ · ข้อมูลถึง ${esc(D.updated)}` : `${ok ? `กิลด์เราได้อันดับ ${r.rank} ${MED[r.rank - 1] || ""} · ` : "ไม่มีข้อมูลอันดับสุดท้าย · "}คนลงตี ${r.members} คน`}</p>
+      <p class="hint">${tierOf(r.sid) ? `🏅 ระดับ ${tierName(tierOf(r.sid))} · ` : ""}${r.live ? `⏳ รอบนี้ยังไม่จบ · ข้อมูลถึง ${esc(D.updated)}` : `${ok ? `กิลด์เราได้อันดับ ${r.rank} ${MED[r.rank - 1] || ""} · ` : "ไม่มีข้อมูลอันดับสุดท้าย · "}คนลงตี ${r.members} คน`}</p>
       <div class="bigs">${big("⚔️ เราตีชนะ", r.aw, r.an)}${big("🛡️ เรากันได้", r.dh, r.dn)}</div>
       ${r.opp.map((o) => `<div class="card vs">${gico(o.gid, o.name, 56)}<span class="vs-n"><b>${ok ? (MED[o.rank - 1] || "") + " " : ""}${esc(o.name)}</b><small>⚔️ เราตีชนะ ${o.aw}/${o.an} · 🛡️ กันได้ ${o.dh}/${o.dn}</small></span><b class="vs-p ${pct(o.aw, o.an) >= 70 ? "ok" : "mid"}">${pct(o.aw, o.an)}%</b></div>`).join("")}
       <button class="copy" data-img="sum">🖼️ สร้างรูปสรุปรอบ ${esc(r.date)} <small>(บันทึกหรือแชร์ส่งไลน์กิลด์ได้)</small></button>
       <div id="imgout"></div>
       <h2>👑 ตัวตีเด่น</h2>${r.top_a.map((m, i) => `<div class="card lr"><span>${i < 3 ? MED[i] : i + 1}</span><b class="m-n">${esc(m.name)}</b><b class="${m.w === m.n ? "ok" : ""}">ชนะ ${m.w}/${m.n}</b></div>`).join("")}
       ${r.top_d.length ? `<h2>🛡️ คนที่เด็คกันได้บ่อยสุด</h2>${r.top_d.map((m, i) => `<div class="card lr"><span>${MED[i]}</span><b class="m-n">${esc(m.name)}</b><b class="ok">กันได้ ${m.h}/${m.n}</b></div>`).join("")}` : ""}
-      ${r.best.length ? `<h2>✅ เด็คที่กันได้ดีรอบนี้</h2><p class="hint">โดนตี 3 ครั้งขึ้นไป</p>${r.best.map((b) => `<div class="card dk">${team(b.d, 48)}<div class="dk-r"><b class="${pct(b.h, b.n) >= 50 ? "ok" : "mid"}">กันได้ ${b.h}/${b.n}</b>${bar(pct(b.h, b.n), pct(b.h, b.n) >= 50 ? true : "mid")}</div></div>`).join("")}` : ""}`;
+      ${r.best.length ? `<h2>✅ เด็คที่กันได้ดีรอบนี้</h2><p class="hint">โดนตี 3 ครั้งขึ้นไป</p>${r.best.map((b) => `<div class="card dk">${team(b.d, 48)}<div class="dk-r"><b class="${pct(b.h, b.n) >= 50 ? "ok" : "mid"}">กันได้ ${b.h}/${b.n}</b>${bar(pct(b.h, b.n), pct(b.h, b.n) >= 50 ? true : "mid")}</div></div>`).join("")}` : ""}
+      ${tiers()}`;
   }
 
   // ---------- 🛡️ เด็คเรา ----------
@@ -456,10 +487,18 @@
     const C = D.defcards || [];
     if (!C.length) return "";
     const nf = (v) => Number(v).toLocaleString("en-US");
-    const row = (u) => `<div class="su">${mon(u.k, 40, true)}<div class="sv"><p class="sets">${u.sets.map(esc).join(" + ") || "-"}</p><div class="sg">${[["SPD", u.spd], ["HP", nf(u.hp)], ["DEF", nf(u.df)], ["ATK", nf(u.atk)], ["ACC", u.acc + "%"], ["RES", u.res + "%"], ["CR", u.cr + "%"], ["CD", u.cd + "%"]].map(([l, v]) => `<span><small>${l}</small><b>${v}</b></span>`).join("")}</div></div></div>`;
+    // ตอนสู้จริงในสามทาง ≈ ค่าในหน้าสเตตัส + สกิลซัมมอนเนอร์ (ต่อสู้ + กิลด์) คิดจากค่าพื้นฐาน · ยังไม่รวมลีดเดอร์และบัฟ
+    const SB = { spd: 0.15, hp: 0.4, df: 0.4, atk: 0.4, cd: 50 };
+    const fight = (u) => {
+      const b = D.base && D.base[u.k];
+      if (!b) return "";
+      const [hp, atk, df, spd] = b;
+      return `<p class="fight">⚔️ ตอนสู้ในสามทาง ≈ SPD <b>${u.spd + Math.ceil(spd * SB.spd)}</b> · HP <b>${nf(u.hp + Math.ceil(hp * SB.hp))}</b> · DEF <b>${nf(u.df + Math.ceil(df * SB.df))}</b> · ATK <b>${nf(u.atk + Math.ceil(atk * SB.atk))}</b> · CD <b>${u.cd + SB.cd}%</b></p>`;
+    };
+    const row = (u) => `<div class="su">${mon(u.k, 40, true)}<div class="sv"><p class="sets">${u.sets.map(esc).join(" + ") || "-"}</p><div class="sg">${[["SPD", u.spd], ["HP", nf(u.hp)], ["DEF", nf(u.df)], ["ATK", nf(u.atk)], ["ACC", u.acc + "%"], ["RES", u.res + "%"], ["CR", u.cr + "%"], ["CD", u.cd + "%"]].map(([l, v]) => `<span><small>${l}</small><b>${v}</b></span>`).join("")}</div>${fight(u)}</div></div>`;
     const card = (c) => `<div class="card sc">${team(c.d, 44, true)}<p class="who">${c.n ? `กันได้ <b class="${cls(pct(c.h, c.n), 50, 25)}">${c.h}/${c.n}</b>` : "ยังไม่มีสถิติรอบนี้"}</p>${c.u.map(row).join("")}</div>`;
     const first = C.slice(0, 6).map(card).join(""), rest = C.slice(6).map(card).join("");
-    return `<h2>📋 ตั้งแบบนี้ · สเตตัสจริง</h2><p class="hint">ค่ารวมรูน + อาร์ติแฟกต์ + เรลิค (ยังไม่รวมลีดเดอร์และหอคอย) · ตรงกับหน้าสเตตัสในเกม · เรียงจากเด็คที่กันได้ดีและโดนตีเยอะ · ${C.length} เด็ค</p>${first}${rest ? `<details class="owm"><summary>ดูอีก ${C.length - 6} เด็ค</summary>${rest}</details>` : ""}`;
+    return `<h2>📋 ตั้งแบบนี้ · สเตตัสจริง</h2><p class="hint">ตัวเลขในกรอบ = ค่ารวมรูน + อาร์ติแฟกต์ + เรลิค ตรงกับหน้าสเตตัสในเกม · บรรทัด ⚔️ = บวกสกิลซัมมอนเนอร์ (ต่อสู้ + กิลด์: ATK/DEF/HP +40%, SPD +15%, CD +50%) แล้ว ยังไม่รวมลีดเดอร์ · เรียงจากเด็คที่กันได้ดีและโดนตีเยอะ · ${C.length} เด็ค</p>${first}${rest ? `<details class="owm"><summary>ดูอีก ${C.length - 6} เด็ค</summary>${rest}</details>` : ""}`;
   }
 
   // ---------- 📈 กราฟแนวโน้ม ----------
