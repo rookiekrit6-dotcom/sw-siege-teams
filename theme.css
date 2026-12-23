@@ -1,0 +1,14 @@
+/* ---- ธีมใหม่ (ตัวอย่าง) ให้เข้าชุดกับหน้า VIP ---- */
+body{background:#120c08}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(110% 55% at 50% -8%,#7a5320aa,transparent 62%),radial-gradient(80% 45% at 100% 100%,#5a1e1899,transparent 60%),linear-gradient(180deg,#24180fe6,#120c08f2 75%),url(img/art/bg-dark.webp) center/cover}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.4;background-image:radial-gradient(1.5px 1.5px at 15% 22%,#ffd98a,transparent),radial-gradient(1px 1px at 70% 14%,#ffd98a,transparent),radial-gradient(1.5px 1.5px at 42% 38%,#ffb35a,transparent),radial-gradient(1px 1px at 88% 52%,#ffd98a,transparent),radial-gradient(1.5px 1.5px at 28% 70%,#ffb35a,transparent),radial-gradient(1px 1px at 62% 84%,#ffd98a,transparent),radial-gradient(1px 1px at 8% 90%,#ffd98a,transparent)}
+.hdr{padding:10px 12px;border-radius:14px;background:linear-gradient(90deg,#3a2a14cc,#2a1f16aa);border:1px solid #e8c46a44;box-shadow:0 6px 18px #0006}
+.hdr h1{text-shadow:0 2px 8px #000a,0 0 18px #e8c46a33}
+.sticky{background:#1a120cd9!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid #5b463288}
+.team{background:linear-gradient(160deg,#33261bf2,#241a12f2);border:1px solid #6b5238;box-shadow:0 8px 22px #0007,inset 0 1px 0 #ffffff10;animation:rise .35s ease-out both}
+.team.has{border:2px solid #c9a24a;border-left-width:2px;background:linear-gradient(160deg,#3d2c18f2,#261b12f2);box-shadow:0 8px 22px #0007,0 0 18px #e8c46a22,inset 0 1px 0 #ffe7a522}
+.team:nth-child(2){animation-delay:.04s}.team:nth-child(3){animation-delay:.08s}.team:nth-child(4){animation-delay:.12s}.team:nth-child(n+5){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.team .m img{box-shadow:0 3px 8px #0009}
+.mswitch{box-shadow:0 6px 16px #0006}
+@media (prefers-reduced-motion:reduce){.team{animation:none}}
