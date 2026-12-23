@@ -249,6 +249,12 @@
   }
   // วาดบล็อกต่อกันลงหลายหน้า (หน้าละไม่เกิน MAXH) แล้วคืน dataURL
   const MAXH = 3600;
+  // แถบสรุปรอบล่าสุด 1 บรรทัด
+  function topBar() {
+    const r = (D.rsum || [])[0]; if (!r) return "";
+    const t = tierOf(r.sid);
+    return `<div class="top"><div class="tl">${t ? `${tierImg(t, "tbi")}<span class="tbn">${tierName(t)}</span>` : ""}<span>· รอบล่าสุด ${esc(r.date)}${r.live ? " · ยังไม่จบ" : ""}</span></div><div class="ts"><span><small>อันดับ</small><b>${r.rank ?? "-"}</b></span><span><small>ตีชนะ</small><b>${pct(r.aw, r.an)}%</b></span><span><small>กันได้</small><b>${pct(r.dh, r.dn)}%</b></span></div></div>`;
+  }
   async function render(blocks, title) {
     const pages = []; let cur = [], h = 0;
     for (const b of blocks) { if (cur.length && h + b.h > MAXH - 60) { pages.push(cur); cur = []; h = 0; } cur.push(b); h += b.h; }
@@ -390,7 +396,8 @@
 
   // ---------- 🏅 แยกตามระดับ (G1–G3 รูนไม่เท่ากัน ต้องดูแยก) ----------
   const TIER_ID = { 2026110501: 4002, 2026120101: 3502, 2026120201: 4001, 2026120202: 4002, 2026120301: 4001, 2026120302: 4002, 2026120401: 4003 };
-  const tierName = (id) => ({ 4001: "G1", 4002: "G2", 4003: "G3", 3501: "P1", 3502: "P2", 3503: "P3" })[id] || "?";
+  const tierName = (id) => ({ 4001: "ผู้พิทักษ์ 1", 4002: "ผู้พิทักษ์ 2", 4003: "ผู้พิทักษ์ 3", 3501: "ผู้พิพากษา 1", 3502: "ผู้พิพากษา 2", 3503: "ผู้พิพากษา 3" })[id] || "?";
+  const tierImg = (id, cls) => [4001, 4002, 4003, 3501, 3502, 3503].includes(+id) ? `<img class="${cls}" src="img/tier/${+id}.webp" alt="${tierName(id)}" width="110" height="140">` : `<b class="${cls}">${tierName(id)}</b>`;
   const tierOf = (sid) => { const r = (D.rsum || []).find((x) => String(x.sid) === String(sid)); return (r && r.tier) || TIER_ID[sid] || 0; };
   function tiers() {
     const rs = (D.rsum || []).filter((r) => tierOf(r.sid));
@@ -408,7 +415,7 @@
       const top = [...en.values()].sort((a, b) => b.n - a.n).slice(0, 5);
       const good = [...ow.values()].filter((o) => o.n >= 3 && o.w).sort((a, b) => b.w / b.n - a.w / a.n || b.n - a.n).slice(0, 3);
       const open = S.open === "t" + t;
-      return `<div class="card tier"><button class="tier-h" data-open="t${t}" aria-expanded="${open}"><b class="tier-n">${tierName(t)}</b><span class="m-s"><small>${rr.length} รอบ</small></span>
+      return `<div class="card tier"><button class="tier-h" data-open="t${t}" aria-expanded="${open}">${tierImg(t, "tier-i")}<span class="m-s tier-t"><b>${tierName(t)}</b><small>${rr.length} รอบ</small></span>
         <span class="m-s"><b class="${cls(pct(aw, an), 80, 65)}">⚔️ ${pct(aw, an)}%</b><small>${aw}/${an}</small></span>
         <span class="m-s"><b class="${cls(pct(dh, dn), 40, 20)}">🛡️ ${pct(dh, dn)}%</b><small>${dh}/${dn}</small></span><span class="m-c">${open ? "▾" : "›"}</span></button>
         ${open ? `<div class="mem-b"><p class="hint">รอบ: ${rr.map((r) => esc(r.date)).join(", ")}</p>
@@ -545,7 +552,7 @@
 
   function draw() {
     document.querySelectorAll(".nav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === S.tab)));
-    $("#main").innerHTML = (S.tab === "rank" ? (S.g ? guild() : rank()) : S.tab === "plan" ? plan() : S.tab === "sum" ? rounds() : S.tab === "mem" ? members() : ours()) + guideLink();
+    $("#main").innerHTML = topBar() + (S.tab === "rank" ? (S.g ? guild() : rank()) : S.tab === "plan" ? plan() : S.tab === "sum" ? rounds() : S.tab === "mem" ? members() : ours()) + guideLink();
   }
   document.addEventListener("click", (e) => {
     if (!D) return;
