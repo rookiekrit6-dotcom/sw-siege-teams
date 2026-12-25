@@ -468,16 +468,23 @@
       const first = d.ow.slice(0, 6).map(chip).join(""), rest = d.ow.slice(6).map((o, i) => chip(o, i + 6)).join("");
       return `${head}<div class="owl">${first}</div>${rest ? `<details class="owm"><summary>ดูอีก ${d.ow.length - 6} คน</summary><div class="owl">${rest}</div></details>` : ""}`;
     };
+    // 💥 คนที่ตีเด็คนี้แตก เรียงอันดับ (ข้อมูลเก่าที่ยังไม่มี bp ใช้ชื่อกิลแทน)
+    const breakers = (d) => {
+      const bp = d.bp || [];
+      if (!bp.length) return d.brk && d.brk.length ? `<p class="who">💥 แตกโดย ${d.brk.map(([g, n]) => `${esc(g)} ×${n}`).join(" · ")}</p>` : "";
+      const row = ([nm, g, n], i) => `<div class="bpr"><span class="bpi">${i < 3 ? MED[i] : i + 1}</span><b class="m-n">${esc(nm)}</b><small>${esc(g)}</small><b class="bad">แตก ${n}</b></div>`;
+      const first = bp.slice(0, 5).map(row).join(""), rest = bp.slice(5).map((z, i) => row(z, i + 5)).join("");
+      return `<p class="lab2">💥 คนที่ตีแตก · ${bp.length} คน</p><div class="bpl">${first}</div>${rest ? `<details class="owm"><summary>ดูอีก ${bp.length - 5} คน</summary><div class="bpl">${rest}</div></details>` : ""}`;
+    };
     const dcard = (d) => {
       const p = pct(d.h, d.n);
       return `<div class="card dfx"><div class="dk">${team(d.d, 48)}<div class="dk-r"><b class="${cls(p, 50, 25)}">กันได้ ${p}%</b><small>${d.h}/${d.n} ครั้ง · ${d.rounds} รอบ</small>${d.cn ? `<small>รอบนี้ ${d.ch}/${d.cn}</small>` : ""}</div></div>
         ${owners(d)}
-        ${d.brk.length ? `<p class="who">💥 แตกโดย ${d.brk.map(([g, n]) => `${esc(g)} ×${n}`).join(" · ")}</p>` : ""}
-        ${d.ctr.length ? `<p class="lab2">⚔️ ทีมที่ตีเด็คแบบนี้แตกได้</p><div class="ctrs">${miniTeams(d.ctr)}</div>` : `<p class="who">ยังไม่มีข้อมูลทีมที่ตีแตก</p>`}</div>`;
+        ${breakers(d)}</div>`;
     };
     return `<h2>🛡️ ฝั่งป้องกัน</h2>
       ${cur ? `<div class="bigs">${[["รอบนี้", cur.dh, cur.dn], ["ทุกรอบ", D.rsum.reduce((a, r) => a + r.dh, 0), D.rsum.reduce((a, r) => a + r.dn, 0)]].map(([l, h, n]) => `<div class="card bigst"><span class="lab">🛡️ กันได้ ${l}</span><b class="${cls(pct(h, n), 40, 20)}">${pct(h, n)}%</b><small>${h}/${n}</small></div>`).join("")}</div>` : ""}
-      <p class="hint">ℹ️ ใน log ไม่มีข้อมูลว่าศัตรูใช้ทีมอะไรตีเราแตก (SWEX เก็บรีเพลย์เฉพาะที่เราเปิดดู) · "ทีมที่ตีแตกได้" มาจากทีมที่กิลด์เราเคยตีชนะเด็คแบบเดียวกัน + ข้อมูลบนเว็บ ใช้ดูว่าเด็คนี้แพ้ทางอะไร</p>
+      <p class="hint">ℹ️ เกมไม่บอกว่าศัตรูใช้ทีมอะไรตีเรา บอกแค่ว่าใครตีแตก</p>
       <h2>🔴 เด็คที่แตกบ่อยสุด → ควรเปลี่ยน</h2><p class="hint">โดนตี 5 ครั้งขึ้นไป · เรียงจากกันได้น้อยสุด</p>${weak.map(dcard).join("")}
       <h2>✅ เด็คเราที่ยังกันได้ดี</h2><p class="hint">โดนตี 10 ครั้งขึ้นไป · เด็คที่โดนตีเยอะแล้วยังกันได้ดีอยู่บน (ไม่ใช่ดูแค่ %)</p>${strong.map(dcard).join("")}
       ${statCards()}
