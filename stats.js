@@ -49,6 +49,24 @@
     return `<h2>📅 รายวัน</h2><div class="card days"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ยอดรายวัน">${bars}</svg></div>`;
   }
 
+  // ธงชาติจากรหัสประเทศ 2 ตัว (Cloudflare) · ไทยไม่ต้องเตือน ประเทศอื่นขึ้น ⚠️
+  const flag = (cc) => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "🏳️";
+  const CC = { TH: "ไทย", LA: "ลาว", MM: "พม่า", KH: "กัมพูชา", MY: "มาเลเซีย", SG: "สิงคโปร์", VN: "เวียดนาม", PH: "ฟิลิปปินส์", ID: "อินโดนีเซีย", JP: "ญี่ปุ่น", KR: "เกาหลีใต้", CN: "จีน", TW: "ไต้หวัน", HK: "ฮ่องกง", US: "สหรัฐฯ", GB: "อังกฤษ" };
+  function vipBox(rows) {
+    if (!rows) return `<h2>🔒 หน้าลับกิล VIP</h2><div class="card"><p class="hint">ยังไม่มีข้อมูล (ตัวนับยังไม่ได้ติดตั้ง)</p></div>`;
+    const sum = (f) => rows.filter(f).reduce((a, r) => a + r.n, 0);
+    const ok = sum((r) => r.kind === "ok"), bad = sum((r) => r.kind === "fail");
+    const group = (key) => { const m = {}; rows.forEach((r) => { const g = (m[r[key]] = m[r[key]] || { ok: 0, fail: 0 }); g[r.kind] += r.n; }); return Object.entries(m).sort((a, b) => b[1].ok + b[1].fail - (a[1].ok + a[1].fail)); };
+    const line = (name, g, warn) => `<div class="vrow${warn ? " warn" : ""}"><span class="t">${warn ? "⚠️ " : ""}${name}</span><span class="n">✅ ${num(g.ok)}${g.fail ? ` · ❌ ${num(g.fail)}` : ""}</span></div>`;
+    const days = group("day").sort((a, b) => (a[0] < b[0] ? 1 : -1));
+    return `<h2>🔒 หน้าลับกิล VIP</h2>
+      <p class="hint">นับทุกครั้งที่เปิดหน้า VIP แล้วรหัสผ่าน (รีเฟรชก็นับ) · ไม่เก็บ IP · ประเทศดูจากเครือข่าย ถ้าใช้ VPN อาจเพี้ยน</p>
+      <div class="big"><div class="card"><span>เข้าสำเร็จ</span><b>${num(ok)}</b><span>ครั้ง</span></div><div class="card${bad ? " warn" : ""}"><span>ใส่รหัสผิด</span><b>${num(bad)}</b><span>ครั้ง</span></div></div>
+      ${rows.length ? `<h3>🌏 ประเทศ</h3><div class="card">${group("cc").map(([c, g]) => line(`${flag(c)} ${esc(CC[c] || c)}`, g, c !== "TH")).join("")}</div>
+      <h3>📱 เครื่อง</h3><div class="card">${group("dev").map(([d, g]) => line(esc(d), g, d === "บอท/สคริปต์")).join("")}</div>
+      <h3>📅 เข้าแต่ละวัน</h3><div class="card">${days.map(([d, g]) => line(`${d.slice(8, 10)}/${d.slice(5, 7)}`, g, false)).join("")}</div>` : `<div class="card"><p class="hint">ยังไม่มีคนเข้าในช่วงนี้</p></div>`}`;
+  }
+
   function draw() {
     const d = S.data, tot = d.total || [];
     const all = tot.reduce((a, c) => a + c.n, 0), items = tot.reduce((a, c) => a + c.items, 0);
@@ -61,6 +79,7 @@
       <div class="big"><div class="card"><span>ทั้งหมด</span><b>${num(all)}</b><span>ครั้ง</span></div><div class="card"><span>รายการไม่ซ้ำ</span><b>${num(items)}</b><span>อย่าง</span></div></div>
       <h2>🗂️ แยกตามหมวด</h2>
       <div class="card">${tot.length ? tot.map((c) => `<div class="cat"><b>${ico(c.cat)} ${esc(c.cat)}</b><span class="n">${num(c.n)}</span><div class="bar"><i style="width:${Math.max(2, (100 * c.n) / mx).toFixed(1)}%"></i></div><small>${num(c.items)} รายการ</small></div>`).join("") : `<p class="hint">ยังไม่มีคนใช้งานในช่วงนี้</p>`}</div>
+      ${vipBox(d.vip)}
       ${dayChart(d.byDay)}
       <h2>🏆 ใช้มากสุด</h2>
       ${tot.length > 1 ? `<div class="chips"><button data-cat="" aria-pressed="${!S.cat}">ทุกหมวด</button>${tot.map((c) => `<button data-cat="${esc(c.cat)}" aria-pressed="${S.cat === c.cat}">${ico(c.cat)} ${esc(c.cat)}</button>`).join("")}</div>` : ""}

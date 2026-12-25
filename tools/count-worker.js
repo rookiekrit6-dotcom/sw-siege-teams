@@ -7,6 +7,7 @@
 //   POST /guild   body = รหัสผ่านหน้าสถิติกิลด์ (text/plain) → ข้อมูลสถิติกิลด์ (JSON) ถ้ารหัสถูก
 //   PUT  /guild?key=<รหัส>  body = JSON สถิติกิลด์          → เก็บข้อมูลใหม่ (เจ้าของเว็บเท่านั้น)
 // รหัสผ่านหน้าสถิติกิลด์อยู่ใน secret GUILD_PW (ตั้งใน Cloudflare เท่านั้น ไม่อยู่ในโค้ดหรือ GitHub)
+// หน้า VIP: นับครั้งที่เข้าสำเร็จ/ใส่รหัสผิด ต่อวัน แยกตามประเทศ (จาก Cloudflare) + ชนิดเครื่อง — ไม่เก็บ IP
 // ใส่รหัสผิดเกิน 20 ครั้งใน 10 นาที → ปิดรับ 10 นาที (นับรวม ไม่เก็บ IP)
 // เก็บแค่ SHA-256 ของรหัส (รหัสจริงอยู่กับเจ้าของเว็บเท่านั้น)
 const KEY_HASH = "25ea4804e542c98e4505de8f6a38446739a5ba796036333ec942cd70f7808a52";
@@ -16,12 +17,17 @@ const GCORS = { "access-control-allow-origin": "https://siege.thaimapgame.com", 
 // เทียบรหัสแบบใช้เวลาเท่ากันทุกครั้ง
 const same = async (a, b) => { const x = await sha(a), y = await sha(b); let d = 0; for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i); return d === 0; };
 const today = (back = 0) => new Date(Date.now() + 7 * 3600e3 - back * 864e5).toISOString().slice(0, 10);
+// ชนิดเครื่องแบบหยาบ ๆ จาก User-Agent (ไม่เก็บ User-Agent เต็ม)
+const devOf = (ua) => /iPad|Tablet/i.test(ua) ? "แท็บเล็ต" : /iPhone/i.test(ua) ? "iPhone" : /Android/i.test(ua) ? "มือถือ Android" : /Windows/i.test(ua) ? "คอม Windows" : /Macintosh|Mac OS/i.test(ua) ? "Mac" : /bot|crawl|spider|curl|python|wget/i.test(ua) ? "บอท/สคริปต์" : "อื่น ๆ";
+const vipLog = (db, req, kind) => db.prepare("INSERT INTO vip (day, kind, cc, dev, n) VALUES (?1, ?2, ?3, ?4, 1) ON CONFLICT(day, kind, cc, dev) DO UPDATE SET n = n + 1")
+  .bind(today(), kind, String((req.cf && req.cf.country) || "??").slice(0, 4), devOf(req.headers.get("user-agent") || "")).run();
 let ready = false;
 async function init(db) {
   if (ready) return;
   await db.prepare("CREATE TABLE IF NOT EXISTS hits (k TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, t TEXT, PRIMARY KEY (k, day))").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS blobs (name TEXT PRIMARY KEY, body TEXT NOT NULL, at TEXT NOT NULL)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS fails (slot INTEGER PRIMARY KEY, n INTEGER NOT NULL)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS vip (day TEXT NOT NULL, kind TEXT NOT NULL, cc TEXT NOT NULL, dev TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind, cc, dev))").run();
   ready = true;
 }
 export default {
@@ -57,8 +63,10 @@ export default {
       if (!(await same(pw, env.GUILD_PW))) {
         await env.DB.prepare("INSERT INTO fails (slot, n) VALUES (?1, 1) ON CONFLICT(slot) DO UPDATE SET n = n + 1").bind(slot).run();
         await env.DB.prepare("DELETE FROM fails WHERE slot < ?1").bind(slot - 6).run();
+        await vipLog(env.DB, req, "fail");
         return new Response("รหัสไม่ถูกต้อง", { status: 403, headers: h });
       }
+      await vipLog(env.DB, req, "ok");
       const row = await env.DB.prepare("SELECT body FROM blobs WHERE name = 'guild'").first();
       if (!row) return new Response("ยังไม่มีข้อมูล", { status: 404, headers: h });
       return new Response(row.body, { headers: { ...h, "content-type": "application/json; charset=utf-8" } });
@@ -76,7 +84,8 @@ export default {
       // ยอดรวมทุกรายการ แยกตามหมวด (ส่วนก่อน "/" แรก เช่น เปิดทีม, ค้นหา, ไม่มีทีมแก้)
       const s = await env.DB.prepare("SELECT substr(k, 1, instr(k || '/', '/') - 1) AS cat, SUM(n) AS n, COUNT(DISTINCT k) AS items FROM hits WHERE day >= ?1 GROUP BY cat ORDER BY n DESC").bind(since).all();
       const d = await env.DB.prepare("SELECT day, SUM(n) AS n FROM hits WHERE day >= ?1 GROUP BY day ORDER BY day").bind(since).all();
-      return Response.json({ days, since, total: s.results, byDay: d.results, top: r.results }, { headers: CORS });
+      const v = await env.DB.prepare("SELECT day, kind, cc, dev, n FROM vip WHERE day >= ?1 ORDER BY day").bind(since).all();
+      return Response.json({ days, since, total: s.results, byDay: d.results, top: r.results, vip: v.results }, { headers: CORS });
     }
     return new Response("siege-count ok", { headers: CORS });
   },
