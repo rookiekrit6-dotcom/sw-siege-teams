@@ -376,11 +376,11 @@
     const box = $("#imgout"); if (!box) return;
     const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = "⏳ กำลังสร้างรูป…";
     let urls = [];
-    try { urls = kind === "plan" ? await planImage() : await sumImage(D.rsum[S.r || 0]); }
+    try { urls = kind === "plan" ? await planImage() : kind === "vs" ? await vsImage(D.rsum[S.r || 0], S.vs) : await sumImage(D.rsum[S.r || 0]); }
     catch (e) { box.innerHTML = `<p class="err">สร้างรูปไม่ได้ (${esc(e.message)})</p>`; }
     btn.disabled = false; btn.innerHTML = old;
     if (!urls.length) return;
-    const name = kind === "plan" ? "แผนบุก" : "สรุปซีจ";
+    const name = kind === "plan" ? "แผนบุก" : kind === "vs" ? "ใครตีใคร" : "สรุปซีจ";
     box.innerHTML = urls.map((u, i) => `<div class="imgw"><img src="${u}" alt="${name} ${i + 1}"><div class="img-b"><a class="copy sm" href="${u}" download="${name}-${i + 1}.png">💾 บันทึกรูป${urls.length > 1 ? ` ${i + 1}/${urls.length}` : ""}</a>${navigator.canShare ? `<button class="copy sm alt" data-share="${i}">📤 แชร์ (LINE)</button>` : ""}</div></div>`).join("");
     box._urls = urls; box._name = name;
     box.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -426,6 +426,73 @@
   }
 
   // ---------- 📜 สรุปรอบ ----------
+
+  // ---------- ⚔️ ใครตีใคร (แยกกิลด์ แตะการ์ดเพื่อดูละเอียด) ----------
+  const DOT = { r: "🔴", y: "🟡" };
+  const dotOf = (r, gid) => { const v = r.vs && r.vs[gid]; return (v && DOT[v.col]) || "⚔️"; };
+  const bkk = (ts) => new Date((ts + 7 * 3600) * 1000);
+  const hm = (ts) => { const d = bkk(ts); return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
+  function vsStats(r, gid) {
+    const v = r.vs && r.vs[gid]; if (!v) return null;
+    const them = v.ev.filter((x) => x[1] === 2), us = v.ev.filter((x) => x[1] === 1);
+    const agg = (arr, i) => { const m = new Map(); arr.forEach((x) => { const o = m.get(x[i]) || { k: x[i], n: 0, w: 0 }; o.n++; o.w += x[4]; m.set(x[i], o); }); return [...m.values()].sort((a, b) => b.n - a.n || a.w - b.w); };
+    const slots = new Map();
+    v.ev.forEach((x) => { const k = Math.floor((x[0] + 7 * 3600) / 600); const o = slots.get(k) || { k, ev: [], t: 0, tb: 0, u: 0, uw: 0 }; o.ev.push(x); if (x[1] === 2) { o.t++; o.tb += 1 - x[4]; } else { o.u++; o.uw += x[4]; } slots.set(k, o); });
+    return { v, them, us, decks: agg(them, 3).slice(0, 3), who: agg(them, 2).slice(0, 3), slots: [...slots.values()].sort((a, b) => a.k - b.k) };
+  }
+  const slotLab = (k) => { const m = (k * 10) % 1440, e = m + 10; const f = (x) => `${String(Math.floor(x / 60) % 24).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; return `${f(m)}–${f(e)}`; };
+  function vsDetail(r, o) {
+    const st = vsStats(r, o.gid);
+    if (!st) return `<div class="card vsd"><p class="hint">รอบนี้ยังไม่มีข้อมูลทีละดาบ (ต้องอัปจาก log ใหม่)</p></div>`;
+    const e = dotOf(r, o.gid), nm = (i) => esc(r.evn[i]), dk = (i) => r.evd[i] || [];
+    const f1 = st.them[0], f2 = st.us[0];
+    const meet = (D.rsum || []).map((x, i) => ({ x, i, y: (x.opp || []).find((y) => String(y.gid) === String(o.gid)) })).filter((m) => m.y);
+    const evRow = (x) => `<div class="ev"><b>${hm(x[0])}</b><span class="evw">${x[1] === 2 ? `${e} ${nm(x[2])}` : `<span class="us">เรา→${e}</span> ${nm(x[2])}`}</span>${team(dk(x[3]), 26, true)}<span class="res ${x[1] === 2 ? (x[4] ? "ok" : "bad") : (x[4] ? "ok" : "bad")}">${x[1] === 2 ? (x[4] ? "กันได้" : "แตก") : (x[4] ? "ชนะ" : "แพ้")}</span></div>`;
+    const slot = (s) => {
+      const parts = [];
+      if (s.t) parts.push(`${e} ตีเรา ${s.t}${s.tb ? ` <small>(แตก ${s.tb})</small>` : ""}`);
+      if (s.u) parts.push(`<span class="us">เราตี ${e} ${s.u}</span>`);
+      return `<details class="slot"><summary><span class="st">${slotLab(s.k)}</span><span>${parts.join(" · ")}${s.t >= 5 ? " ⚠️" : ""}</span></summary><div class="evs">${s.ev.map(evRow).join("")}</div></details>`;
+    };
+    return `<div class="card vsd">
+      <p class="lab2">⏱️ ใครเริ่มก่อน</p>
+      <p class="who">${e} ตีเราครั้งแรก <b>${f1 ? hm(f1[0]) : "-"}</b> · เราตี ${e} ครั้งแรก <b>${f2 ? hm(f2[0]) : "-"}</b></p>
+      <details class="tl"><summary class="lab2">🕒 ไทม์ไลน์ทุก 10 นาที · ${st.slots.length} ช่วง <small>(แตะเพื่อเปิด แล้วแตะช่วงไหนเพื่อดูทีละดาบ)</small></summary>
+      <div class="slots">${st.slots.map(slot).join("")}</div></details>
+      ${st.decks.length ? `<p class="lab2">🏠 บ้านเราที่เขาตีเยอะสุด</p>${st.decks.map((d) => `<div class="dk vsdk">${team(dk(d.k), 40, true)}<div class="dk-r"><b class="bad">${e} ${d.n}</b><small>กันได้ ${d.w}</small></div></div>`).join("")}` : ""}
+      ${st.who.length ? `<p class="lab2">👤 คนของเขาที่ตีเราเยอะสุด</p>${st.who.map((w, i) => `<div class="lr2"><span>${MED[i]}</span><b class="m-n">${nm(w.k)}</b><small>${w.n} ดาบ · แตก ${w.n - w.w}</small></div>`).join("")}` : ""}
+      ${meet.length > 1 ? `<p class="lab2">📅 เคยเจอกิลด์นี้ ${meet.length} รอบ <small>(เลือกรอบ · ข้อมูลแยกกันทุกรอบ)</small></p><div class="chips">${meet.map((m) => `<button data-vsr="${m.i}" aria-pressed="${m.x.sid === r.sid}">${esc(m.x.date)} <small>เราตี ${m.y.an} · เขาตี ${m.y.dn}</small></button>`).join("")}</div><p class="who">รวมทุกรอบ: เราตี ${meet.reduce((a, m) => a + m.y.an, 0)} / เขาตีเรา ${meet.reduce((a, m) => a + m.y.dn, 0)}</p>` : `<p class="who">📅 เจอกันครั้งแรก</p>`}
+      <button class="copy" data-img="vs">📷 ทำรูปสรุปของ ${esc(o.name)} <small>(ไว้ส่งในแชท)</small></button>
+    </div>`;
+  }
+  async function vsImage(r, gid) {
+    const o = r.opp.find((y) => String(y.gid) === String(gid)), st = vsStats(r, gid);
+    if (!o || !st) return [];
+    const e = dotOf(r, gid);
+    await preload(st.decks.flatMap((d) => r.evd[d.k] || []), [gid]);
+    const hrs = new Map(); st.v.ev.forEach((x) => { const h = bkk(x[0]).getUTCHours(); const a = hrs.get(h) || [0, 0]; a[x[1] === 2 ? 0 : 1]++; hrs.set(h, a); });
+    const hl = [...hrs.entries()].sort((a, b) => a[0] - b[0]);
+    const blocks = [{ h: 250, draw: async (x, y) => {
+      await drawGicon(x, gid, o.name, PAD, y + 10, 80);
+      text(x, `${e} ${o.name}`, PAD + 100, y + 52, { s: 40, w: 800, c: C.gold, max: W - PAD * 2 - 100 });
+      text(x, `ใครตีใคร · รอบ ${r.date}`, PAD + 100, y + 92, { s: 26, c: C.mute });
+      rr(x, PAD, y + 120, W - PAD * 2, 120, 18, C.card, C.line);
+      text(x, `เขาตีเรา ${st.them.length} ดาบ`, PAD + 30, y + 175, { s: 36, w: 800, c: C.bad });
+      text(x, `เราตีเขา ${st.us.length} ดาบ`, W - PAD - 30, y + 175, { s: 36, w: 800, c: C.txt, a: "right" });
+      const f1 = st.them[0], f2 = st.us[0];
+      text(x, `เริ่มตีเราครั้งแรก ${f1 ? hm(f1[0]) : "-"} · เราตีเขาครั้งแรก ${f2 ? hm(f2[0]) : "-"}`, W / 2, y + 220, { s: 24, c: C.mute, a: "center" });
+    } }];
+    blocks.push({ h: 70 + hl.length * 40, draw: async (x, y) => {
+      text(x, "🕒 รายชั่วโมง (เขาตีเรา / เราตีเขา)", PAD, y + 40, { s: 28, w: 700, c: C.gold });
+      hl.forEach(([h, a], i) => { text(x, `${String(h).padStart(2, "0")}:00`, PAD + 10, y + 82 + i * 40, { s: 24, c: C.mute }); text(x, `${a[0]}`, PAD + 260, y + 82 + i * 40, { s: 26, w: 700, c: C.bad }); text(x, `${a[1]}`, PAD + 420, y + 82 + i * 40, { s: 26, w: 700 }); });
+    } });
+    if (st.decks.length) blocks.push({ h: 60 + st.decks.length * 110, draw: async (x, y) => {
+      text(x, "🏠 บ้านเราที่เขาตีเยอะสุด", PAD, y + 40, { s: 28, w: 700, c: C.gold });
+      for (let i = 0; i < st.decks.length; i++) { const d = st.decks[i]; await drawTeam(x, r.evd[d.k] || [], PAD + 10, y + 60 + i * 110, 90, false); text(x, `โดนตี ${d.n} · กันได้ ${d.w}`, W - PAD - 10, y + 115 + i * 110, { s: 28, w: 700, a: "right" }); }
+    } });
+    return render(blocks, `ใครตีใคร ${r.date}`);
+  }
+
   function rounds() {
     const rs = D.rsum || [];
     if (!rs.length) return '<p class="hint">ยังไม่มีข้อมูล</p>';
@@ -435,7 +502,8 @@
       <div class="chips">${rs.map((x, i) => `<button data-r="${i}" aria-pressed="${(S.r || 0) === i}">${x.live ? "⏳ " : ""}${esc(x.date)}</button>`).join("")}</div>
       <p class="hint">${tierOf(r.sid) ? `🏅 ระดับ ${tierName(tierOf(r.sid))} · ` : ""}${r.live ? `⏳ รอบนี้ยังไม่จบ · ข้อมูลถึง ${esc(D.updated)}` : `${ok ? `กิลด์เราได้อันดับ ${r.rank} ${MED[r.rank - 1] || ""} · ` : "ไม่มีข้อมูลอันดับสุดท้าย · "}คนลงตี ${r.members} คน`}</p>
       <div class="bigs">${big("⚔️ เราตีชนะ", r.aw, r.an)}${big("🛡️ เรากันได้", r.dh, r.dn)}</div>
-      ${r.opp.map((o) => `<div class="card vs">${gico(o.gid, o.name, 56)}<span class="vs-n"><b>${ok ? (MED[o.rank - 1] || "") + " " : ""}${esc(o.name)}</b><small>⚔️ เราตีชนะ ${o.aw}/${o.an} · 🛡️ กันได้ ${o.dh}/${o.dn}</small></span><b class="vs-p ${pct(o.aw, o.an) >= 70 ? "ok" : "mid"}">${pct(o.aw, o.an)}%</b></div>`).join("")}
+      <p class="lab2">⚔️ ใครตีใคร <small>(แตะกิลด์เพื่อดูละเอียด)</small></p>
+      ${r.opp.map((o) => `<div class="card vs tap" data-vs="${o.gid}" role="button" aria-expanded="${String(S.vs) === String(o.gid)}">${gico(o.gid, o.name, 56)}<span class="vs-n"><b>${dotOf(r, o.gid)} ${ok ? (MED[o.rank - 1] || "") + " " : ""}${esc(o.name)}</b><small>เราตีเขา <b>${o.an}</b> (ชนะ ${o.aw}) · เขาตีเรา <b class="bad">${o.dn}</b> (แตก ${o.dn - o.dh})</small></span><b class="vs-a">${String(S.vs) === String(o.gid) ? "▾" : "›"}</b></div>${String(S.vs) === String(o.gid) ? vsDetail(r, o) : ""}`).join("")}
       <button class="copy" data-img="sum">🖼️ สร้างรูปสรุปรอบ ${esc(r.date)} <small>(บันทึกหรือแชร์ส่งไลน์กิลด์ได้)</small></button>
       <div id="imgout"></div>
       <h2>👑 ตัวตีเด่น</h2>${r.top_a.map((m, i) => `<div class="card lr"><span>${i < 3 ? MED[i] : i + 1}</span><b class="m-n">${esc(m.name)}</b><b class="${m.w === m.n ? "ok" : ""}">ชนะ ${m.w}/${m.n}</b></div>`).join("")}
@@ -563,7 +631,7 @@
   }
   document.addEventListener("click", (e) => {
     if (!D) return;
-    const t = e.target.closest("[data-tab],[data-g],[data-back],[data-open],[data-gf],[data-pf],[data-copy],[data-img],[data-share],[data-r]");
+    const t = e.target.closest("[data-tab],[data-g],[data-back],[data-open],[data-gf],[data-pf],[data-copy],[data-img],[data-share],[data-r],[data-vs],[data-vsr]");
     if (!t) return;
     if (t.hasAttribute("data-copy")) { copyPlan(t); return; }
     if (t.dataset.img) { makeImg(t, t.dataset.img); return; }
@@ -574,7 +642,9 @@
     else if (t.dataset.open) { S.open = S.open === t.dataset.open ? null : t.dataset.open; }
     else if (t.hasAttribute("data-gf")) { S.gf = t.dataset.gf; }
     else if (t.hasAttribute("data-pf")) { S.pf = t.dataset.pf; }
-    else if (t.dataset.r) { S.r = Number(t.dataset.r); }
+    else if (t.dataset.r) { S.r = Number(t.dataset.r); S.vs = null; }
+    else if (t.dataset.vsr) { S.r = Number(t.dataset.vsr); }
+    else if (t.dataset.vs) { S.vs = String(S.vs) === t.dataset.vs ? null : t.dataset.vs; }
     draw();
   });
   // ---------- 🔒 ใส่รหัส ----------
