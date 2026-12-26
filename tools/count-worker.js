@@ -4,6 +4,7 @@
 //   GET /hit?k=<คีย์>&t=<ชื่อที่อ่านได้>  → นับ +1 ของวันนี้ (เวลาไทย)
 //   GET /top?key=<รหัส>&days=7&p=<ขึ้นต้นด้วย>&limit=100 → ยอดรวมตามหมวด + รายวัน + อันดับ (limit สูงสุด 1000)
 //   GET /del?key=<รหัส>&k=<คีย์>           → ลบคีย์นั้นทุกวัน
+//   GET /pub?days=1                          → สรุปยอดรวมเว็บหลัก (ไม่ต้องใช้รหัส ไม่มีข้อมูล VIP/คำค้นหา)
 //   POST /guild   body = รหัสผ่านหน้าสถิติกิลด์ (text/plain) → ข้อมูลสถิติกิลด์ (JSON) ถ้ารหัสถูก
 //   PUT  /guild?key=<รหัส>  body = JSON สถิติกิลด์          → เก็บข้อมูลใหม่ (เจ้าของเว็บเท่านั้น)
 // รหัสผ่านหน้าสถิติกิลด์อยู่ใน secret GUILD_PW (ตั้งใน Cloudflare เท่านั้น ไม่อยู่ในโค้ดหรือ GitHub)
@@ -70,6 +71,14 @@ export default {
       const row = await env.DB.prepare("SELECT body FROM blobs WHERE name = 'guild'").first();
       if (!row) return new Response("ยังไม่มีข้อมูล", { status: 404, headers: h });
       return new Response(row.body, { headers: { ...h, "content-type": "application/json; charset=utf-8" } });
+    }
+    // สรุปการใช้งานเว็บหลักแบบไม่ต้องใช้รหัส (ให้ Claude/เจ้าของเว็บเปิดดูได้) — ยอดรวมเท่านั้น ไม่มีข้อมูลหน้า VIP ไม่มีคำค้นหา
+    if (u.pathname === "/pub") {
+      const days = Math.min(30, Math.max(1, parseInt(u.searchParams.get("days") || "1", 10) || 1)), since = today(days - 1);
+      const s = await env.DB.prepare("SELECT substr(k, 1, instr(k || '/', '/') - 1) AS cat, SUM(n) AS n, COUNT(DISTINCT k) AS items FROM hits WHERE day >= ?1 GROUP BY cat ORDER BY n DESC").bind(since).all();
+      const d = await env.DB.prepare("SELECT day, SUM(n) AS n FROM hits WHERE day >= ?1 GROUP BY day ORDER BY day").bind(since).all();
+      const t = await env.DB.prepare("SELECT MAX(t) AS t, SUM(n) AS n FROM hits WHERE day >= ?1 AND k LIKE 'เปิดทีม/%' GROUP BY k ORDER BY n DESC LIMIT 15").bind(since).all();
+      return Response.json({ days, since, total: s.results, byDay: d.results, topTeams: t.results }, { headers: { ...CORS, "cache-control": "no-store" } });
     }
     if ((u.pathname === "/top" || u.pathname === "/del") && (await sha(u.searchParams.get("key") || "")) !== KEY_HASH) return new Response("ต้องใส่รหัส", { status: 403, headers: CORS });
     if (u.pathname === "/del") {
