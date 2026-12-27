@@ -169,6 +169,9 @@ main{max-width:1100px;margin:0 auto;padding:10px 12px 30px}
 .game .gt td:nth-child(3),.game .gt td:nth-child(4){text-align:right;font-weight:700}.game .gt tr.dim td{color:#6e5f4a;font-weight:400}
 .all td span.free{border-style:dashed;color:#7d6c52;background:none}.all td span.inn{border-color:#c9a24a;color:#ffd26a}
 .det li.free span{color:#7d6c52}.det li.inn span{color:#ffd26a}
+.res small{display:block;font-size:.6rem;color:#a8977a;line-height:1.1}.res small em{font-style:normal;color:#9fd8cf}.rh small em{font-style:normal;color:#9fd8cf}
+.tmode{display:flex;gap:6px;align-items:center;margin-bottom:6px}.tmode b{font-size:.75rem;color:#c9b894;font-weight:400}
+.tmode button{background:#1a120c;border:1px solid #5b4632;border-radius:99px;padding:4px 12px;font-size:.8rem}.tmode button[aria-pressed="true"]{background:#e0b04a;color:#2a1a08;border-color:#e0b04a;font-weight:700}
 </style></head><body><main>
 <header class="top"><h1><a href="./" style="color:inherit;text-decoration:none">←</a> 🎯 ตั้งเป้ารูน <small>ไม่ต้องใช้ไฟล์ SWEX</small></h1></header>
 <div class="lay">
@@ -178,7 +181,7 @@ main{max-width:1100px;margin:0 auto;padding:10px 12px 30px}
   <div class="wheelbox"><div class="wheel" id="wheel"></div><div class="det" id="det"></div></div>
   <div class="legend"><span class="c0">ง่าย</span><span class="c1">ปกติ</span><span class="c2">ยาก</span><span class="c3">ยากมาก</span><span class="c4">แทบไม่ได้</span><span class="cx">อิสระ</span></div>
   <div id="warn"></div>
-  <div class="rh">สเตตัสรวมที่จะได้ <small>เขียว = ถึงเป้า · แดง = ยังไม่ถึง</small></div>
+  <div class="rh">สเตตัสรวมที่จะได้ <small>ตัวเล็ก = พื้นฐาน <em>+ได้เพิ่ม</em> · เขียว = ถึงเป้า · แดง = ยังไม่ถึง</small></div>
   <div class="res" id="res"></div>
   <div class="all"><div class="rh">ค่ารองที่ต้องมีแต่ละเม็ด <small>แตะแถวเพื่อดูละเอียด</small></div><div id="all"></div></div>
 </aside>
@@ -239,14 +242,17 @@ const LEAD = {"":"ไม่มี",spd:"SPD",hp:"HP",atk:"ATK",def:"DEF",cr:"CRI
 const RELIC_X = {spd:[300,250,200,150,125,100], atk:[2500,2000,1500,1000,750,500], def:[2500,2000,1500,1000,750,500], hp:[45000,36000,27000,18000,13500,9000]};
 const relicPct = (lv) => (lv >= 15 ? 20 : 3 + lv);
 const QUICK = ["ฟีโอน่า","ลามิเอลลา","เธโอมาร์ส","แดฟนิส","มิฮยาง","เร็กซ์","คาร์ไบน์","ไฮอาเนส","ลูเชน","เวโรมอส","บยองชอล","ราเมลและจูดิอาห์"];
-const S = {sets: [], mains: {2:"auto",4:"auto",6:"auto"}, t: {}, mx: {}, sel: 1, anc: "none", ancSlots: [], exb: true, inn: false};
+const S = {sets: [], mains: {2:"auto",4:"auto",6:"auto"}, t: {}, mx: {}, sel: 1, anc: "none", ancSlots: [], exb: true, inn: false, tm: "plus"};
+const FLATK = {hp:1,atk:1,def:1,spd:1};
+const asIn = (k, v) => (S.tm === "plus" && FLATK[k] && M ? v - base()[k] : v); // ค่าที่โชว์ในช่องกรอก
+const fromIn = (k, v) => (S.tm === "plus" && FLATK[k] && M ? v + base()[k] : v); // แปลงกลับเป็นค่ารวม
 const GST = ["hp","atk","def","spd","cr","cd","res","acc"]; // เรียงแบบหน้า "ตั้งค่าตัวเลขเป้าหมาย" ในเกม
 // ค่ารองเริ่มต้นของรูนโบราณ 6 ดาว (ยืนยันจากหน้า "ขอบเขตคุณสมบัติ" ในเกม) · ค่าที่ได้ตอนอัปเท่ากับรูนปกติ
 const ANC_INIT = {hpP:[6,10],atkP:[6,10],defP:[6,10],res:[6,10],acc:[6,10],spd:[5,7],cr:[5,7],cd:[5,9],hpF:[165,435],atkF:[12,24],defF:[12,24]};
 const isAnc = (s) => S.anc === "all" || (S.anc === "mix" && S.ancSlots.includes(s));
 let MONS = [], M = null, LAST = null, READY = false;
 const KEY = "runecalc.v1", XIDS = ["a1","a2","rl","rlv","ru","rus","gr","gm","tt","ld","ldv"];
-function save() { if (!READY || !M) return; try { localStorage.setItem(KEY, JSON.stringify({m: M.n, sets: S.sets, mains: S.mains, t: S.t, mx: S.mx, exb: S.exb, inn: S.inn, anc: S.anc, ancSlots: S.ancSlots, x: Object.fromEntries(XIDS.map((id) => [id, val(id)]))})); } catch (e) {} }
+function save() { if (!READY || !M) return; try { localStorage.setItem(KEY, JSON.stringify({m: M.n, sets: S.sets, mains: S.mains, t: S.t, mx: S.mx, exb: S.exb, inn: S.inn, tm: S.tm, anc: S.anc, ancSlots: S.ancSlots, x: Object.fromEntries(XIDS.map((id) => [id, val(id)]))})); } catch (e) {} }
 const $ = (id) => document.getElementById(id);
 const val = (id) => $(id).value;
 const base = () => { const [hp,atk,def,spd,cr,cd,res,acc] = M.b; return {hp,atk,def,spd,cr,cd,res,acc}; };
@@ -366,11 +372,13 @@ function renderMains(R) {
   $("mains").innerHTML = [2,4,6].map((s) => `<div class="mrow"><b>ช่อง ${s}</b><div class="chips"><button data-m="${s}:auto" aria-pressed="${S.mains[s] === "auto"}">✨ ให้เว็บเลือก${S.mains[s] === "auto" && R ? ` (${MAIN_TH[R.mains[s-1]]})` : ""}</button>${SLOT_MAIN[s].map((m) => `<button data-m="${s}:${m}" aria-pressed="${S.mains[s] === m}">${MAIN_TH[m]}</button>`).join("")}</div></div>`).join("");
 }
 function renderTargets(fx) {
-  $("tg").innerHTML = `<p class="hint">ติ๊กค่าที่อยากได้ แล้วปรับ "ขึ้นไป" · ช่อง "ไม่เกิน" ใส่หรือไม่ใส่ก็ได้ (เหมือนหน้า ตั้งค่าตัวเลขเป้าหมาย ในเกม)</p>` + GST.map((k) => { const on = S.t[k] != null, v = on ? S.t[k] : fx[k];
+  const plus = S.tm === "plus", sg = (k, v) => (plus && FLATK[k] ? "+" : "") + v.toLocaleString() + (PCT[k] ? "%" : "");
+  $("tg").innerHTML = `<div class="tmode"><b>กรอกเป็น</b><button data-tm="plus" aria-pressed="${plus}">+ ค่าบวกเพิ่ม</button><button data-tm="total" aria-pressed="${!plus}">ค่ารวม</button></div>
+    <p class="hint">${plus ? "HP / ATK / DEF / SPD กรอกเฉพาะค่าที่ได้เพิ่ม (เช่น SPD +200) เว็บบวกค่าพื้นฐานให้เอง · CRI Rate / CRI Dmg / ต้านทาน / แม่นยำ เป็นค่ารวมเหมือนในเกม" : "กรอกเป็นสเตตัสรวม (ค่าพื้นฐาน + ที่ได้เพิ่ม)"} · ช่อง "ไม่เกิน" ใส่หรือไม่ใส่ก็ได้</p>` + GST.map((k) => { const on = S.t[k] != null, v = asIn(k, on ? S.t[k] : fx[k]);
     return `<div class="trow${on ? " on" : ""}"><label class="ck"><input type="checkbox" data-ck="${k}"${on ? " checked" : ""}><span></span></label>
-    <b>${LBL[k]}<small>ไม่มีค่ารอง ${fx[k].toLocaleString()}${PCT[k] ? "%" : ""}</small></b>
+    <b>${LBL[k]}<small>ไม่มีค่ารอง ${sg(k, asIn(k, fx[k]))}</small></b>
     <div class="stp${on ? "" : " off"}"><button data-d="${k}" data-v="-1"${on ? "" : " disabled"}>−</button><input data-t="${k}" type="number" inputmode="numeric" value="${v}"${on ? "" : " disabled"}><button data-d="${k}" data-v="1"${on ? "" : " disabled"}>+</button></div>
-    ${on ? `<div class="mxr">ขึ้นไป · ไม่เกิน <input data-mx="${k}" type="number" inputmode="numeric" placeholder="ไม่จำกัด" value="${S.mx[k] ?? ""}">${PCT[k] ? "%" : ""}</div>` : ""}</div>`; }).join("");
+    ${on ? `<div class="mxr">ขึ้นไป · ไม่เกิน <input data-mx="${k}" type="number" inputmode="numeric" placeholder="ไม่จำกัด" value="${S.mx[k] != null ? asIn(k, S.mx[k]) : ""}">${PCT[k] ? "%" : ""}</div>` : ""}</div>`; }).join("");
   $("addt").innerHTML = "";
 }
 function render(full = true) {
@@ -394,7 +402,7 @@ function render(full = true) {
   for (const [k, v] of Object.entries(got)) { if (k.endsWith("P")) { const st = k.slice(0,-1); fin[st] += Math.floor(R.b[st] * v / 100); } else fin[k] += Math.floor(v); }
   const ru = val("ru"), rus = val("rus");
   if (ru && ru !== rus) { const X = RELIC_X[rus][Math.floor(+val("rlv") / 3)]; fin[ru] += Math.floor(R.b[ru] * Math.floor(fin[rus] / X) * 2 / 100); }
-  $("res").innerHTML = ST.map((k) => { const tv = S.t[k], mx = S.mx[k]; return `<div class="${tv == null ? "" : fin[k] >= tv && (mx == null || fin[k] <= mx) ? "ok" : "no"}"><i>${LBL[k]}</i><b>${fin[k].toLocaleString()}${PCT[k] ? "%" : ""}</b></div>`; }).join("");
+  $("res").innerHTML = ST.map((k) => { const tv = S.t[k], mx = S.mx[k]; return `<div class="${tv == null ? "" : fin[k] >= tv && (mx == null || fin[k] <= mx) ? "ok" : "no"}"><i>${LBL[k]}</i><b>${fin[k].toLocaleString()}${PCT[k] ? "%" : ""}</b><small>${R.b[k].toLocaleString()} <em>+${(fin[k] - R.b[k]).toLocaleString()}</em></small></div>`; }).join("");
   $("all").innerHTML = `<table><tr><th>ช่อง</th><th>ค่าหลัก</th><th>ค่ารองที่ต้องมี</th></tr>${R.R.map((r) => { const [c, lt] = level(r), it = Object.entries(r.subs);
     return `<tr data-slot2="${r.s}"${S.sel === r.s ? ' class="sel"' : ""}><td><b class="c${c === 5 ? "x" : c}">${r.s}</b></td><td>${MAIN_TH[r.main]}${r.anc ? " <small>โบราณ</small>" : ""}</td><td>${r.inn ? `<span class="inn">แฝง ${nm(r.inn.k)} ~${Math.round(r.inn.v)}${un(r.inn.k)}</span>` : ""}${it.map(([k, x]) => `<span>${nm(k)} ~${Math.round(x.v)}${un(k)}${x.gem ? " (หินแปลง)" : x.n > 1 ? ` <i>อัป${x.n - 1}</i>` : ""}</span>`).join("")}${Array.from({length: 4 - it.length}, () => `<span class="free">อะไรก็ได้</span>`).join("")}</td></tr>`; }).join("")}</table>
     <p class="note">รูนเม็ดละ 4 ค่ารอง (+ ค่าแฝงหัวรูน ถ้ามี) · ตัวเลข = ค่าโดยประมาณที่ควรได้ · "อัป2" = ต้องอัปเข้าค่านี้ 2 ครั้ง · "อะไรก็ได้" = ค่ารองช่องนั้นไม่มีผลกับเป้า · สีเลขช่องบอกความยาก</p>`;
@@ -449,6 +457,8 @@ function setMon(n) {
   const q = n.toLowerCase();
   const m = MONS.find((x) => x.n === n) || MONS.find((x) => (x.al || []).some((a) => a.toLowerCase() === q)) || MONS.find((x) => (x.en || "").toLowerCase() === q);
   if (!m) return;
+  if (M && READY && S.tm === "plus" && M !== m) { const ob = base(), nb = {hp: m.b[0], atk: m.b[1], def: m.b[2], spd: m.b[3]};
+    for (const k of Object.keys(FLATK)) { if (S.t[k] != null) S.t[k] += nb[k] - ob[k]; if (S.mx[k] != null) S.mx[k] += nb[k] - ob[k]; } }
   M = m; const [hp,atk,def,spd] = M.b;
   $("mimg").src = M.img;
   $("mbase").textContent = `ค่าพื้นฐาน HP ${hp.toLocaleString()} · ATK ${atk} · DEF ${def} · SPD ${spd}`;
@@ -476,6 +486,7 @@ fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => {
     else if (b.dataset.d) { const k = b.dataset.d, cur = S.t[k] ?? (LAST ? LAST.fx[k] : 0); S.t[k] = Math.max(0, Math.round((cur + STEP[k] * +b.dataset.v) / STEP[k]) * STEP[k]); render(); }
     else if (b.dataset.slot) { S.sel = +b.dataset.slot; render(false); }
     else if (b.dataset.add) { S.t[b.dataset.add] = LAST ? LAST.fx[b.dataset.add] : 0; render(); }
+    else if (b.dataset.tm) { S.tm = b.dataset.tm; render(); }
     else if (b.dataset.inn) { S.inn = b.dataset.inn === "true"; render(); }
     else if (b.dataset.anc) { S.anc = b.dataset.anc; render(); }
     else if (b.dataset.as) { const n = +b.dataset.as; S.ancSlots = S.ancSlots.includes(n) ? S.ancSlots.filter((x) => x !== n) : [...S.ancSlots, n]; render(); }
@@ -486,13 +497,13 @@ fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => {
   document.addEventListener("change", (e) => { if (e.target.id === "pksort") { PF.sort = e.target.value; drawPicker(); $("pkg").scrollTop = 0; } });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("pk").hidden) closePicker(); });
   document.addEventListener("change", (e) => { if (e.target.dataset.ck) { const k = e.target.dataset.ck; if (e.target.checked) S.t[k] = LAST ? LAST.fx[k] : 0; else { delete S.t[k]; delete S.mx[k]; } render(); return; }
-    if (e.target.dataset.mx) { const k = e.target.dataset.mx, v = e.target.value; if (v === "") delete S.mx[k]; else S.mx[k] = +v; render(); return; }
+    if (e.target.dataset.mx) { const k = e.target.dataset.mx, v = e.target.value; if (v === "") delete S.mx[k]; else S.mx[k] = fromIn(k, +v); render(); return; }
     if (e.target.id === "exb") { S.exb = e.target.checked; render(false); return; }
-    if (e.target.dataset.t) { const v = e.target.value; if (v === "") delete S.t[e.target.dataset.t]; else S.t[e.target.dataset.t] = +v; render(); } else if (e.target.closest("[data-pane=more]")) render(); });
+    if (e.target.dataset.t) { const v = e.target.value; if (v === "") delete S.t[e.target.dataset.t]; else S.t[e.target.dataset.t] = fromIn(e.target.dataset.t, +v); render(); } else if (e.target.closest("[data-pane=more]")) render(); });
   // ค่าที่ตั้งไว้ครั้งก่อน (เก็บในเครื่องผู้ใช้เท่านั้น)
   let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
   if (saved && saved.m) {
-    Object.assign(S, {sets: saved.sets || [], mains: saved.mains || S.mains, t: saved.t || {}, mx: saved.mx || {}, exb: saved.exb !== false, inn: !!saved.inn, anc: saved.anc || "none", ancSlots: saved.ancSlots || []});
+    Object.assign(S, {sets: saved.sets || [], mains: saved.mains || S.mains, t: saved.t || {}, mx: saved.mx || {}, exb: saved.exb !== false, inn: !!saved.inn, tm: saved.tm || "plus", anc: saved.anc || "none", ancSlots: saved.ancSlots || []});
     if (saved.x && saved.x.gr === "ancient") saved.x.gr = "legend"; if (saved.x && saved.x.gm === "ancient") saved.x.gm = "legend";
     for (const [id, v] of Object.entries(saved.x || {})) if ($(id)) $(id).value = v;
     $("q").value = saved.m; setMon(saved.m);
