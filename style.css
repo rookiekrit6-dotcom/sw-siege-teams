@@ -572,3 +572,4 @@ body.ms-on{overflow:hidden}
 .ms-pal{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit}
 .dym{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .dym-b{margin:0!important}
+@media (max-width:390px){.hdr-btns{gap:4px}.box-btn{padding:0 6px;font-size:.74rem}.submit{font-size:.74rem;padding-left:6px;padding-right:6px}}

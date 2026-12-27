@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตั้งเป้ารูน</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Thai",system-ui,sans-serif;color:#f3ead6;background:#120c08;line-height:1.45;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(110% 55% at 50% -8%,#7a5320aa,transparent 62%),linear-gradient(180deg,#24180f,#120c08 75%)}
+h1{font-size:1.3rem;margin:2px 0 10px;display:flex;align-items:center;gap:8px}
+h1 small{font-size:.75rem;color:#c9b894;font-weight:400}
+.step{background:linear-gradient(160deg,#33261bf2,#241a12f2);border:1px solid #6b5238;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 6px 18px #0007}
+.step>h2{font-size:1rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.step>h2 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#e0b04a;color:#2a1a08;display:grid;place-items:center;font-size:.85rem;font-weight:800;flex:none}
+.step>h2 small{margin-left:auto;font-weight:400;font-size:.75rem;color:#c9b894}
+input,select{font:inherit;background:#1a120c;color:#f3ead6;border:1px solid #6b5238;border-radius:12px;padding:8px 10px;min-height:42px;width:100%}
+button{font:inherit;cursor:pointer;color:inherit}
+.mon{display:flex;gap:10px;align-items:center;margin-top:10px}
+.mon img{width:64px;height:64px;border-radius:14px;border:2px solid #c9a24a}
+.mon b{font-size:1.15rem;display:block}.mon small{color:#c9b894;font-size:.75rem}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.quick button{flex:none;border:2px solid transparent;background:none;padding:0;border-radius:12px}
+.quick button[aria-pressed="true"]{border-color:#ffd26a}
+.quick img{width:46px;height:46px;border-radius:10px;display:block}
+.sets{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.sets button{background:#1a120c;border:1px solid #5b4632;border-radius:12px;padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;position:relative}
+.sets button img{width:30px;height:30px}
+.sets button[aria-pressed="true"]{border-color:#ffd26a;background:#3a2b14}
+.sets button em{position:absolute;top:-6px;right:-4px;background:#e0b04a;color:#2a1a08;font-style:normal;font-weight:800;font-size:.65rem;border-radius:99px;padding:0 6px}
+.sets button:disabled{opacity:.35}
+.mrow{display:flex;align-items:center;gap:8px;margin:6px 0}
+.mrow>b{width:52px;flex:none;font-size:.85rem;color:#c9b894}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chips button{background:#1a120c;border:1px solid #5b4632;border-radius:99px;padding:3px 11px;font-size:.8rem;min-height:32px}
+.chips button[aria-pressed="true"]{background:#e0b04a;color:#2a1a08;border-color:#e0b04a;font-weight:700}
+.tg{display:grid;gap:6px}
+.trow{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;background:#1a120c;border:1px solid #4a3826;border-radius:12px;padding:5px 6px 5px 10px}
+.trow.on{border-color:#c9a24a}
+.trow b{font-size:.85rem}.trow b small{display:block;font-weight:400;font-size:.68rem;color:#a8977a}
+.stp{display:grid;grid-template-columns:44px 38px 1fr 38px 44px;gap:4px;align-items:center}
+.stp button{height:38px;border-radius:10px;border:1px solid #6b5238;background:#2a1f16;font-weight:800;font-size:.78rem;padding:0}
+.stp input{text-align:center;min-height:38px;padding:4px;font-weight:700}
+.tbtn{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pill{border:1px solid #c9a24a;background:none;color:#ffd26a;border-radius:99px;padding:5px 12px;font-size:.8rem;min-height:34px}
+.pill.fill{background:linear-gradient(180deg,#e0b04a,#b8862c);color:#2a1a08;font-weight:700}
+.pill:disabled{opacity:.4}
+details.more{margin-top:6px}
+details.more summary{cursor:pointer;color:#ffd26a;font-size:.88rem;list-style:none;padding:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 label{font-size:.75rem;color:#c9b894;display:flex;flex-direction:column;gap:2px}
+.wheel{position:relative;width:270px;height:270px;margin:4px auto 8px}
+.wheel .core{position:absolute;left:50%;top:50%;width:88px;height:88px;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;border:3px solid #c9a24a;box-shadow:0 0 24px #e0b04a44}
+.wheel .core img{width:100%;height:100%}
+.slot{position:absolute;width:78px;height:70px;transform:translate(-50%,-50%);clip-path:polygon(25% 2%,75% 2%,100% 50%,75% 98%,25% 98%,0 50%);border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.68rem;line-height:1.15;padding:0;color:#fff}
+.slot b{font-size:1.05rem}
+.slot.sel{filter:brightness(1.3) drop-shadow(0 0 8px #fff)}
+.c0{background:#2f6b4f}.c1{background:#4f7a2a}.c2{background:#8a6a1c}.c3{background:#9a4420}.c4{background:#6a1414}.cx{background:#3a3028}
+.legend{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;font-size:.66rem;margin-bottom:8px}
+.legend span{padding:1px 8px;border-radius:99px}
+.det{background:#1a120c;border:1px solid #c9a24a;border-radius:14px;padding:10px 12px}
+.det h3{margin:0 0 6px;font-size:.92rem}
+.det ul{margin:0;padding:0;list-style:none}
+.det li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #4a3826;font-size:.9rem}
+.det li:last-child{border:0}
+.det li em{font-style:normal;color:#9fd8cf;font-size:.75rem;text-align:right}
+.warn{background:#3a1410;border:1px solid #a33;border-radius:12px;padding:8px 10px;font-size:.85rem;margin-bottom:8px}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.res div{background:#1a120c;border:1px solid #4a3826;border-radius:12px;padding:6px;text-align:center}
+.res i{font-style:normal;font-size:.66rem;color:#c9b894;display:block}.res b{font-size:.98rem}
+.res .ok{border-color:#3f8a5a}.res .ok b{color:#8fe3a8}.res .no{border-color:#a33}.res .no b{color:#ff9d8a}
+.game{margin-top:10px;background:#120c08;border:1px dashed #c9a24a;border-radius:14px;padding:10px 12px;font-size:.85rem}
+.game h3{margin:0 0 6px;font-size:.9rem;color:#ffd26a}
+.game table{width:100%;border-collapse:collapse}.game td{padding:3px 0;border-bottom:1px solid #2a2016}.game td:last-child{text-align:right;font-weight:700}
+.note{font-size:.72rem;color:#a8977a;margin:6px 0 0}
+
+main{max-width:1100px;margin:0 auto;padding:10px 12px 30px}
+.top h1{font-size:1.15rem;margin:0 0 8px}
+.lay{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:12px;align-items:start}
+.left,.right{background:linear-gradient(160deg,#33261bf2,#241a12f2);border:1px solid #6b5238;border-radius:16px;padding:10px;box-shadow:0 6px 18px #0007}
+.left{position:sticky;top:8px}
+.left,.right{min-width:0}
+.pick{display:flex;gap:8px;align-items:center}.pick img{width:54px;height:54px;border-radius:12px;border:2px solid #c9a24a;flex:none}
+.pick>div{flex:1;min-width:0}.pick small{display:block;font-size:.68rem;color:#c9b894;margin-top:2px}
+.wheelbox{display:grid;grid-template-columns:200px 1fr;gap:8px;align-items:center;margin-top:6px}
+.wheel{width:200px;height:200px;margin:0}
+.wheel .core{width:64px;height:64px}
+.slot{width:58px;height:52px;font-size:.6rem}.slot b{font-size:.9rem}
+.det{padding:8px;font-size:.8rem;min-height:120px}.det h3{font-size:.8rem}.det li{font-size:.8rem;flex-direction:column;gap:0}.det li em{text-align:left}
+.res{grid-template-columns:repeat(4,1fr);margin-top:8px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;border-bottom:1px solid #4a3826;scrollbar-width:none}
+.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;font-weight:700;color:#c9b894}
+.tabs button[aria-selected="true"]{color:#ffd26a;border-bottom-color:#ffd26a}
+.hint{font-size:.78rem;color:#c9b894;margin:0 0 8px}
+.mrow{flex-wrap:nowrap}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.addt{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.addt button{background:none;border:1px dashed #c9a24a;color:#ffd26a;border-radius:99px;padding:3px 10px;font-size:.8rem;min-height:32px}
+.trow{grid-template-columns:84px 1fr 30px}.trow .x{background:none;border:0;color:#a8977a;font-size:1rem}
+@media (max-width:760px){
+  .lay{grid-template-columns:minmax(0,1fr)}
+  .left{position:static}
+  .wheelbox{grid-template-columns:170px 1fr}.wheel{width:170px;height:170px}.wheel .core{width:56px;height:56px}.slot{width:50px;height:45px;font-size:.55rem}.slot b{font-size:.8rem}
+}
+
+.trow{padding:3px 4px 3px 10px}.trow b small{white-space:nowrap}
+.stp{grid-template-columns:40px 28px minmax(56px,1fr) 28px 40px}.stp input{font-size:.85rem;padding:2px}.stp button,.stp input{height:34px;min-height:34px}
+@media (max-height:520px) and (orientation:landscape){
+  .top{display:none}main{padding:6px 8px}
+  .lay{grid-template-columns:minmax(300px,42%) 1fr;gap:8px}
+  .left,.right{padding:8px}
+  .quick{display:none}
+  .pick img{width:40px;height:40px}.pick input{min-height:34px;padding:4px 8px}
+  .wheelbox{grid-template-columns:150px 1fr;margin-top:4px}.wheel{width:150px;height:150px}.wheel .core{width:48px;height:48px}.slot{width:44px;height:40px;font-size:.5rem}.slot b{font-size:.75rem}
+  .det{min-height:0;padding:6px;font-size:.72rem}.det li{font-size:.72rem;padding:2px 0}
+  .legend{display:none}
+  .res{gap:4px;margin-top:4px}.res div{padding:2px}.res b{font-size:.82rem}.res i{font-size:.58rem}
+  .tabs button{padding:4px 10px}.tabs{margin-bottom:6px}
+  .right{max-height:calc(100vh - 12px);overflow:auto}
+}
+.rtype{margin-bottom:10px}.rtype>b{font-size:.85rem;color:#c9b894;display:block;margin-bottom:4px}.rtype .chips{margin-bottom:6px;flex-wrap:wrap}
+.slot .anc{font-style:normal;font-size:.5rem;background:#e0b04a;color:#2a1a08;border-radius:4px;padding:0 3px;font-weight:800;margin-top:1px}
+</style></head><body><main>
+<header class="top"><h1><a href="./" style="color:inherit;text-decoration:none">←</a> 🎯 ตั้งเป้ารูน <small>ไม่ต้องใช้ไฟล์ SWEX</small></h1></header>
+<div class="lay">
+<aside class="left">
+  <div class="pick"><img id="mimg" alt=""><div><input id="q" list="ml" placeholder="ค้นชื่อมอน" autocomplete="off"><datalist id="ml"></datalist><small id="mbase"></small></div></div>
+  <div class="quick" id="quick"></div>
+  <div class="wheelbox"><div class="wheel" id="wheel"></div><div class="det" id="det"></div></div>
+  <div class="legend"><span class="c0">ง่าย</span><span class="c1">ปกติ</span><span class="c2">ยาก</span><span class="c3">ยากมาก</span><span class="c4">แทบไม่ได้</span><span class="cx">อิสระ</span></div>
+  <div id="warn"></div>
+  <div class="res" id="res"></div>
+</aside>
+<section class="right">
+  <nav class="tabs" id="tabs"><button data-tab="sets" aria-selected="true">เซ็ต</button><button data-tab="mains">ค่าหลัก</button><button data-tab="tg">เป้าหมาย</button><button data-tab="more">ตั้งค่าเพิ่ม</button><button data-tab="game">📋 ใส่ในเกม</button></nav>
+  <div class="pane" data-pane="sets"><p class="hint" id="pc"></p><div class="sets" id="sets"></div></div>
+  <div class="pane" data-pane="mains" hidden><div id="mains"></div></div>
+  <div class="pane" data-pane="tg" hidden><div class="tg" id="tg"></div><div class="addt" id="addt"></div></div>
+  <div class="pane" data-pane="more" hidden><div class="rtype"><b>ชนิดรูน</b><div class="chips" id="atype"></div><div class="chips" id="aslots"></div><p class="note">รูนโบราณ: ค่ารองเริ่มต้นสูงกว่า (เช่น SPD 5–7 แทน 4–6) และใช้หินเสริม/หินแปลงโบราณได้ (คิดให้อัตโนมัติ)</p></div><div class="grid2">
+<label>อาร์ติแฟคธาตุ<select id="a1"><option value="">ไม่ใส่</option><option>HP</option><option>ATK</option><option>DEF</option></select></label>
+<label>อาร์ติแฟคสาย<select id="a2"><option value="">ไม่ใส่</option><option>HP</option><option>ATK</option><option>DEF</option></select></label>
+<label>รีลิค ค่าหลัก<select id="rl"><option value="">ไม่ใส่</option><option value="HP">HP%</option><option value="ATK">ATK%</option><option value="DEF">DEF%</option></select></label>
+<label>รีลิค เลเวล<select id="rlv"></select></label>
+<label>รีลิค ความสามารถพิเศษ<select id="ru"><option value="">ไม่คิด</option><option value="atk">Valiant (ATK +2%)</option><option value="def">Timeless (DEF +2%)</option><option value="hp">Primal (HP +2%)</option></select></label>
+<label>…ทุกๆ ค่าของ<select id="rus"><option value="spd">SPD</option><option value="atk">ATK</option><option value="def">DEF</option><option value="hp">HP</option></select></label>
+<label>หินเสริม<select id="gr"><option value="">ไม่ใช้</option><option value="hero">ฮีโร่</option><option value="legend" selected>ตำนาน</option></select></label>
+<label>หินแปลง<select id="gm"><option value="">ไม่ใช้</option><option value="hero">ฮีโร่</option><option value="legend" selected>ตำนาน</option></select></label>
+<label>โทเท็มความเร็ว %<input id="tt" type="number" min="0" max="15" value="15"></label>
+<label>ผู้นำ<select id="ld"></select></label>
+<label>ค่าผู้นำ %<input id="ldv" type="number" min="0" max="50" value="0"></label>
+</div><p class="note">ค่ารองคิดจากค่าสุ่มเฉลี่ย รูนตำนาน 6 ดาว +15 (ค่ารอง 4 ตัว สุ่มรวม 8 ครั้ง) · หินเสริมคิดค่ากลาง · อาร์ติแฟค +15 · ความสามารถพิเศษรีลิคยังไม่ยืนยันว่าเกมคิด % จากค่าพื้นฐานหรือค่ารวม</p></div>
+  <div class="pane" data-pane="game" hidden><div class="game" id="game"></div></div>
+</section>
+</div>
+</main>
+<script>
+const ST = ["spd","hp","atk","def","cr","cd","res","acc"];
+const LBL = {spd:"SPD",hp:"HP",atk:"ATK",def:"DEF",cr:"CRI Rate",cd:"CRI Dmg",res:"ต้านทาน",acc:"แม่นยำ"};
+const PCT = {cr:1,cd:1,res:1,acc:1};
+const STEP = {spd:1,hp:500,atk:50,def:50,cr:5,cd:5,res:5,acc:5};
+const ROLL = {spd:[4,6],hpP:[5,8],atkP:[5,8],defP:[5,8],cr:[4,6],cd:[4,7],res:[4,8],acc:[4,8],hpF:[135,375],atkF:[10,20],defF:[10,20]};
+const GRIND = {hero:{spd:4,hpP:7,atkP:7,defP:7,hpF:450,atkF:22,defF:22},legend:{spd:5,hpP:10,atkP:10,defP:10,hpF:550,atkF:30,defF:30},ancient:{spd:6,hpP:12,atkP:12,defP:12,hpF:610,atkF:34,defF:34}};
+// ค่าต่ำสุดของหินเสริม (ใช้หาค่ากลาง) · หินโบราณแหล่งข้อมูลมีแต่ค่าสูงสุด ใช้ค่าต่ำสุดของตำนานแทน
+const GRIND_MIN = {hero:{spd:3,hpP:4,atkP:4,defP:4,hpF:230,atkF:12,defF:12},legend:{spd:4,hpP:5,atkP:5,defP:5,hpF:430,atkF:18,defF:18}};
+// หินโบราณ: ค่าต่ำสุดเท่าของปกติ ค่าสูงสุดสูงกว่า (ยืนยันจากหน้าอัปเกรดรูนในเกม เช่น หินเสริมโบราณ SPD 4~6 · HP% 5~12 · หินแปลงโบราณ ATK% 9~15 · ต้านทาน 8~13)
+GRIND_MIN.ancient = GRIND_MIN.legend;
+const GEM_MIN = {hero:{spd:5,hpP:7,atkP:7,defP:7,cr:4,cd:5,res:6,acc:6,hpF:290,atkF:20,defF:20},legend:{spd:7,hpP:9,atkP:9,defP:9,cr:6,cd:7,res:8,acc:8,hpF:400,atkF:28,defF:28}};
+GEM_MIN.ancient = GEM_MIN.legend;
+const GEM = {hero:{spd:8,hpP:11,atkP:11,defP:11,cr:7,cd:8,res:9,acc:9,hpF:420,atkF:30,defF:30},legend:{spd:10,hpP:13,atkP:13,defP:13,cr:9,cd:10,res:11,acc:11,hpF:580,atkF:40,defF:40},ancient:{spd:11,hpP:15,atkP:15,defP:15,cr:10,cd:12,res:13,acc:13,hpF:640,atkF:44,defF:44}};
+const MAIN = {SPD:["spd",42],"HP%":["hpP",63],"ATK%":["atkP",63],"DEF%":["defP",63],CR:["cr",58],CD:["cd",80],RES:["res",64],ACC:["acc",64],HP:["hpF",2448],ATK:["atkF",160],DEF:["defF",160]};
+const MAIN_TH = {SPD:"SPD","HP%":"HP%","ATK%":"ATK%","DEF%":"DEF%",CR:"CRI Rate",CD:"CRI Dmg",RES:"ต้านทาน",ACC:"แม่นยำ",HP:"HP",ATK:"ATK",DEF:"DEF"};
+const SLOT_MAIN = {2:["SPD","HP%","ATK%","DEF%"],4:["CR","CD","HP%","ATK%","DEF%"],6:["RES","ACC","HP%","ATK%","DEF%"]};
+const SLOT_ALL = {2:["SPD","HP%","ATK%","DEF%","HP","ATK","DEF"],4:["CR","CD","HP%","ATK%","DEF%","HP","ATK","DEF"],6:["RES","ACC","HP%","ATK%","DEF%","HP","ATK","DEF"]};
+const NO_SUB = {1:["defP","defF"],3:["atkP","atkF"]};
+// ชื่อเซ็ตตามในเกม เรียงตามหน้าตั้งค่ารูนขั้นสูง · [คีย์, ชิ้น, ชื่อไทย]
+const SETS = [["Energy",2,"พลัง"],["Guard",2,"พิทักษ์"],["Swift",4,"ฉับไว"],["Blade",2,"ดาบ"],["Rage",4,"โทสะ"],["Focus",2,"สมาธิ"],["Endure",2,"ทนทาน"],["Fatal",4,"พิฆาต"],["Despair",4,"สิ้นท่า"],["Vampire",4,"แวมไพร์"],["Violent",4,"ดุเดือด"],["Nemesis",2,"เนเมซิส"],["Will",2,"ปณิธาน"],["Shield",2,"เกราะ"],["Revenge",2,"โต้กลับ"],["Destroy",2,"ทำลาย"],["Fight",2,"ต่อสู้"],["Determination",2,"ฮึด"],["Enhance",2,"เพิ่มพูน"],["Accuracy",2,"แม่นยำ"],["Tolerance",2,"อดทน"],["Seal",2,"ผนึก"]];
+const LEAD = {"":"ไม่มี",spd:"SPD",hp:"HP",atk:"ATK",def:"DEF",cr:"CRI Rate",cd:"CRI Dmg",res:"ต้านทาน",acc:"แม่นยำ"};
+const RELIC_X = {spd:[300,250,200,150,125,100], atk:[2500,2000,1500,1000,750,500], def:[2500,2000,1500,1000,750,500], hp:[45000,36000,27000,18000,13500,9000]};
+const relicPct = (lv) => (lv >= 15 ? 20 : 3 + lv);
+const QUICK = ["ฟีโอน่า","ลามิเอลลา","เธโอมาร์ส","แดฟนิส","มิฮยาง","เร็กซ์","คาร์ไบน์","ไฮอาเนส","ลูเชน","เวโรมอส","บยองชอล","ราเมลและจูดิอาห์"];
+const S = {sets: [], mains: {2:"auto",4:"auto",6:"auto"}, t: {}, sel: 1, anc: "none", ancSlots: []};
+// ค่ารองเริ่มต้นของรูนโบราณ 6 ดาว (ยืนยันจากหน้า "ขอบเขตคุณสมบัติ" ในเกม) · ค่าที่ได้ตอนอัปเท่ากับรูนปกติ
+const ANC_INIT = {hpP:[6,10],atkP:[6,10],defP:[6,10],res:[6,10],acc:[6,10],spd:[5,7],cr:[5,7],cd:[5,9],hpF:[165,435],atkF:[12,24],defF:[12,24]};
+const isAnc = (s) => S.anc === "all" || (S.anc === "mix" && S.ancSlots.includes(s));
+let MONS = [], M = null, LAST = null, READY = false;
+const KEY = "runecalc.v1", XIDS = ["a1","a2","rl","rlv","ru","rus","gr","gm","tt","ld","ldv"];
+function save() { if (!READY || !M) return; try { localStorage.setItem(KEY, JSON.stringify({m: M.n, sets: S.sets, mains: S.mains, t: S.t, anc: S.anc, ancSlots: S.ancSlots, x: Object.fromEntries(XIDS.map((id) => [id, val(id)]))})); } catch (e) {} }
+const $ = (id) => document.getElementById(id);
+const val = (id) => $(id).value;
+const base = () => { const [hp,atk,def,spd,cr,cd,res,acc] = M.b; return {hp,atk,def,spd,cr,cd,res,acc}; };
+const pieces = () => S.sets.reduce((a, s) => a + SETS.find((x) => x[0] === s)[1], 0);
+
+function fixedStats(mains) {
+  const b = base(), cnt = (s) => S.sets.filter((x) => x === s).length;
+  const pct = {hp: 15*cnt("Energy") + 8*cnt("Enhance"), atk: 35*cnt("Fatal") + 8*cnt("Fight"), def: 15*cnt("Guard") + 8*cnt("Determination"), spd: (cnt("Swift")?25:0) + (+val("tt")||0)};
+  const add = {hp:0,atk:0,def:0,spd:0,cr:12*cnt("Blade"),cd:40*cnt("Rage"),res:20*cnt("Endure") + 10*cnt("Tolerance"),acc:20*cnt("Focus") + 10*cnt("Accuracy")};
+  for (const mm of mains) { const [k,v] = MAIN[mm]; if (k.endsWith("P")) pct[k.slice(0,-1)] += v; else if (k.endsWith("F")) add[k.slice(0,-1)] += v; else add[k] += v; }
+  for (const a of ["a1","a2"]) { const v = val(a); if (v) add[v.toLowerCase()] += v === "HP" ? 1500 : 100; }
+  if (val("rl")) pct[val("rl").toLowerCase()] += relicPct(+val("rlv"));
+  const ld = val("ld"), ldv = +val("ldv") || 0;
+  if (ld) { if (["hp","atk","def","spd"].includes(ld)) pct[ld] += ldv; else add[ld] += ldv; }
+  const out = {};
+  for (const k of ST) out[k] = ["hp","atk","def","spd"].includes(k) ? Math.floor(b[k] * (1 + (pct[k]||0)/100)) + add[k] : b[k] + add[k];
+  return {out, b};
+}
+
+// แจกค่ารองแบบรูนจริง: เม็ดละ 4 ค่ารอง สุ่มรวม 8 ครั้ง · ค่ารองใหม่ = สุ่ม 1 ครั้ง + หินเสริม · หินแปลงเม็ดละ 1 ตัว
+function evaluate(t, mains, top = false) {
+  const {out: fx, b} = fixedStats(mains), gr = val("gr"), gm = val("gm"), need = {};
+  for (const k of ST) {
+    if (t[k] == null) continue;
+    const gap = t[k] - fx[k];
+    if (gap <= 0) continue;
+    if (["hp","atk","def"].includes(k)) need[k+"P"] = Math.ceil(gap / b[k] * 1000) / 10; else need[k] = gap;
+  }
+  const R = [1,2,3,4,5,6].map((s) => ({s, main: mains[s-1], subs: {}, rolls: 0, anc: isAnc(s)}));
+  const left = {...need}; let guard = 0, stuck = false;
+  // ปกติคิดค่าสุ่มเฉลี่ย · ถ้าทำไม่ได้ ลองคิดแบบสุ่มได้ค่าสูงสุดทุกครั้ง (รูนระดับท็อป)
+  const rv = (k) => (top ? ROLL[k][1] : (ROLL[k][0] + ROLL[k][1]) / 2);
+  // รูนโบราณใช้หินโบราณ (ถ้าเลือกใช้หินระดับตำนาน) · ค่าแรกของค่ารองใช้ช่วงค่าเริ่มต้นของรูนนั้น
+  const gq = (q, anc) => (anc && q === "legend" ? "ancient" : q);
+  const gAvg = (k, anc) => { const q = gq(gr, anc); return q && GRIND[q][k] ? (top ? GRIND[q][k] : (GRIND[q][k] + GRIND_MIN[q][k]) / 2) : 0; };
+  const gemAvg = (k, anc) => { const q = gq(gm, anc); return q && GEM[q][k] ? (top ? GEM[q][k] : (GEM[q][k] + GEM_MIN[q][k]) / 2) : 0; };
+  const iv = (k, anc) => { const r = anc ? ANC_INIT[k] : ROLL[k]; return top ? r[1] : (r[0] + r[1]) / 2; };
+  while (Object.values(left).some((v) => v > 1e-6) && guard++ < 300) {
+    const k = Object.keys(left).filter((x) => left[x] > 1e-6).sort((x, y) => left[y] / rv(y) - left[x] / rv(x))[0];
+    const ok = R.filter((r) => MAIN[r.main][0] !== k && !(NO_SUB[r.s] || []).includes(k));
+    const fresh = ok.filter((r) => !r.subs[k] && Object.keys(r.subs).length < 4 && r.rolls < 8).sort((x, y) => x.rolls - y.rolls)[0];
+    if (fresh) { const a = fresh.anc, add = iv(k, a) + gAvg(k, a); fresh.subs[k] = {n: 1, v: add, iv: iv(k, a), gem: false, g: gAvg(k, a) > 0}; fresh.rolls++; left[k] -= add; continue; }
+    const up = ok.filter((r) => r.subs[k] && r.subs[k].n < 5 && r.rolls < 8).sort((x, y) => x.rolls - y.rolls)[0];
+    if (!up) { stuck = true; break; }
+    up.subs[k].n++; up.subs[k].v += rv(k); up.rolls++; left[k] -= rv(k);
+  }
+  if (gm) {
+    for (const r of R) {
+      const gain = ([k, x]) => (gemAvg(k, r.anc) - x.iv) / rv(k);
+      const c = Object.entries(r.subs).filter(([k, x]) => x.n === 1 && gemAvg(k, r.anc) > x.iv).sort((a, b) => gain(b) - gain(a))[0];
+      if (!c) continue;
+      const [k, x] = c, d = gemAvg(k, r.anc) - x.iv; x.v += d; x.gem = true; left[k] -= d;
+    }
+    for (const k of Object.keys(left)) while (left[k] < -rv(k) + 1e-6) {
+      const r = R.filter((r) => r.subs[k] && r.subs[k].n > 1).sort((a, b) => b.rolls - a.rolls)[0];
+      if (!r) break;
+      r.subs[k].n--; r.subs[k].v -= rv(k); r.rolls--; left[k] += rv(k);
+    }
+    stuck = Object.values(left).some((v) => v > 1e-6);
+  }
+  let cost = stuck ? 1000 + Object.entries(left).reduce((a, [k, v]) => a + Math.max(0, v) / rv(k) * 10, 0) : 0;
+  // ยิ่งต้องอัปเข้าค่ารองเดิมหลายครั้ง ยิ่งยาก (โอกาสลดลงเร็ว) เลยคิดแบบยกกำลังสอง
+  for (const r of R) for (const x of Object.values(r.subs)) cost += 1 + 1.5 * (x.n - 1) ** 2;
+  return {fx, b, need, R, cost, stuck, top};
+}
+function best(t) {
+  // ค่าที่ไม่มีผลกับเป้าเลย ให้เลือก HP% ไว้ก่อน (ปลอดภัยสุด)
+  const opts = (s) => (S.mains[s] === "auto" ? ["HP%", ...SLOT_MAIN[s].filter((x) => x !== "HP%")] : [S.mains[s]]);
+  const run = (top) => { let bst = null;
+    for (const a of opts(2)) for (const c of opts(4)) for (const e of opts(6)) {
+      const mains = ["ATK", a, "DEF", c, "HP", e], r = evaluate(t, mains, top);
+      if (!bst || r.cost < bst.cost - 1e-9) bst = {...r, mains};
+    }
+    return bst; };
+  const avg = run(false);
+  return avg.stuck ? run(true) : avg;
+}
+const level = (r) => { const it = Object.values(r.subs); if (!it.length) return [5,"ใส่อะไรก็ได้"]; if (LAST && LAST.top) return LAST.stuck ? [4,"ทำไม่ได้"] : [3,"ต้องรูนท็อป"]; const up = it.reduce((a, i) => a + i.n - 1, 0), sc = it.length + up * 1.5; return sc >= 8 ? [4,"แทบเป็นไปไม่ได้"] : sc >= 6 ? [3,"ยากมาก"] : sc >= 4.5 ? [2,"ยาก"] : sc >= 2.5 ? [1,"ปกติ"] : [0,"ง่าย"]; };
+const nm = (k) => (k.endsWith("P") ? LBL[k.slice(0,-1)] + "%" : LBL[k]);
+const un = (k) => (k.endsWith("P") || PCT[k] ? "%" : "");
+const stepTxt = (k, n) => { const v = STEP[k] * n; return v >= 1000 ? v / 1000 + "k" : v; };
+
+function renderSets() {
+  const p = pieces();
+  $("sets").innerHTML = SETS.map(([k, n, th]) => { const c = S.sets.filter((x) => x === k).length; return `<button data-set="${k}" aria-pressed="${c > 0}" ${!c && p + n > 6 ? "disabled" : ""}><img src="img/rune/${k}.webp" alt="">${th}${c > 1 ? `<em>×${c}</em>` : ""}</button>`; }).join("");
+  $("pc").textContent = `${p}/6 ชิ้น` + (S.sets.length ? " · กดซ้ำ = เพิ่ม/เอาออก" : "");
+}
+function renderMains(R) {
+  $("mains").innerHTML = [2,4,6].map((s) => `<div class="mrow"><b>ช่อง ${s}</b><div class="chips"><button data-m="${s}:auto" aria-pressed="${S.mains[s] === "auto"}">✨ ให้เว็บเลือก${S.mains[s] === "auto" && R ? ` (${MAIN_TH[R.mains[s-1]]})` : ""}</button>${SLOT_MAIN[s].map((m) => `<button data-m="${s}:${m}" aria-pressed="${S.mains[s] === m}">${MAIN_TH[m]}</button>`).join("")}</div></div>`).join("");
+}
+function renderTargets(fx) {
+  const on = ST.filter((k) => S.t[k] != null);
+  $("tg").innerHTML = on.length ? on.map((k) => `<div class="trow on"><b>${LBL[k]}<small>ไม่มีค่ารอง ${fx[k].toLocaleString()}${PCT[k] ? "%" : ""}</small></b>
+    <div class="stp"><button data-d="${k}" data-v="-5">−${stepTxt(k, 5)}</button><button data-d="${k}" data-v="-1">−</button><input data-t="${k}" type="number" inputmode="numeric" value="${S.t[k]}"><button data-d="${k}" data-v="1">+</button><button data-d="${k}" data-v="5">+${stepTxt(k, 5)}</button></div><button class="x" data-rm="${k}" aria-label="เอาออก">✕</button></div>`).join("") : `<p class="hint">ยังไม่ได้ตั้งเป้า กดเลือกค่าที่อยากตั้งด้านล่าง</p>`;
+  $("addt").innerHTML = ST.filter((k) => S.t[k] == null).map((k) => `<button data-add="${k}">+ ${LBL[k]}</button>`).join("");
+}
+function render(full = true) {
+  if (!M) return;
+  setTimeout(save, 0);
+  renderSets();
+  $("atype").innerHTML = [["none","ปกติทั้งหมด"],["all","โบราณทั้งหมด"],["mix","ผสม"]].map(([v,t]) => `<button data-anc="${v}" aria-pressed="${S.anc === v}">${t}</button>`).join("");
+  $("aslots").innerHTML = S.anc === "mix" ? `<span class="note" style="margin:0 4px 0 0">เลือกช่องที่เป็นโบราณ:</span>` + [1,2,3,4,5,6].map((n) => `<button data-as="${n}" aria-pressed="${S.ancSlots.includes(n)}">ช่อง ${n}</button>`).join("") : "";
+  const R = best(S.t); LAST = R;
+  renderMains(R);
+  if (full) renderTargets(R.fx);
+  const pos = [[50,13],[84,31],[84,69],[50,87],[16,69],[16,31]]; // ช่อง 1 บน วนตามเข็มนาฬิกาแบบในเกม
+  $("wheel").innerHTML = `<div class="core"><img src="${M.img}" alt=""></div>` + R.R.map((r, i) => { const [c] = level(r); return `<button class="slot c${c === 5 ? "x" : c}${S.sel === r.s ? " sel" : ""}" data-slot="${r.s}" style="left:${pos[i][0]}%;top:${pos[i][1]}%"><b>${r.s}</b>${MAIN_TH[r.main]}${r.anc ? `<i class="anc">โบราณ</i>` : ""}</button>`; }).join("");
+  const r = R.R[S.sel - 1], [, lt] = level(r), it = Object.entries(r.subs);
+  $("det").innerHTML = `<h3>ช่อง ${r.s}${r.anc ? " (โบราณ)" : ""} · ${MAIN_TH[r.main]} · ${lt}</h3>` + (it.length ? `<ul>${it.map(([k, x]) => `<li><span>${nm(k)} <b>~${Math.round(x.v)}${un(k)}</b></span><em>${x.gem ? "ใช้หินแปลง" : x.n > 1 ? `อัปเข้า ${x.n - 1} ครั้ง` : "มีค่ารองนี้"}${x.g ? " + หินเสริม" : ""}</em></li>`).join("")}</ul>` : `<p style="margin:0;font-size:.88rem">เม็ดนี้ไม่ต้องมีค่ารองตามเป้า ใส่อะไรก็ได้</p>`);
+  $("warn").innerHTML = R.stuck ? `<div class="warn">⚠️ เป้านี้สูงเกินกว่ารูน 6 เม็ดจะทำได้ แม้สุ่มได้ค่าสูงสุดทุกครั้ง ลองลดเป้า เปลี่ยนเซ็ต หรือเปิดหินเสริม/หินแปลงใน "ตั้งค่าเพิ่ม"</div>` : R.top ? `<div class="warn" style="background:#3a2a10;border-color:#c9a24a">🔥 ทำได้ แต่ต้องสุ่มได้ค่าสูงๆ เกือบทุกครั้ง (ระดับรูนท็อปเซิร์ฟ) ตัวเลขด้านล่างคิดแบบค่าสูงสุด</div>` : "";
+  const fin = {...R.fx}, got = {};
+  for (const x of R.R) for (const [k, s] of Object.entries(x.subs)) got[k] = (got[k] || 0) + s.v;
+  for (const [k, v] of Object.entries(got)) { if (k.endsWith("P")) { const st = k.slice(0,-1); fin[st] += Math.floor(R.b[st] * v / 100); } else fin[k] += Math.floor(v); }
+  const ru = val("ru"), rus = val("rus");
+  if (ru && ru !== rus) { const X = RELIC_X[rus][Math.floor(+val("rlv") / 3)]; fin[ru] += Math.floor(R.b[ru] * Math.floor(fin[rus] / X) * 2 / 100); }
+  $("res").innerHTML = ST.map((k) => { const tv = S.t[k]; return `<div class="${tv == null ? "" : fin[k] >= tv ? "ok" : "no"}"><i>${LBL[k]}</i><b>${fin[k].toLocaleString()}${PCT[k] ? "%" : ""}</b></div>`; }).join("");
+  const tk = ST.filter((k) => S.t[k] != null);
+  $("game").innerHTML = `<h3>เอาไปใส่ใน "ตั้งค่ารูนขั้นสูง" ในเกม</h3><table>
+    <tr><td>เซ็ต</td><td>${S.sets.length ? S.sets.map((s) => SETS.find((x) => x[0] === s)[2]).join(" + ") : "ทั้งหมด"}</td></tr>
+    <tr><td>รูน 2 / 4 / 6</td><td>${MAIN_TH[R.mains[1]]} / ${MAIN_TH[R.mains[3]]} / ${MAIN_TH[R.mains[5]]}</td></tr>
+    ${tk.map((k) => `<tr><td>${LBL[k]} ขึ้นไป</td><td>${S.t[k].toLocaleString()}${PCT[k] ? "%" : ""}</td></tr>`).join("") || `<tr><td>ค่าเป้าหมาย</td><td>ยังไม่ได้ตั้ง</td></tr>`}</table>
+    <p class="note">ตัวเลขนี้เป็นสเตตัสรวม ในเกมให้เอาติ๊ก "ไม่รวมค่าสถานะพื้นฐาน" ออกก่อน (ยังไม่ได้เช็คว่าตัวเลขในเกมรวมอาร์ติแฟคกับโทเท็มด้วยหรือเปล่า)</p>`;
+}
+function setMon(n) {
+  const q = n.toLowerCase();
+  const m = MONS.find((x) => x.n === n) || MONS.find((x) => (x.al || []).some((a) => a.toLowerCase() === q)) || MONS.find((x) => (x.en || "").toLowerCase() === q);
+  if (!m) return;
+  M = m; const [hp,atk,def,spd] = M.b;
+  $("mimg").src = M.img;
+  $("mbase").textContent = `ค่าพื้นฐาน HP ${hp.toLocaleString()} · ATK ${atk} · DEF ${def} · SPD ${spd}`;
+  document.querySelectorAll("#quick button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.q === M.n));
+  render();
+}
+fetch("data/runecalc.json").then((r) => r.json()).then((d) => {
+  MONS = d;
+  $("ml").innerHTML = MONS.map((m) => `<option value="${m.n}">${[m.th ? m.en : "", ...(m.al || [])].filter(Boolean).join(" · ")}</option>`).join("");
+  $("quick").innerHTML = QUICK.map((n) => MONS.find((m) => m.n === n)).filter(Boolean).map((m) => `<button data-q="${m.n}" aria-pressed="false" title="${m.n}"><img src="${m.img}" alt="${m.n}"></button>`).join("");
+  $("rlv").innerHTML = Array.from({length:16},(_,i)=>`<option value="${i}"${i===15?" selected":""}>+${i} (${relicPct(i)}%)</option>`).join("");
+  $("ld").innerHTML = Object.entries(LEAD).map(([v,t]) => `<option value="${v}">${t}</option>`).join("");
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.q) { $("q").value = b.dataset.q; setMon(b.dataset.q); }
+    else if (b.dataset.set) { const k = b.dataset.set, n = SETS.find((x) => x[0] === k)[1], c = S.sets.filter((x) => x === k).length; if (pieces() + n <= 6 && (c === 0 || n === 2)) S.sets.push(k); else S.sets = S.sets.filter((x) => x !== k); render(); }
+    else if (b.dataset.m) { const [s, m] = b.dataset.m.split(":"); S.mains[s] = m; render(); }
+    else if (b.dataset.d) { const k = b.dataset.d, cur = S.t[k] ?? (LAST ? LAST.fx[k] : 0); S.t[k] = Math.max(0, Math.round((cur + STEP[k] * +b.dataset.v) / STEP[k]) * STEP[k]); render(); }
+    else if (b.dataset.slot) { S.sel = +b.dataset.slot; render(false); }
+    else if (b.dataset.add) { S.t[b.dataset.add] = LAST ? LAST.fx[b.dataset.add] : 0; render(); }
+    else if (b.dataset.anc) { S.anc = b.dataset.anc; render(); }
+    else if (b.dataset.as) { const n = +b.dataset.as; S.ancSlots = S.ancSlots.includes(n) ? S.ancSlots.filter((x) => x !== n) : [...S.ancSlots, n]; render(); }
+    else if (b.dataset.rm) { delete S.t[b.dataset.rm]; render(); }
+    else if (b.dataset.tab) { document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-selected", x === b)); document.querySelectorAll(".pane").forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.tab)); }
+  });
+  document.addEventListener("input", (e) => { if (e.target.id === "q") setMon(e.target.value.trim()); });
+  document.addEventListener("change", (e) => { if (e.target.dataset.t) { const v = e.target.value; if (v === "") delete S.t[e.target.dataset.t]; else S.t[e.target.dataset.t] = +v; render(); } else if (e.target.closest("[data-pane=more]")) render(); });
+  // ค่าที่ตั้งไว้ครั้งก่อน (เก็บในเครื่องผู้ใช้เท่านั้น)
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+  if (saved && saved.m) {
+    Object.assign(S, {sets: saved.sets || [], mains: saved.mains || S.mains, t: saved.t || {}, anc: saved.anc || "none", ancSlots: saved.ancSlots || []});
+    if (saved.x && saved.x.gr === "ancient") saved.x.gr = "legend"; if (saved.x && saved.x.gm === "ancient") saved.x.gm = "legend";
+    for (const [id, v] of Object.entries(saved.x || {})) if ($(id)) $(id).value = v;
+    $("q").value = saved.m; setMon(saved.m);
+  } else { $("q").value = "ฟีโอน่า"; S.t = {spd: 0}; setMon("ฟีโอน่า"); S.t.spd = LAST.fx.spd; render(); }
+  READY = true; save();
+});
+</script></body></html>
