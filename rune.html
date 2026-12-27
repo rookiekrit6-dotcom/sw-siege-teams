@@ -149,6 +149,26 @@ main{max-width:1100px;margin:0 auto;padding:10px 12px 30px}
 .pkg button[aria-current="true"],.pkrec button[aria-current="true"]{border-color:#ffd26a;background:#3a2b14}
 .pkrec{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.pkrec button{flex:none;width:68px}
 .pke{grid-column:1/-1;text-align:center;color:#c9b894;padding:30px 0}
+.rh{font-size:.78rem;color:#ffd26a;margin:10px 0 0;font-weight:700}.rh small{color:#a8977a;font-weight:400;margin-left:6px}
+.all table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:6px}
+.all th{font-size:.68rem;color:#a8977a;font-weight:400;text-align:left;padding:2px 4px}
+.all td{padding:5px 4px;border-top:1px solid #3a2c1e;vertical-align:top}
+.all tr{cursor:pointer}.all tr.sel td{background:#3a2b14}
+.all td:first-child b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;font-size:.78rem}
+.all td:nth-child(2){white-space:nowrap}.all td small{font-size:.6rem;color:#e0b04a}
+.all td span{display:inline-block;background:#241a12;border:1px solid #4a3826;border-radius:8px;padding:1px 6px;margin:1px 3px 1px 0;white-space:nowrap}
+.all td span i{font-style:normal;color:#9fd8cf;font-size:.68rem}.all td em{color:#a8977a;font-style:normal}
+.all b.c0{background:#1f6b4f}.all b.c1{background:#3d7a25}.all b.c2{background:#8a6d14}.all b.c3{background:#a8461c}.all b.c4{background:#8a1c1c}.all b.cx{background:#3a3028}
+.ck{display:grid;place-items:center;cursor:pointer}.ck input{width:22px;height:22px;min-height:0;accent-color:#e0b04a;margin:0}.ck span{display:none}
+.trow{grid-template-columns:30px 82px 1fr!important}
+.trow .mxr{grid-column:2/-1;font-size:.72rem;color:#c9b894;display:flex;align-items:center;gap:6px}
+.trow .mxr input{width:110px;min-height:30px;padding:2px 8px;font-size:.8rem}
+.stp{grid-template-columns:38px 1fr 38px!important}.stp.off{opacity:.4}
+.exb{display:flex;align-items:center;gap:6px;margin:4px 0}.exb input{width:18px;height:18px;min-height:0;accent-color:#e0b04a}.exb small{color:#a8977a}
+.game .gt th{font-size:.7rem;color:#a8977a;font-weight:400;text-align:right}.game .gt td:first-child{width:22px}
+.game .gt td:nth-child(3),.game .gt td:nth-child(4){text-align:right;font-weight:700}.game .gt tr.dim td{color:#6e5f4a;font-weight:400}
+.all td span.free{border-style:dashed;color:#7d6c52;background:none}.all td span.inn{border-color:#c9a24a;color:#ffd26a}
+.det li.free span{color:#7d6c52}.det li.inn span{color:#ffd26a}
 </style></head><body><main>
 <header class="top"><h1><a href="./" style="color:inherit;text-decoration:none">←</a> 🎯 ตั้งเป้ารูน <small>ไม่ต้องใช้ไฟล์ SWEX</small></h1></header>
 <div class="lay">
@@ -158,14 +178,16 @@ main{max-width:1100px;margin:0 auto;padding:10px 12px 30px}
   <div class="wheelbox"><div class="wheel" id="wheel"></div><div class="det" id="det"></div></div>
   <div class="legend"><span class="c0">ง่าย</span><span class="c1">ปกติ</span><span class="c2">ยาก</span><span class="c3">ยากมาก</span><span class="c4">แทบไม่ได้</span><span class="cx">อิสระ</span></div>
   <div id="warn"></div>
+  <div class="rh">สเตตัสรวมที่จะได้ <small>เขียว = ถึงเป้า · แดง = ยังไม่ถึง</small></div>
   <div class="res" id="res"></div>
+  <div class="all"><div class="rh">ค่ารองที่ต้องมีแต่ละเม็ด <small>แตะแถวเพื่อดูละเอียด</small></div><div id="all"></div></div>
 </aside>
 <section class="right">
   <nav class="tabs" id="tabs"><button data-tab="sets" aria-selected="true">เซ็ต</button><button data-tab="mains">ค่าหลัก</button><button data-tab="tg">เป้าหมาย</button><button data-tab="more">ตั้งค่าเพิ่ม</button><button data-tab="game">📋 ใส่ในเกม</button></nav>
   <div class="pane" data-pane="sets"><p class="hint" id="pc"></p><div class="sets" id="sets"></div></div>
   <div class="pane" data-pane="mains" hidden><div id="mains"></div></div>
   <div class="pane" data-pane="tg" hidden><div class="tg" id="tg"></div><div class="addt" id="addt"></div></div>
-  <div class="pane" data-pane="more" hidden><div class="rtype"><b>ชนิดรูน</b><div class="chips" id="atype"></div><div class="chips" id="aslots"></div><p class="note">รูนโบราณ: ค่ารองเริ่มต้นสูงกว่า (เช่น SPD 5–7 แทน 4–6) และใช้หินเสริม/หินแปลงโบราณได้ (คิดให้อัตโนมัติ)</p></div><div class="grid2">
+  <div class="pane" data-pane="more" hidden><div class="rtype"><b>ค่าแฝงหัวรูน</b><div class="chips" id="inn"></div><p class="note">ค่าแฝง = ค่าที่ 5 ใต้ค่าหลัก (เช่น ATK +160 · CRI Rate +5%) มีบางเม็ดเท่านั้น · "นับ" = ให้เว็บใช้ค่าแฝงช่วยถึงเป้า (เม็ดละ 1 ค่า ไม่นับใน 4 ค่ารอง อัปไม่ได้) · ค่าเริ่มต้นไม่นับ เพราะหารูนที่มีค่าแฝงตรงใจยาก</p></div><div class="rtype"><b>ชนิดรูน</b><div class="chips" id="atype"></div><div class="chips" id="aslots"></div><p class="note">รูนโบราณ: ค่ารองเริ่มต้นสูงกว่า (เช่น SPD 5–7 แทน 4–6) และใช้หินเสริม/หินแปลงโบราณได้ (คิดให้อัตโนมัติ)</p></div><div class="grid2">
 <label>อาร์ติแฟคธาตุ<select id="a1"><option value="">ไม่ใส่</option><option>HP</option><option>ATK</option><option>DEF</option></select></label>
 <label>อาร์ติแฟคสาย<select id="a2"><option value="">ไม่ใส่</option><option>HP</option><option>ATK</option><option>DEF</option></select></label>
 <label>รีลิค ค่าหลัก<select id="rl"><option value="">ไม่ใส่</option><option value="HP">HP%</option><option value="ATK">ATK%</option><option value="DEF">DEF%</option></select></label>
@@ -217,13 +239,14 @@ const LEAD = {"":"ไม่มี",spd:"SPD",hp:"HP",atk:"ATK",def:"DEF",cr:"CRI
 const RELIC_X = {spd:[300,250,200,150,125,100], atk:[2500,2000,1500,1000,750,500], def:[2500,2000,1500,1000,750,500], hp:[45000,36000,27000,18000,13500,9000]};
 const relicPct = (lv) => (lv >= 15 ? 20 : 3 + lv);
 const QUICK = ["ฟีโอน่า","ลามิเอลลา","เธโอมาร์ส","แดฟนิส","มิฮยาง","เร็กซ์","คาร์ไบน์","ไฮอาเนส","ลูเชน","เวโรมอส","บยองชอล","ราเมลและจูดิอาห์"];
-const S = {sets: [], mains: {2:"auto",4:"auto",6:"auto"}, t: {}, sel: 1, anc: "none", ancSlots: []};
+const S = {sets: [], mains: {2:"auto",4:"auto",6:"auto"}, t: {}, mx: {}, sel: 1, anc: "none", ancSlots: [], exb: true, inn: false};
+const GST = ["hp","atk","def","spd","cr","cd","res","acc"]; // เรียงแบบหน้า "ตั้งค่าตัวเลขเป้าหมาย" ในเกม
 // ค่ารองเริ่มต้นของรูนโบราณ 6 ดาว (ยืนยันจากหน้า "ขอบเขตคุณสมบัติ" ในเกม) · ค่าที่ได้ตอนอัปเท่ากับรูนปกติ
 const ANC_INIT = {hpP:[6,10],atkP:[6,10],defP:[6,10],res:[6,10],acc:[6,10],spd:[5,7],cr:[5,7],cd:[5,9],hpF:[165,435],atkF:[12,24],defF:[12,24]};
 const isAnc = (s) => S.anc === "all" || (S.anc === "mix" && S.ancSlots.includes(s));
 let MONS = [], M = null, LAST = null, READY = false;
 const KEY = "runecalc.v1", XIDS = ["a1","a2","rl","rlv","ru","rus","gr","gm","tt","ld","ldv"];
-function save() { if (!READY || !M) return; try { localStorage.setItem(KEY, JSON.stringify({m: M.n, sets: S.sets, mains: S.mains, t: S.t, anc: S.anc, ancSlots: S.ancSlots, x: Object.fromEntries(XIDS.map((id) => [id, val(id)]))})); } catch (e) {} }
+function save() { if (!READY || !M) return; try { localStorage.setItem(KEY, JSON.stringify({m: M.n, sets: S.sets, mains: S.mains, t: S.t, mx: S.mx, exb: S.exb, inn: S.inn, anc: S.anc, ancSlots: S.ancSlots, x: Object.fromEntries(XIDS.map((id) => [id, val(id)]))})); } catch (e) {} }
 const $ = (id) => document.getElementById(id);
 const val = (id) => $(id).value;
 const base = () => { const [hp,atk,def,spd,cr,cd,res,acc] = M.b; return {hp,atk,def,spd,cr,cd,res,acc}; };
@@ -252,7 +275,7 @@ function evaluate(t, mains, top = false) {
     if (gap <= 0) continue;
     if (["hp","atk","def"].includes(k)) need[k+"P"] = Math.ceil(gap / b[k] * 1000) / 10; else need[k] = gap;
   }
-  const R = [1,2,3,4,5,6].map((s) => ({s, main: mains[s-1], subs: {}, rolls: 0, anc: isAnc(s)}));
+  const R = [1,2,3,4,5,6].map((s) => ({s, main: mains[s-1], subs: {}, rolls: 0, anc: isAnc(s), inn: null}));
   const left = {...need}; let guard = 0, stuck = false;
   // ปกติคิดค่าสุ่มเฉลี่ย · ถ้าทำไม่ได้ ลองคิดแบบสุ่มได้ค่าสูงสุดทุกครั้ง (รูนระดับท็อป)
   const rv = (k) => (top ? ROLL[k][1] : (ROLL[k][0] + ROLL[k][1]) / 2);
@@ -264,7 +287,7 @@ function evaluate(t, mains, top = false) {
   while (Object.values(left).some((v) => v > 1e-6) && guard++ < 300) {
     const k = Object.keys(left).filter((x) => left[x] > 1e-6).sort((x, y) => left[y] / rv(y) - left[x] / rv(x))[0];
     const ok = R.filter((r) => MAIN[r.main][0] !== k && !(NO_SUB[r.s] || []).includes(k));
-    const fresh = ok.filter((r) => !r.subs[k] && Object.keys(r.subs).length < 4 && r.rolls < 8).sort((x, y) => x.rolls - y.rolls)[0];
+    const fresh = ok.filter((r) => !r.subs[k] && (!r.inn || r.inn.k !== k) && Object.keys(r.subs).length < 4 && r.rolls < 8).sort((x, y) => x.rolls - y.rolls)[0];
     if (fresh) { const a = fresh.anc, add = iv(k, a) + gAvg(k, a); fresh.subs[k] = {n: 1, v: add, iv: iv(k, a), gem: false, g: gAvg(k, a) > 0}; fresh.rolls++; left[k] -= add; continue; }
     const up = ok.filter((r) => r.subs[k] && r.subs[k].n < 5 && r.rolls < 8).sort((x, y) => x.rolls - y.rolls)[0];
     if (!up) { stuck = true; break; }
@@ -284,9 +307,35 @@ function evaluate(t, mains, top = false) {
     }
     stuck = Object.values(left).some((v) => v > 1e-6);
   }
+  // ค่าแฝงหัวรูน (เม็ดละ 1 ค่า ไม่นับใน 4 ค่ารอง อัปไม่ได้ ใส่หินไม่ได้ ห้ามซ้ำกับค่ารองในเม็ดเดียวกัน) · ใส่เพื่อลดจำนวนครั้งที่ต้องอัปเข้า
+  if (S.inn) {
+    const subCost = (RR) => RR.reduce((a, r) => a + Object.values(r.subs).reduce((b, x) => b + 1 + 1.5 * (x.n - 1) ** 2, 0) + (r.inn ? 1 : 0), 0);
+    const apply = (RR, L, ri, k) => { const r = RR[ri], v = iv(k, r.anc); r.inn = {k, v}; L[k] -= v;
+      for (;;) { // ใช้ค่าแฝงแทนการอัปเข้า หรือแทนค่ารองทั้งช่อง (ที่ไม่ได้ใช้หินแปลง)
+        const u = RR.filter((x) => x.subs[k] && x.subs[k].n > 1).sort((a, b) => b.subs[k].n - a.subs[k].n)[0];
+        if (u && L[k] + rv(k) <= 1e-6) { u.subs[k].n--; u.subs[k].v -= rv(k); u.rolls--; L[k] += rv(k); continue; }
+        const f = RR.filter((x) => x.subs[k] && x.subs[k].n === 1 && !x.subs[k].gem).sort((a, b) => a.subs[k].v - b.subs[k].v)[0];
+        if (f && L[k] + f.subs[k].v <= 1e-6) { L[k] += f.subs[k].v; f.rolls--; delete f.subs[k]; continue; }
+        break; } };
+    for (let pass = 0; pass < 6; pass++) {
+      const shortNow = Object.values(left).reduce((a, v) => a + Math.max(0, v), 0), costNow = subCost(R);
+      let bestC = null;
+      R.forEach((r, ri) => { if (r.inn) return;
+        for (const k of Object.keys(need)) {
+          if (MAIN[r.main][0] === k || (NO_SUB[r.s] || []).includes(k) || r.subs[k]) continue;
+          const RR = R.map((x) => ({...x, subs: Object.fromEntries(Object.entries(x.subs).map(([a, b]) => [a, {...b}]))})), L = {...left};
+          apply(RR, L, ri, k);
+          const sh = Object.values(L).reduce((a, v) => a + Math.max(0, v), 0), score = (shortNow - sh) * 100 + (costNow - subCost(RR));
+          if (score > 0.4 && (!bestC || score > bestC.score)) bestC = {ri, k, score};
+        } });
+      if (!bestC) break;
+      apply(R, left, bestC.ri, bestC.k);
+    }
+    stuck = Object.values(left).some((v) => v > 1e-6);
+  }
   let cost = stuck ? 1000 + Object.entries(left).reduce((a, [k, v]) => a + Math.max(0, v) / rv(k) * 10, 0) : 0;
   // ยิ่งต้องอัปเข้าค่ารองเดิมหลายครั้ง ยิ่งยาก (โอกาสลดลงเร็ว) เลยคิดแบบยกกำลังสอง
-  for (const r of R) for (const x of Object.values(r.subs)) cost += 1 + 1.5 * (x.n - 1) ** 2;
+  for (const r of R) { for (const x of Object.values(r.subs)) cost += 1 + 1.5 * (x.n - 1) ** 2; if (r.inn) cost += 1; }
   return {fx, b, need, R, cost, stuck, top};
 }
 function best(t) {
@@ -301,7 +350,9 @@ function best(t) {
   const avg = run(false);
   return avg.stuck ? run(true) : avg;
 }
-const level = (r) => { const it = Object.values(r.subs); if (!it.length) return [5,"ใส่อะไรก็ได้"]; if (LAST && LAST.top) return LAST.stuck ? [4,"ทำไม่ได้"] : [3,"ต้องรูนท็อป"]; const up = it.reduce((a, i) => a + i.n - 1, 0), sc = it.length + up * 1.5; return sc >= 8 ? [4,"แทบเป็นไปไม่ได้"] : sc >= 6 ? [3,"ยากมาก"] : sc >= 4.5 ? [2,"ยาก"] : sc >= 2.5 ? [1,"ปกติ"] : [0,"ง่าย"]; };
+const level = (r) => { const it = Object.values(r.subs); if (!it.length && !r.inn) return [5,"ใส่อะไรก็ได้"]; if (!it.length) return [1,"ปกติ"]; if (LAST && LAST.top) return LAST.stuck ? [4,"ทำไม่ได้"] : [3,"ต้องรูนท็อป"]; const up = it.reduce((a, i) => a + i.n - 1, 0), sc = it.length + up * 1.5; return sc >= 8 ? [4,"แทบเป็นไปไม่ได้"] : sc >= 6 ? [3,"ยากมาก"] : sc >= 4.5 ? [2,"ยาก"] : sc >= 2.5 ? [1,"ปกติ"] : [0,"ง่าย"]; };
+const subTxt = ([k, x]) => `${nm(k)} ~${Math.round(x.v)}${un(k)}`;
+const subNote = (x) => (x.gem ? "ใช้หินแปลง" : x.n > 1 ? `อัปเข้า ${x.n - 1} ครั้ง` : "มีค่ารองนี้") + (x.g ? " + หินเสริม" : "");
 const nm = (k) => (k.endsWith("P") ? LBL[k.slice(0,-1)] + "%" : LBL[k]);
 const un = (k) => (k.endsWith("P") || PCT[k] ? "%" : "");
 const stepTxt = (k, n) => { const v = STEP[k] * n; return v >= 1000 ? v / 1000 + "k" : v; };
@@ -315,16 +366,19 @@ function renderMains(R) {
   $("mains").innerHTML = [2,4,6].map((s) => `<div class="mrow"><b>ช่อง ${s}</b><div class="chips"><button data-m="${s}:auto" aria-pressed="${S.mains[s] === "auto"}">✨ ให้เว็บเลือก${S.mains[s] === "auto" && R ? ` (${MAIN_TH[R.mains[s-1]]})` : ""}</button>${SLOT_MAIN[s].map((m) => `<button data-m="${s}:${m}" aria-pressed="${S.mains[s] === m}">${MAIN_TH[m]}</button>`).join("")}</div></div>`).join("");
 }
 function renderTargets(fx) {
-  const on = ST.filter((k) => S.t[k] != null);
-  $("tg").innerHTML = on.length ? on.map((k) => `<div class="trow on"><b>${LBL[k]}<small>ไม่มีค่ารอง ${fx[k].toLocaleString()}${PCT[k] ? "%" : ""}</small></b>
-    <div class="stp"><button data-d="${k}" data-v="-5">−${stepTxt(k, 5)}</button><button data-d="${k}" data-v="-1">−</button><input data-t="${k}" type="number" inputmode="numeric" value="${S.t[k]}"><button data-d="${k}" data-v="1">+</button><button data-d="${k}" data-v="5">+${stepTxt(k, 5)}</button></div><button class="x" data-rm="${k}" aria-label="เอาออก">✕</button></div>`).join("") : `<p class="hint">ยังไม่ได้ตั้งเป้า กดเลือกค่าที่อยากตั้งด้านล่าง</p>`;
-  $("addt").innerHTML = ST.filter((k) => S.t[k] == null).map((k) => `<button data-add="${k}">+ ${LBL[k]}</button>`).join("");
+  $("tg").innerHTML = `<p class="hint">ติ๊กค่าที่อยากได้ แล้วปรับ "ขึ้นไป" · ช่อง "ไม่เกิน" ใส่หรือไม่ใส่ก็ได้ (เหมือนหน้า ตั้งค่าตัวเลขเป้าหมาย ในเกม)</p>` + GST.map((k) => { const on = S.t[k] != null, v = on ? S.t[k] : fx[k];
+    return `<div class="trow${on ? " on" : ""}"><label class="ck"><input type="checkbox" data-ck="${k}"${on ? " checked" : ""}><span></span></label>
+    <b>${LBL[k]}<small>ไม่มีค่ารอง ${fx[k].toLocaleString()}${PCT[k] ? "%" : ""}</small></b>
+    <div class="stp${on ? "" : " off"}"><button data-d="${k}" data-v="-1"${on ? "" : " disabled"}>−</button><input data-t="${k}" type="number" inputmode="numeric" value="${v}"${on ? "" : " disabled"}><button data-d="${k}" data-v="1"${on ? "" : " disabled"}>+</button></div>
+    ${on ? `<div class="mxr">ขึ้นไป · ไม่เกิน <input data-mx="${k}" type="number" inputmode="numeric" placeholder="ไม่จำกัด" value="${S.mx[k] ?? ""}">${PCT[k] ? "%" : ""}</div>` : ""}</div>`; }).join("");
+  $("addt").innerHTML = "";
 }
 function render(full = true) {
   if (!M) return;
   setTimeout(save, 0);
   renderSets();
   $("atype").innerHTML = [["none","ปกติทั้งหมด"],["all","โบราณทั้งหมด"],["mix","ผสม"]].map(([v,t]) => `<button data-anc="${v}" aria-pressed="${S.anc === v}">${t}</button>`).join("");
+  $("inn").innerHTML = [[false, "ไม่นับ"], [true, "นับ"]].map(([v, t]) => `<button data-inn="${v}" aria-pressed="${S.inn === v}">${t}</button>`).join("");
   $("aslots").innerHTML = S.anc === "mix" ? `<span class="note" style="margin:0 4px 0 0">เลือกช่องที่เป็นโบราณ:</span>` + [1,2,3,4,5,6].map((n) => `<button data-as="${n}" aria-pressed="${S.ancSlots.includes(n)}">ช่อง ${n}</button>`).join("") : "";
   const R = best(S.t); LAST = R;
   renderMains(R);
@@ -332,20 +386,28 @@ function render(full = true) {
   const pos = [[50,13],[84,31],[84,69],[50,87],[16,69],[16,31]]; // ช่อง 1 บน วนตามเข็มนาฬิกาแบบในเกม
   $("wheel").innerHTML = `<div class="core"><img src="${M.img}" alt=""></div>` + R.R.map((r, i) => { const [c] = level(r); return `<button class="slot c${c === 5 ? "x" : c}${S.sel === r.s ? " sel" : ""}" data-slot="${r.s}" style="left:${pos[i][0]}%;top:${pos[i][1]}%"><b>${r.s}</b>${MAIN_TH[r.main]}${r.anc ? `<i class="anc">โบราณ</i>` : ""}</button>`; }).join("");
   const r = R.R[S.sel - 1], [, lt] = level(r), it = Object.entries(r.subs);
-  $("det").innerHTML = `<h3>ช่อง ${r.s}${r.anc ? " (โบราณ)" : ""} · ${MAIN_TH[r.main]} · ${lt}</h3>` + (it.length ? `<ul>${it.map(([k, x]) => `<li><span>${nm(k)} <b>~${Math.round(x.v)}${un(k)}</b></span><em>${x.gem ? "ใช้หินแปลง" : x.n > 1 ? `อัปเข้า ${x.n - 1} ครั้ง` : "มีค่ารองนี้"}${x.g ? " + หินเสริม" : ""}</em></li>`).join("")}</ul>` : `<p style="margin:0;font-size:.88rem">เม็ดนี้ไม่ต้องมีค่ารองตามเป้า ใส่อะไรก็ได้</p>`);
+  const freeN = 4 - it.length;
+  $("det").innerHTML = `<h3>ช่อง ${r.s}${r.anc ? " (โบราณ)" : ""} · ${MAIN_TH[r.main]} · ${lt}</h3><ul>${r.inn ? `<li class="inn"><span>ค่าแฝง ${nm(r.inn.k)} <b>~${Math.round(r.inn.v)}${un(r.inn.k)}</b></span><em>หัวรูน</em></li>` : ""}${it.map(([k, x]) => `<li><span>${nm(k)} <b>~${Math.round(x.v)}${un(k)}</b></span><em>${subNote(x)}</em></li>`).join("")}${freeN > 0 ? `<li class="free"><span>อะไรก็ได้ ${freeN} ค่า</span><em>ค่ารองที่เหลือ</em></li>` : ""}</ul>`;
   $("warn").innerHTML = R.stuck ? `<div class="warn">⚠️ เป้านี้สูงเกินกว่ารูน 6 เม็ดจะทำได้ แม้สุ่มได้ค่าสูงสุดทุกครั้ง ลองลดเป้า เปลี่ยนเซ็ต หรือเปิดหินเสริม/หินแปลงใน "ตั้งค่าเพิ่ม"</div>` : R.top ? `<div class="warn" style="background:#3a2a10;border-color:#c9a24a">🔥 ทำได้ แต่ต้องสุ่มได้ค่าสูงๆ เกือบทุกครั้ง (ระดับรูนท็อปเซิร์ฟ) ตัวเลขด้านล่างคิดแบบค่าสูงสุด</div>` : "";
   const fin = {...R.fx}, got = {};
-  for (const x of R.R) for (const [k, s] of Object.entries(x.subs)) got[k] = (got[k] || 0) + s.v;
+  for (const x of R.R) { for (const [k, s] of Object.entries(x.subs)) got[k] = (got[k] || 0) + s.v; if (x.inn) got[x.inn.k] = (got[x.inn.k] || 0) + x.inn.v; }
   for (const [k, v] of Object.entries(got)) { if (k.endsWith("P")) { const st = k.slice(0,-1); fin[st] += Math.floor(R.b[st] * v / 100); } else fin[k] += Math.floor(v); }
   const ru = val("ru"), rus = val("rus");
   if (ru && ru !== rus) { const X = RELIC_X[rus][Math.floor(+val("rlv") / 3)]; fin[ru] += Math.floor(R.b[ru] * Math.floor(fin[rus] / X) * 2 / 100); }
-  $("res").innerHTML = ST.map((k) => { const tv = S.t[k]; return `<div class="${tv == null ? "" : fin[k] >= tv ? "ok" : "no"}"><i>${LBL[k]}</i><b>${fin[k].toLocaleString()}${PCT[k] ? "%" : ""}</b></div>`; }).join("");
-  const tk = ST.filter((k) => S.t[k] != null);
+  $("res").innerHTML = ST.map((k) => { const tv = S.t[k], mx = S.mx[k]; return `<div class="${tv == null ? "" : fin[k] >= tv && (mx == null || fin[k] <= mx) ? "ok" : "no"}"><i>${LBL[k]}</i><b>${fin[k].toLocaleString()}${PCT[k] ? "%" : ""}</b></div>`; }).join("");
+  $("all").innerHTML = `<table><tr><th>ช่อง</th><th>ค่าหลัก</th><th>ค่ารองที่ต้องมี</th></tr>${R.R.map((r) => { const [c, lt] = level(r), it = Object.entries(r.subs);
+    return `<tr data-slot2="${r.s}"${S.sel === r.s ? ' class="sel"' : ""}><td><b class="c${c === 5 ? "x" : c}">${r.s}</b></td><td>${MAIN_TH[r.main]}${r.anc ? " <small>โบราณ</small>" : ""}</td><td>${r.inn ? `<span class="inn">แฝง ${nm(r.inn.k)} ~${Math.round(r.inn.v)}${un(r.inn.k)}</span>` : ""}${it.map(([k, x]) => `<span>${nm(k)} ~${Math.round(x.v)}${un(k)}${x.gem ? " (หินแปลง)" : x.n > 1 ? ` <i>อัป${x.n - 1}</i>` : ""}</span>`).join("")}${Array.from({length: 4 - it.length}, () => `<span class="free">อะไรก็ได้</span>`).join("")}</td></tr>`; }).join("")}</table>
+    <p class="note">รูนเม็ดละ 4 ค่ารอง (+ ค่าแฝงหัวรูน ถ้ามี) · ตัวเลข = ค่าโดยประมาณที่ควรได้ · "อัป2" = ต้องอัปเข้าค่านี้ 2 ครั้ง · "อะไรก็ได้" = ค่ารองช่องนั้นไม่มีผลกับเป้า · สีเลขช่องบอกความยาก</p>`;
+  const tk = GST.filter((k) => S.t[k] != null), FLAT = {hp:1,atk:1,def:1,spd:1};
+  const gv = (k, v) => v == null ? "—" : (S.exb && FLAT[k] ? Math.max(0, v - R.b[k]) : v).toLocaleString() + (PCT[k] ? "%" : "");
   $("game").innerHTML = `<h3>เอาไปใส่ใน "ตั้งค่ารูนขั้นสูง" ในเกม</h3><table>
-    <tr><td>เซ็ต</td><td>${S.sets.length ? S.sets.map((s) => SETS.find((x) => x[0] === s)[2]).join(" + ") : "ทั้งหมด"}</td></tr>
-    <tr><td>รูน 2 / 4 / 6</td><td>${MAIN_TH[R.mains[1]]} / ${MAIN_TH[R.mains[3]]} / ${MAIN_TH[R.mains[5]]}</td></tr>
-    ${tk.map((k) => `<tr><td>${LBL[k]} ขึ้นไป</td><td>${S.t[k].toLocaleString()}${PCT[k] ? "%" : ""}</td></tr>`).join("") || `<tr><td>ค่าเป้าหมาย</td><td>ยังไม่ได้ตั้ง</td></tr>`}</table>
-    <p class="note">ตัวเลขนี้เป็นสเตตัสรวม ในเกมให้เอาติ๊ก "ไม่รวมค่าสถานะพื้นฐาน" ออกก่อน (ยังไม่ได้เช็คว่าตัวเลขในเกมรวมอาร์ติแฟคกับโทเท็มด้วยหรือเปล่า)</p>`;
+    <tr><td>เซ็ต</td><td colspan="3">${S.sets.length ? S.sets.map((s) => SETS.find((x) => x[0] === s)[2]).join(" + ") : "ทั้งหมด"}</td></tr>
+    <tr><td>รูน 2 / 4 / 6</td><td colspan="3">${MAIN_TH[R.mains[1]]} / ${MAIN_TH[R.mains[3]]} / ${MAIN_TH[R.mains[5]]}</td></tr></table>
+    <h3 style="margin-top:10px">ตั้งค่าตัวเลขเป้าหมาย</h3>
+    <label class="exb"><input type="checkbox" id="exb"${S.exb ? " checked" : ""}> ไม่รวมค่าสถานะพื้นฐาน <small>(ให้ติ๊กตรงกับในเกม)</small></label>
+    <table class="gt"><tr><th></th><th></th><th>ขึ้นไป</th><th>ลงไป</th></tr>${GST.map((k) => { const on = S.t[k] != null; return `<tr class="${on ? "" : "dim"}"><td>${on ? "☑" : "☐"}</td><td>${LBL[k]}</td><td>${on ? gv(k, S.t[k]) : "—"}</td><td>${on ? gv(k, S.mx[k]) : "—"}</td></tr>`; }).join("")}</table>
+    ${tk.length ? "" : `<p class="note">ยังไม่ได้ติ๊กเป้าหมาย ไปที่แท็บ "เป้าหมาย" ก่อน</p>`}
+    <p class="note">ติ๊ก "ไม่รวมค่าสถานะพื้นฐาน": HP / ATK / DEF / SPD เป็นค่าที่ได้เพิ่มจากรูน ส่วน CRI Rate / CRI Dmg / ต้านทาน / แม่นยำ เป็นค่ารวม (ดูจากค่าเริ่มต้นในเกม ถ้าเกมคิดไม่ตรงบอกได้)</p>`;
 }
 
 const RKEY = "runecalc.recent", ELS = [["", "ทั้งหมด"], ["fire", "🔥 ไฟ"], ["water", "💧 น้ำ"], ["wind", "🌪️ ลม"], ["light", "☀️ แสง"], ["dark", "🌙 มืด"]];
@@ -400,6 +462,7 @@ fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => {
   $("ld").innerHTML = Object.entries(LEAD).map(([v,t]) => `<option value="${v}">${t}</option>`).join("");
   document.addEventListener("click", (e) => {
     if (e.target.id === "q" || e.target.id === "mimg") return openPicker();
+    const tr = e.target.closest("[data-slot2]"); if (tr) { S.sel = +tr.dataset.slot2; render(false); $("wheel").scrollIntoView({block: "nearest", behavior: "smooth"}); return; }
     if (e.target.id === "pk" || e.target.id === "pkx") return closePicker();
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.pm) { $("q").value = b.dataset.pm; setMon(b.dataset.pm); pushRecent(b.dataset.pm); drawQuick(); closePicker(); }
@@ -413,6 +476,7 @@ fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => {
     else if (b.dataset.d) { const k = b.dataset.d, cur = S.t[k] ?? (LAST ? LAST.fx[k] : 0); S.t[k] = Math.max(0, Math.round((cur + STEP[k] * +b.dataset.v) / STEP[k]) * STEP[k]); render(); }
     else if (b.dataset.slot) { S.sel = +b.dataset.slot; render(false); }
     else if (b.dataset.add) { S.t[b.dataset.add] = LAST ? LAST.fx[b.dataset.add] : 0; render(); }
+    else if (b.dataset.inn) { S.inn = b.dataset.inn === "true"; render(); }
     else if (b.dataset.anc) { S.anc = b.dataset.anc; render(); }
     else if (b.dataset.as) { const n = +b.dataset.as; S.ancSlots = S.ancSlots.includes(n) ? S.ancSlots.filter((x) => x !== n) : [...S.ancSlots, n]; render(); }
     else if (b.dataset.rm) { delete S.t[b.dataset.rm]; render(); }
@@ -421,11 +485,14 @@ fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => {
   document.addEventListener("input", (e) => { if (e.target.id === "pkq") drawPicker(); });
   document.addEventListener("change", (e) => { if (e.target.id === "pksort") { PF.sort = e.target.value; drawPicker(); $("pkg").scrollTop = 0; } });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("pk").hidden) closePicker(); });
-  document.addEventListener("change", (e) => { if (e.target.dataset.t) { const v = e.target.value; if (v === "") delete S.t[e.target.dataset.t]; else S.t[e.target.dataset.t] = +v; render(); } else if (e.target.closest("[data-pane=more]")) render(); });
+  document.addEventListener("change", (e) => { if (e.target.dataset.ck) { const k = e.target.dataset.ck; if (e.target.checked) S.t[k] = LAST ? LAST.fx[k] : 0; else { delete S.t[k]; delete S.mx[k]; } render(); return; }
+    if (e.target.dataset.mx) { const k = e.target.dataset.mx, v = e.target.value; if (v === "") delete S.mx[k]; else S.mx[k] = +v; render(); return; }
+    if (e.target.id === "exb") { S.exb = e.target.checked; render(false); return; }
+    if (e.target.dataset.t) { const v = e.target.value; if (v === "") delete S.t[e.target.dataset.t]; else S.t[e.target.dataset.t] = +v; render(); } else if (e.target.closest("[data-pane=more]")) render(); });
   // ค่าที่ตั้งไว้ครั้งก่อน (เก็บในเครื่องผู้ใช้เท่านั้น)
   let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
   if (saved && saved.m) {
-    Object.assign(S, {sets: saved.sets || [], mains: saved.mains || S.mains, t: saved.t || {}, anc: saved.anc || "none", ancSlots: saved.ancSlots || []});
+    Object.assign(S, {sets: saved.sets || [], mains: saved.mains || S.mains, t: saved.t || {}, mx: saved.mx || {}, exb: saved.exb !== false, inn: !!saved.inn, anc: saved.anc || "none", ancSlots: saved.ancSlots || []});
     if (saved.x && saved.x.gr === "ancient") saved.x.gr = "legend"; if (saved.x && saved.x.gm === "ancient") saved.x.gm = "legend";
     for (const [id, v] of Object.entries(saved.x || {})) if ($(id)) $(id).value = v;
     $("q").value = saved.m; setMon(saved.m);
