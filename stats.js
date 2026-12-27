@@ -8,7 +8,7 @@
   const num = (n) => Number(n || 0).toLocaleString("th-TH");
   const S = { days: 1, cat: "", show: 30, data: null, key: "", at: "" };
   const catOf = (k) => String(k).split("/")[0];
-  const ICON = { "เปิดทีม": "👁️", "ค้นหา": "🔍", "ไม่มีทีมแก้": "❓", "สนับสนุน": "💛" };
+  const ICON = { "เปิดทีม": "👁️", "ค้นหา": "🔍", "ไม่มีทีมแก้": "❓", "สนับสนุน": "💛", "หน้ารูน": "🎯", "ตั้งเป้ารูน": "🎯" };
   const ico = (c) => ICON[c] || (/ข้ามพิภพ/.test(c) ? "🌐" : "•");
   const ss = { get: (k) => { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* โหมดส่วนตัว */ } }, del: (k) => { try { sessionStorage.removeItem(k); } catch (e) { /* */ } } };
 

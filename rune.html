@@ -453,6 +453,11 @@ function drawQuick() {
   const names = [...recent(), ...QUICK.filter((n) => !recent().includes(n))].slice(0, 14);
   $("quick").innerHTML = names.map((n) => MONS.find((m) => m.n === n)).filter(Boolean).map((m) => `<button data-q="${m.n}" aria-pressed="${M && M.n === m.n}" title="${m.n}"><img src="${m.img}" alt="${m.n}"></button>`).join("");
 }
+// นับสถิติการใช้ (ไม่เก็บตัวตน) แบบเดียวกับหน้าหลัก → Worker siege-count · คีย์เดิมนับครั้งเดียวต่อการเปิดหน้า
+const COUNT_URL = "https://siege-count.rookiekrit6.workers.dev/hit", counted = new Set();
+function track(k, t) { try { if (counted.has(k) || location.protocol !== "https:") return; counted.add(k);
+  fetch(`${COUNT_URL}?k=${encodeURIComponent(k.slice(0, 150))}&t=${encodeURIComponent((t || k).slice(0, 200))}`, {mode: "no-cors", keepalive: true}).catch(() => {}); } catch (e) {} }
+track("หน้ารูน/เปิดหน้า", "เปิดหน้าตั้งเป้ารูน");
 function setMon(n) {
   const q = n.toLowerCase();
   const m = MONS.find((x) => x.n === n) || MONS.find((x) => (x.al || []).some((a) => a.toLowerCase() === q)) || MONS.find((x) => (x.en || "").toLowerCase() === q);
@@ -475,12 +480,12 @@ fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => {
     const tr = e.target.closest("[data-slot2]"); if (tr) { S.sel = +tr.dataset.slot2; render(false); $("wheel").scrollIntoView({block: "nearest", behavior: "smooth"}); return; }
     if (e.target.id === "pk" || e.target.id === "pkx") return closePicker();
     const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.pm) { $("q").value = b.dataset.pm; setMon(b.dataset.pm); pushRecent(b.dataset.pm); drawQuick(); closePicker(); }
+    if (b.dataset.pm) { $("q").value = b.dataset.pm; setMon(b.dataset.pm); track("ตั้งเป้ารูน/" + b.dataset.pm, b.dataset.pm); pushRecent(b.dataset.pm); drawQuick(); closePicker(); }
     else if (b.dataset.pf) { const [k, v] = b.dataset.pf.split(":"); if (k === "w2") PF.w2 = !PF.w2; else PF[k] = PF[k] === v && k !== "el" ? "" : v; drawPicker(); }
     else if (b.dataset.fx) { const c = b.dataset.fx; PF.fx = PF.fx.includes(c) ? PF.fx.filter((x) => x !== c) : [...PF.fx, c]; drawPicker(); }
     else if (b.id === "pkfx") { FXOPEN = !FXOPEN; drawPicker(); }
     else if (b.id === "pkclr") { Object.assign(PF, {el: "", s: "", a: "", w2: false, sort: "fam", fx: []}); $("pkq").value = ""; drawPicker(); $("pkg").scrollTop = 0; }
-    else if (b.dataset.q) { $("q").value = b.dataset.q; setMon(b.dataset.q); }
+    else if (b.dataset.q) { $("q").value = b.dataset.q; setMon(b.dataset.q); track("ตั้งเป้ารูน/" + b.dataset.q, b.dataset.q); }
     else if (b.dataset.set) { const k = b.dataset.set, n = SETS.find((x) => x[0] === k)[1], c = S.sets.filter((x) => x === k).length; if (pieces() + n <= 6 && (c === 0 || n === 2)) S.sets.push(k); else S.sets = S.sets.filter((x) => x !== k); render(); }
     else if (b.dataset.m) { const [s, m] = b.dataset.m.split(":"); S.mains[s] = m; render(); }
     else if (b.dataset.d) { const k = b.dataset.d, cur = S.t[k] ?? (LAST ? LAST.fx[k] : 0); S.t[k] = Math.max(0, Math.round((cur + STEP[k] * +b.dataset.v) / STEP[k]) * STEP[k]); render(); }
