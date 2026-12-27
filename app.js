@@ -417,6 +417,8 @@
     }
     for (const x of mu.matchups) if (!x.season && x.date) x.season = seasonOf(x.date);
     SEASONS = [...new Set(mu.matchups.map((x) => x.season).filter(Boolean))].sort((a, b) => seasonKey(b) - seasonKey(a));
+    // ให้หน้าสถิติส่วนตัว (stats.html) อ่านรายการเด็คที่ยังไม่มีทีมแก้ได้ โดยเปิดหน้านี้ใน iframe ที่ซ่อนไว้
+    window.__SIEGE = { TEAMS, MON };
   }
 
   // รายละเอียดรูนแยกไฟล์ (data/rs.json) โหลดตอนกดดูรูนครั้งแรก เว็บจะเปิดเร็วขึ้น
@@ -764,10 +766,7 @@
     // เด็คที่มีทีมแก้มากสุด
     const most = [...defs].sort((a, b) => b.mus.length - a.mus.length || (a.rank ?? 1e9) - (b.rank ?? 1e9)).slice(0, 5);
     const decks = most.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k, i) => monHTML(k, "", i === 0 && t.lead ? LEAD : "")).join("")}</span><span class="tag">${t.mus.length} ทีมแก้</span></a>`).join("");
-    // เด็คที่เจอบ่อยแต่ยังไม่มีทีมแก้ (ให้สมาชิกช่วยกันหา)
-    const need = TEAMS.def.filter((t) => !t.mus.length && t.base === state.base && (t.seen || t.hit || t.swlens))
-      .sort((a, b) => (b.seen || 0) - (a.seen || 0) || (a.rank ?? 1e9) - (b.rank ?? 1e9)).slice(0, 8);
-    const needHTML = need.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k, i) => monHTML(k, "", i === 0 && t.lead ? LEAD : "")).join("")}</span><span class="tag">${t.hit ? `ตี ${t.hit} ครั้ง ยังไม่แตก` : t.seen ? `เจอ ${t.seen} ครั้ง` : "ยอดนิยม"}</span></a>`).join("");
+    // เด็คที่ยังไม่มีทีมแก้ ย้ายไปอยู่ในสถิติส่วนตัว (stats.html) แล้ว
     // ข้อมูลตามปี
     const yrs = {};
     MUS.forEach((x) => { const y = x.date ? String(Number(x.date.slice(0, 4)) + 543) : "ไม่ระบุ"; yrs[y] = (yrs[y] || 0) + 1; });
@@ -789,7 +788,6 @@
       <div class="st-grid">${box(MUS.length, "คู่ทีมตีชนะ")}${box(defs.length, "เด็คตั้งรับที่มีทีมแก้")}${WGB ? box(build.nRows || 0, "ไฟต์ที่บันทึกไว้") : box(`${rankedDef}/${totalRankedDef}`, "เด็คอันดับ SWLens ที่มีทีมแก้")}${box(latest ? thDate(latest) : "-", "ข้อมูลล่าสุดตีเมื่อ")}</div>
       <h2 class="sec">มอนที่ใช้ตีบ่อยที่สุด</h2><div class="st-list">${bars}</div>
       <h2 class="sec">เด็คตั้งรับที่มีทีมแก้มากที่สุด</h2><div class="st-list">${decks}</div>
-      ${needHTML ? `<h2 class="sec">🙏 เด็คที่ยังไม่มีทีมแก้${WGB ? "" : ` (บ้าน ${state.base}★)`} ใครเคยตีชนะช่วยส่งหน่อย</h2><div class="st-list">${needHTML}</div>` : ""}
       ${WGB ? "" : `<h2 class="sec">มอนในเว็บแยกตามดาวโดยกำเนิด</h2>
       <div class="st-grid">${[5, 4, 3, 2, 1].map((n) => { const c = Object.values(MON).filter((v) => v.s === n).length; return c ? `<div class="st-box"><b>${c}</b><span>${n}★ โดยกำเนิด</span></div>` : ""; }).join("")}</div>
       <p class="hint">บ้าน 4★ = ฐานที่เกมกำหนดให้วางได้เฉพาะมอนไม่เกิน 4 ดาว (ข้อมูลจาก SWEX ใช้ประเภทฐานจริงจากเกม)</p>

@@ -67,8 +67,44 @@
       <h3>📅 เข้าแต่ละวัน</h3><div class="card">${days.map(([d, g]) => line(`${d.slice(8, 10)}/${d.slice(5, 7)}`, g, false)).join("")}</div>` : `<div class="card"><p class="hint">ยังไม่มีคนเข้าในช่วงนี้</p></div>`}`;
   }
 
+  // 🙏 เด็คที่ยังไม่มีทีมแก้ (ย้ายมาจากเว็บหลัก ให้เห็นเฉพาะเจ้าของเว็บ)
+  // เปิดหน้าเว็บหลักใน iframe ที่ซ่อนไว้ แล้วอ่านรายการเด็คที่คำนวณแล้ว (ใช้สูตรเดียวกับเว็บหลัก ไม่ต้องเขียนซ้ำ)
+  const NOCTR = "ไม่มีทีมแก้";
+  function loadSiege() {
+    if (S.siege || S.siegeLoading) return;
+    S.siegeLoading = true;
+    const f = document.createElement("iframe");
+    f.src = "index.html?embed=1"; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
+    f.style.cssText = "position:absolute;width:1px;height:1px;left:-9999px;border:0;visibility:hidden";
+    document.body.appendChild(f);
+    let tries = 0;
+    const poll = setInterval(() => {
+      let g = null; try { g = f.contentWindow && f.contentWindow.__SIEGE; } catch (e) {}
+      if ((g && g.TEAMS && g.TEAMS.def.length) || ++tries > 60) {
+        clearInterval(poll);
+        if (g) S.siege = g; else S.siegeErr = true;
+        S.siegeLoading = false; f.remove(); if (S.data) draw();
+      }
+    }, 250);
+  }
+  function needBox(d) {
+    if (!S.siege) return `<h2>🙏 เด็คที่ยังไม่มีทีมแก้</h2><div class="card"><p class="hint">${S.siegeErr ? "โหลดข้อมูลเด็คไม่สำเร็จ ลองกดโหลดใหม่" : "กำลังโหลดรายการเด็ค…"}</p></div>`;
+    const { TEAMS, MON } = S.siege, opened = {};
+    (d.top || []).forEach((x) => { if (catOf(x.k) === NOCTR) opened[String(x.k).slice(NOCTR.length + 1)] = x.n; });
+    const totalOpen = ((d.total || []).find((c) => c.cat === NOCTR) || {}).n || 0;
+    const icon = (k) => { const v = MON[k] || {}; return `<img src="${esc(v.img || "")}" alt="${esc(v.n || k)}" title="${esc(v.n || k)}" loading="lazy">`; };
+    const list = (base) => TEAMS.def.filter((t) => !t.mus.length && t.base === base && (t.seen || t.hit || t.swlens))
+      .sort((a, b) => (b.seen || 0) - (a.seen || 0) || (opened[b.id] || 0) - (opened[a.id] || 0) || (a.rank ?? 1e9) - (b.rank ?? 1e9)).slice(0, 10)
+      .map((t) => `<div class="nd"><span class="ndm">${t.m.map(icon).join("")}</span><span class="ndt">${t.hit ? `ตี ${t.hit} ครั้ง ยังไม่แตก` : t.seen ? `เจอ ${t.seen} ครั้ง` : "ยอดนิยม SWLens"}${opened[t.id] ? `<small>👆 คนกดเปิด ${num(opened[t.id])} ครั้ง</small>` : ""}</span></div>`).join("");
+    const b5 = list("5"), b4 = list("4");
+    return `<h2>🙏 เด็คที่ยังไม่มีทีมแก้ <small class="hint">(เห็นเฉพาะหน้านี้)</small></h2>
+      <p class="hint">เรียงจากที่ศัตรูวางบ่อย · คนกดเปิดเด็คที่ไม่มีทีมแก้รวม ${num(totalOpen)} ครั้งในช่วงนี้</p>
+      ${b5 ? `<h3>บ้าน 5★</h3><div class="card">${b5}</div>` : ""}${b4 ? `<h3>บ้าน 4★</h3><div class="card">${b4}</div>` : ""}`;
+  }
+
   function draw() {
-    const d = S.data, tot = d.total || [];
+    loadSiege();
+    const d0 = S.data, tot = (d0.total || []).filter((c) => c.cat !== NOCTR), d = { ...d0, top: (d0.top || []).filter((x) => catOf(x.k) !== NOCTR) };
     const all = tot.reduce((a, c) => a + c.n, 0), items = tot.reduce((a, c) => a + c.items, 0);
     const mx = Math.max(...tot.map((c) => c.n), 1);
     const top = (d.top || []).filter((x) => !S.cat || catOf(x.k) === S.cat);
@@ -80,6 +116,7 @@
       <h2>🗂️ แยกตามหมวด</h2>
       <div class="card">${tot.length ? tot.map((c) => `<div class="cat"><b>${ico(c.cat)} ${esc(c.cat)}</b><span class="n">${num(c.n)}</span><div class="bar"><i style="width:${Math.max(2, (100 * c.n) / mx).toFixed(1)}%"></i></div><small>${num(c.items)} รายการ</small></div>`).join("") : `<p class="hint">ยังไม่มีคนใช้งานในช่วงนี้</p>`}</div>
       ${vipBox(d.vip)}
+      ${needBox(d0)}
       ${dayChart(d.byDay)}
       <h2>🏆 ใช้มากสุด</h2>
       ${tot.length > 1 ? `<div class="chips"><button data-cat="" aria-pressed="${!S.cat}">ทุกหมวด</button>${tot.map((c) => `<button data-cat="${esc(c.cat)}" aria-pressed="${S.cat === c.cat}">${ico(c.cat)} ${esc(c.cat)}</button>`).join("")}</div>` : ""}
