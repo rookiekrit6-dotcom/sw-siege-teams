@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตั้งเป้ารูน</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Thai",system-ui,sans-serif;color:#f3ead6;background:#120c08;line-height:1.45;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(110% 55% at 50% -8%,#7a5320aa,transparent 62%),linear-gradient(180deg,#24180f,#120c08 75%)}
+h1{font-size:1.3rem;margin:2px 0 10px;display:flex;align-items:center;gap:8px}
+h1 small{font-size:.75rem;color:#c9b894;font-weight:400}
+.step{background:linear-gradient(160deg,#33261bf2,#241a12f2);border:1px solid #6b5238;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 6px 18px #0007}
+.step>h2{font-size:1rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.step>h2 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#e0b04a;color:#2a1a08;display:grid;place-items:center;font-size:.85rem;font-weight:800;flex:none}
+.step>h2 small{margin-left:auto;font-weight:400;font-size:.75rem;color:#c9b894}
+input,select{font:inherit;background:#1a120c;color:#f3ead6;border:1px solid #6b5238;border-radius:12px;padding:8px 10px;min-height:42px;width:100%}
+button{font:inherit;cursor:pointer;color:inherit}
+header.top{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto;padding:12px 12px 0}header.top h1{flex:1;min-width:0}
+main{max-width:760px;margin:0 auto;padding:0 12px 40px}
+.tabsw{display:flex;gap:6px;max-width:760px;margin:0 auto;padding:0 12px}.tabsw a{flex:1;text-align:center;padding:9px;border-radius:12px;border:1px solid #6b5238;color:#f3ead6;text-decoration:none;font-weight:700;background:#1a120c}.tabsw a.on{background:#e0b04a;color:#2a1a08;border-color:#e0b04a}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{background:#1a120c;border:1px solid #5b4632;border-radius:99px;padding:6px 12px;font-size:.85rem;min-height:36px}
+.chips button[aria-pressed="true"]{background:#e0b04a;color:#2a1a08;border-color:#e0b04a;font-weight:800}
+.lab{font-size:.75rem;color:#c9b894;margin:10px 0 5px}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.slots button{aspect-ratio:1;border-radius:12px;border:1px solid #5b4632;background:#1a120c;font-weight:800;font-size:1.05rem;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.slots button[aria-pressed="true"]{background:#e0b04a;color:#2a1a08}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sub{display:grid;grid-template-columns:1.3fr .9fr .9fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.sub label{display:flex;align-items:center;gap:4px;font-size:.72rem;color:#c9b894;white-space:nowrap}.sub label input{width:18px;height:18px;min-height:0;accent-color:#e0b04a}
+.sub input,.sub select{min-height:40px;padding:6px 8px}
+.subh{display:grid;grid-template-columns:1.3fr .9fr .9fr auto;gap:6px;font-size:.66rem;color:#a8977a;margin-bottom:3px}
+.res{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center}
+.ring{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;position:relative}
+.ring::after{content:"";position:absolute;inset:12px;border-radius:50%;background:#1d150e}
+.ring div{position:relative;z-index:1;text-align:center}.ring b{font-size:1.9rem;display:block;line-height:1}.ring small{font-size:.7rem;color:#c9b894}
+.verdict{font-size:1.25rem;font-weight:800;margin:0}.vd-good{color:#7fe0a0}.vd-ok{color:#ffd26a}.vd-up{color:#9fd8cf}.vd-sell{color:#ff8f7a}
+.why{font-size:.82rem;color:#d8c49a;margin:4px 0 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #3a2c1e;font-size:.88rem}.kv span{color:#c9b894}.kv b{text-align:right}
+.tip{background:#1a120c;border:1px solid #4a3826;border-radius:12px;padding:8px 10px;margin-top:6px;font-size:.86rem;display:flex;justify-content:space-between;gap:8px;align-items:center}.tip b{color:#ffd26a;white-space:nowrap}
+.tip small{color:#a8977a;display:block;font-size:.7rem}
+.warn{color:#ff8f7a;font-size:.78rem;margin:4px 0 0}
+.note{font-size:.7rem;color:#9c8a6a;margin:8px 0 0;line-height:1.45}
+.bar{height:10px;border-radius:9px;background:#2a1f15;overflow:hidden;position:relative;margin-top:6px}.bar i{position:absolute;left:0;top:0;bottom:0;background:#e0b04a;border-radius:9px}.bar em{position:absolute;left:0;top:0;bottom:0;background:#e0b04a55;border-radius:9px}
+@media (max-width:420px){.res{grid-template-columns:110px 1fr}.ring{width:110px;height:110px}.ring b{font-size:1.6rem}}
+</style></head><body>
+<header class="top"><h1><a href="./" style="color:inherit;text-decoration:none">←</a> 🔍 เช็กรูน <small>กรอกรูน 1 เม็ด ไม่ต้องใช้ไฟล์ SWEX</small></h1></header>
+<nav class="tabsw"><a href="rune.html">🎯 ตั้งเป้ารูน</a><a class="on" href="check.html">🔍 เช็กรูนเม็ดเดียว</a></nav>
+<main>
+<section class="step"><h2><i>1</i>รูนเม็ดนี้</h2>
+  <div class="row2"><div><div class="lab">ชนิด</div><div class="chips" id="kind"></div></div><div><div class="lab">อัปแล้ว</div><select id="lvl"></select></div></div>
+  <div class="lab">ช่อง</div><div class="slots" id="slots"></div>
+  <div class="row2"><div><div class="lab">ค่าหลัก</div><select id="main"></select></div><div><div class="lab">ค่าแฝงหัวรูน (ถ้ามี)</div><div class="row2" style="gap:6px"><select id="innk"></select><input id="innv" type="number" inputmode="numeric" placeholder="ค่า"></div></div></div>
+</section>
+<section class="step"><h2><i>2</i>ค่ารอง <small>ใส่ค่าที่เห็นในเกม</small></h2>
+  <div class="subh"><span>ค่ารอง</span><span>ค่า (ไม่รวมหินเสริม)</span><span>หินเสริม +</span><span>หินแปลง</span></div>
+  <div id="subs"></div><div id="warn"></div>
+</section>
+<section class="step" id="out"></section>
+<p class="note">ประสิทธิภาพใช้สูตรเดียวกับ SWEX / SWOP: (ค่าหลักตามดาว + ค่ารองแต่ละตัว ÷ ค่าสูงสุดที่ค่านั้นอัปได้ 5 ครั้ง + ค่าแฝง) ÷ 2.8 · 100% = รูน 6★ ที่ทุกครั้งสุ่มได้ค่าสูงสุด · เกณฑ์ เก็บ/อัปต่อ/ขาย เป็นคำแนะนำของเว็บนี้ ไม่ใช่กฎของเกม · ช่วงหินเสริม/หินแปลงเช็กกับในเกมแล้ว ยกเว้นที่มี ~ · ค่าตายตัว (HP+/ATK+/DEF+) สูตรนับเต็ม แต่คำแนะนำหินจะเลือกเปลี่ยนค่าตายตัวก่อนและไม่แนะนำให้แปลงเป็นค่าตายตัว</p>
+</main>
+<script>
+const $ = (i) => document.getElementById(i);
+// ค่ารอง: [ชื่อ, ค่าสูงสุดต่อครั้ง (6★), ค่าต่ำสุดตอนเริ่ม (6★), ค่าสูงสุดตอนเริ่มรูนโบราณ]
+const ST = {SPD:["SPD",6,4,7],"HP%":["HP%",8,5,10],"ATK%":["ATK%",8,5,10],"DEF%":["DEF%",8,5,10],CR:["CRI Rate",6,4,7],CD:["CRI Dmg",7,4,9],RES:["ต้านทาน",8,4,10],ACC:["แม่นยำ",8,4,10],HP:["HP+",375,135,435],ATK:["ATK+",20,10,24],DEF:["DEF+",20,10,24]};
+const PCT = {"HP%":1,"ATK%":1,"DEF%":1,CR:1,CD:1,RES:1,ACC:1};
+const MAINS = {1:["ATK"],3:["DEF"],5:["HP"],2:["SPD","HP%","ATK%","DEF%","HP","ATK","DEF"],4:["CR","CD","HP%","ATK%","DEF%","HP","ATK","DEF"],6:["RES","ACC","HP%","ATK%","DEF%","HP","ATK","DEF"]};
+const NOSUB = {1:["DEF","DEF%"],3:["ATK","ATK%"]};
+// หินเสริม [ฮีโร่, ตำนาน] · โบราณ [ฮีโร่โบราณ, ตำนานโบราณ] (null = ยังไม่รู้ ใช้ของปกติแทน)
+const GRIND = {n:{"HP%":[[4,7],[5,10]],"ATK%":[[4,7],[5,10]],"DEF%":[[4,7],[5,10]],SPD:[[3,4],[4,5]],HP:[[230,450],[430,550]],ATK:[[12,22],[18,30]],DEF:[[12,22],[18,30]]},
+  a:{"HP%":[[4,9],[5,12]],"ATK%":[[4,9],[5,12]],"DEF%":[[4,9],[5,12]],SPD:[[3,5],[4,6]],HP:[[230,510],[430,610]],ATK:[null,[18,34]],DEF:[null,[18,34]]}};
+const GEM = {n:{"HP%":[[7,11],[9,13]],"ATK%":[[7,11],[9,13]],"DEF%":[[7,11],[9,13]],SPD:[[5,8],[7,10]],CR:[[4,7],[6,9]],CD:[[5,8],[7,10]],RES:[[6,9],[8,11]],ACC:[[6,9],[8,11]],HP:[[290,420],[400,580]],ATK:[[20,30],[28,40]],DEF:[[20,30],[28,40]]},
+  a:{"HP%":[[7,13],[9,15]],"ATK%":[[7,13],[9,15]],"DEF%":[[7,13],[9,15]],SPD:[[5,9],[7,11]],CR:[null,[6,10]],CD:[null,[7,12]],RES:[null,[8,13]],ACC:[null,[8,13]],HP:[null,null],ATK:[null,[28,44]],DEF:[null,[28,44]]}};
+const GUESS = {"a:SPD:1":1,"a:CD:1":1}; // ค่าที่อนุมานจากรูปแบบ ยังไม่ได้เห็นในเกม
+const S = {anc: false, slot: 2, lvl: 15, main: "SPD", inn: {k: "", v: ""}, subs: [{k:"",v:"",g:"",gem:false},{k:"",v:"",g:"",gem:false},{k:"",v:"",g:"",gem:false},{k:"",v:"",g:"",gem:false}]};
+const FLAT = {HP:1,ATK:1,DEF:1}; // ค่าตายตัว: สูตรนับเต็ม แต่ในทางใช้จริงด้อยกว่า → คำแนะนำนับครึ่งเดียว และไม่แนะนำหินแปลงไปเป็นค่าตายตัว
+const nm = (k) => ST[k][0], un = (k) => (PCT[k] ? "%" : ""), den = (k) => ST[k][1] * 5;
+const fmtv = (k, v) => (+v).toLocaleString() + un(k);
+function eff(sub, inn) { let r = 1; for (const x of sub) if (x.k && x.v !== "") r += (+x.v + (+x.g || 0)) / den(x.k); if (inn.k && inn.v !== "") r += +inn.v / den(inn.k); return (r / 2.8) * 100; }
+const upsLeft = () => Math.max(0, Math.ceil((12 - S.lvl) / 3));
+function rng(tab, k, q) { const t = (S.anc ? tab.a : tab.n)[k]; let r = t && t[q]; let g = false; if (!r) { r = tab.n[k] && tab.n[k][q]; g = !!r; } return r ? {r, g: g || !!GUESS[(S.anc ? "a:" : "n:") + k + ":" + q]} : null; }
+function ui() {
+  $("kind").innerHTML = [[false,"ปกติ"],[true,"โบราณ"]].map(([v,t]) => `<button data-anc="${v}" aria-pressed="${S.anc === v}">${t}</button>`).join("");
+  $("lvl").innerHTML = Array.from({length: 16}, (_, i) => `<option value="${i}"${i === S.lvl ? " selected" : ""}>+${i}</option>`).join("");
+  $("slots").innerHTML = [1,2,3,4,5,6].map((s) => `<button data-slot="${s}" aria-pressed="${S.slot === s}">${s}</button>`).join("");
+  $("main").innerHTML = MAINS[S.slot].map((k) => `<option value="${k}"${k === S.main ? " selected" : ""}>${nm(k)}</option>`).join("");
+  const allowed = Object.keys(ST).filter((k) => k !== S.main && !(NOSUB[S.slot] || []).includes(k));
+  $("innk").innerHTML = `<option value="">ไม่มี</option>` + allowed.map((k) => `<option value="${k}"${k === S.inn.k ? " selected" : ""}>${nm(k)}</option>`).join("");
+  $("innv").value = S.inn.v;
+  $("subs").innerHTML = S.subs.map((x, i) => { const used = S.subs.filter((y, j) => j !== i && y.k).map((y) => y.k).concat(S.inn.k ? [S.inn.k] : []);
+    const gOK = x.k && GRIND.n[x.k];
+    return `<div class="sub"><select data-sk="${i}"><option value="">—</option>${allowed.filter((k) => !used.includes(k)).map((k) => `<option value="${k}"${k === x.k ? " selected" : ""}>${nm(k)}</option>`).join("")}</select>
+      <input data-sv="${i}" type="number" inputmode="numeric" placeholder="ค่า" value="${x.v}">
+      <input data-sg="${i}" type="number" inputmode="numeric" placeholder="${gOK ? "0" : "–"}" value="${x.g}"${gOK ? "" : " disabled"}>
+      <label><input type="checkbox" data-sm="${i}"${x.gem ? " checked" : ""}${S.subs.some((y, j) => j !== i && y.gem) ? " disabled" : ""}>แปลง</label></div>`; }).join("");
+}
+function check() {
+  const W = []; const subs = S.subs.filter((x) => x.k && x.v !== "");
+  for (const x of subs) { const n = Math.ceil(+x.v / ST[x.k][1]) - 1, maxPossible = (S.anc ? ST[x.k][3] : ST[x.k][1]) + ST[x.k][1] * (Math.floor(S.lvl / 3) > 4 ? 4 : Math.floor(S.lvl / 3));
+    if (!x.gem && +x.v > maxPossible) W.push(`${nm(x.k)} ${fmtv(x.k, x.v)} สูงเกินที่รูน +${S.lvl} จะมีได้ (สูงสุด ${fmtv(x.k, maxPossible)}) ตรวจตัวเลขอีกที`);
+    if (x.g && GRIND.n[x.k]) { const gr = rng(GRIND, x.k, 1); if (gr && +x.g > gr.r[1]) W.push(`หินเสริม ${nm(x.k)} +${x.g} สูงเกินหินตำนาน (สูงสุด ${gr.r[1]})`); } }
+  $("warn").innerHTML = W.map((w) => `<p class="warn">⚠️ ${w}</p>`).join("");
+  return subs;
+}
+function out() {
+  const subs = check();
+  if (!subs.length) { $("out").innerHTML = `<h2><i>3</i>ผลประเมิน</h2><p class="why">ใส่ค่ารองอย่างน้อย 1 ค่าก่อน</p>`; return; }
+  const cur = eff(subs, S.inn), up = upsLeft(), mx = cur + (up * 0.2 / 2.8) * 100;
+  const flatMain = [2,4,6].includes(S.slot) && ["HP","ATK","DEF"].includes(S.main);
+  const spd = subs.find((x) => x.k === "SPD"), spdv = spd ? +spd.v + (+spd.g || 0) : 0;
+  let vd, cls, why;
+  if (flatMain && spdv < 15) { vd = "💰 ขาย"; cls = "vd-sell"; why = `ค่าหลักช่อง ${S.slot} เป็นค่าตายตัว (${nm(S.main)}) ใช้ยาก ยกเว้นมี SPD สูง`; }
+  else if (cur >= 80) { vd = "⭐ ดีมาก เก็บไว้"; cls = "vd-good"; why = "ค่ารองสุ่มได้ดีมาก ใช้กับตัวหลักได้"; }
+  else if (cur >= 65 && S.lvl >= 12) { vd = "✅ เก็บไว้ ใช้ได้"; cls = "vd-ok"; why = "ค่าดีพอใช้ ลองใส่หินเสริม/หินแปลงเพิ่ม"; }
+  else if (up > 0 && mx >= 70) { vd = `⬆️ อัปต่อ (อีก ${up} ครั้ง)`; cls = "vd-up"; why = `ถ้าอัปเข้าค่าที่ดี ไปได้ถึง ${mx.toFixed(0)}%`; }
+  else if (spdv >= 18) { vd = "✅ เก็บไว้ (SPD สูง)"; cls = "vd-ok"; why = `SPD ${spdv} ยังมีค่า แม้ค่าอื่นไม่ดี`; }
+  else { vd = "💰 ขายได้"; cls = "vd-sell"; why = up > 0 ? `อัปให้สุดก็ได้ไม่เกิน ${mx.toFixed(0)}%` : "ค่ารองไม่ค่อยดี"; }
+  const col = cur >= 80 ? "#7fe0a0" : cur >= 65 ? "#e0b04a" : cur >= 50 ? "#d38a3a" : "#c0503a";
+  // คำแนะนำหินเสริม
+  const tips = [];
+  for (const x of subs) { if (!GRIND.n[x.k] || FLAT[x.k]) continue; const g = rng(GRIND, x.k, 1); if (!g) continue; const now = +x.g || 0;
+    if (now >= g.r[1]) continue; const gain = ((g.r[1] - now) / den(x.k) / 2.8) * 100;
+    tips.push({gain, h: `<div class="tip"><div>หินเสริม${S.anc ? "ตำนานโบราณ" : "ตำนาน"} ${nm(x.k)}${g.g ? " ~" : ""}<small>ตอนนี้ ${fmtv(x.k, +x.v + now)} → ได้ ${fmtv(x.k, +x.v + g.r[0])}–${fmtv(x.k, +x.v + g.r[1])}</small></div><b>+${gain.toFixed(1)}%</b></div>`}); }
+  // คำแนะนำหินแปลง: เปลี่ยนค่าที่แย่สุด
+  const gemTips = [];
+  if (!subs.some((x) => x.gem)) {
+    const worst = subs.map((x) => ({x, r: (+x.v + (+x.g || 0)) / den(x.k), w: (+x.v + (+x.g || 0)) / den(x.k) * (FLAT[x.k] ? 0.5 : 1)})).sort((a, b) => a.w - b.w)[0];
+    const used = subs.map((x) => x.k).concat(S.inn.k ? [S.inn.k] : []);
+    for (const k of Object.keys(ST)) { if (FLAT[k] || k === S.main || used.includes(k) && k !== worst.x.k || (NOSUB[S.slot] || []).includes(k)) continue;
+      const g = rng(GEM, k, 1); if (!g) continue; const newR = (g.r[1] + (GRIND.n[k] ? (rng(GRIND, k, 1) || {r: [0, 0]}).r[1] : 0)) / den(k);
+      const gain = ((newR - worst.r) / 2.8) * 100; if (gain > 0.5) gemTips.push({gain, k, g, h: `<div class="tip"><div>หินแปลง ${nm(worst.x.k)} → ${nm(k)} ${g.r[0]}–${g.r[1]}${un(k)}${g.g ? " ~" : ""}${GRIND.n[k] ? " + หินเสริม" : ""}<small>เปลี่ยนค่าที่แย่สุด (${nm(worst.x.k)} ${fmtv(worst.x.k, +worst.x.v)})</small></div><b>+${gain.toFixed(1)}%</b></div>`}); }
+    gemTips.sort((a, b) => b.gain - a.gain);
+  }
+  tips.sort((a, b) => b.gain - a.gain);
+  const rolls = subs.map((x) => `${nm(x.k)} ${fmtv(x.k, +x.v)}${x.gem ? " (หินแปลง)" : ` <small>≈ อัปเข้า ${Math.max(0, Math.ceil(+x.v / ST[x.k][1]) - 1)} ครั้ง</small>`}`).join("<br>");
+  $("out").innerHTML = `<h2><i>3</i>ผลประเมิน</h2>
+    <div class="res"><div class="ring" style="background:conic-gradient(${col} ${Math.min(100, cur) * 3.6}deg, #3a2c1e 0)"><div><b>${cur.toFixed(0)}%</b><small>ประสิทธิภาพ</small></div></div>
+    <div><p class="verdict ${cls}">${vd}</p><p class="why">${why}</p>
+    <div class="bar"><em style="width:${Math.min(100, mx)}%"></em><i style="width:${Math.min(100, cur)}%"></i></div><p class="note" style="margin-top:4px">ตอนนี้ ${cur.toFixed(1)}%${up ? ` · ถ้าอัปเข้าค่าสูงสุดทุกครั้ง ${mx.toFixed(1)}%` : " · อัปครบแล้ว"}</p></div></div>
+    <div class="kv"><span>ค่ารอง</span><b>${rolls}</b></div>
+    ${spdv ? `<div class="kv"><span>SPD รวมหินเสริม</span><b>${spdv}</b></div>` : ""}
+    ${tips.length ? `<div class="lab" style="margin-top:12px">🪨 หินเสริมที่คุ้มสุด</div>${tips.slice(0, 3).map((t) => t.h).join("")}` : ""}
+    ${gemTips.length ? `<div class="lab" style="margin-top:12px">💎 หินแปลงที่คุ้มสุด</div>${gemTips.slice(0, 3).map((t) => t.h).join("")}` : ""}`;
+}
+function render() { ui(); out(); }
+document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.anc) { S.anc = b.dataset.anc === "true"; render(); }
+  else if (b.dataset.slot) { S.slot = +b.dataset.slot; if (!MAINS[S.slot].includes(S.main)) S.main = MAINS[S.slot][0]; const bad = (k) => k === S.main || (NOSUB[S.slot] || []).includes(k);
+    S.subs.forEach((x) => { if (bad(x.k)) Object.assign(x, {k: "", v: "", g: "", gem: false}); }); if (bad(S.inn.k)) S.inn = {k: "", v: ""}; render(); } });
+document.addEventListener("change", (e) => { const t = e.target, d = t.dataset;
+  if (t.id === "lvl") S.lvl = +t.value; else if (t.id === "main") { S.main = t.value; S.subs.forEach((x) => { if (x.k === S.main) Object.assign(x, {k: "", v: "", g: "", gem: false}); }); if (S.inn.k === S.main) S.inn = {k: "", v: ""}; }
+  else if (t.id === "innk") S.inn.k = t.value; else if (d.sk) { const x = S.subs[d.sk]; x.k = t.value; x.g = ""; } else if (d.sm) S.subs[d.sm].gem = t.checked; else return;
+  render(); });
+document.addEventListener("input", (e) => { const t = e.target, d = t.dataset;
+  if (t.id === "innv") S.inn.v = t.value; else if (d.sv) S.subs[d.sv].v = t.value; else if (d.sg) S.subs[d.sg].g = t.value; else return; out(); });
+// ตัวอย่างเริ่มต้น
+Object.assign(S, {slot: 2, lvl: 12, main: "SPD", subs: [{k:"HP%",v:"13",g:"",gem:false},{k:"CR",v:"9",g:"",gem:false},{k:"ACC",v:"6",g:"",gem:false},{k:"ATK",v:"18",g:"",gem:false}]});
+render();
+// นับสถิติ (ไม่เก็บตัวตน)
+try { if (location.protocol === "https:") fetch("https://siege-count.rookiekrit6.workers.dev/hit?k=" + encodeURIComponent("หน้ารูน/เช็กรูน") + "&t=" + encodeURIComponent("เปิดหน้าเช็กรูน"), {mode: "no-cors", keepalive: true}).catch(() => {}); } catch (e) {}
+</script></body></html>

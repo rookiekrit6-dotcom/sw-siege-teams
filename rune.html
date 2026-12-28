@@ -172,8 +172,17 @@ main{max-width:1100px;margin:0 auto;padding:10px 12px 30px}
 .res small{display:block;font-size:.6rem;color:#a8977a;line-height:1.1}.res small em{font-style:normal;color:#9fd8cf}.rh small em{font-style:normal;color:#9fd8cf}
 .tmode{display:flex;gap:6px;align-items:center;margin-bottom:6px}.tmode b{font-size:.75rem;color:#c9b894;font-weight:400}
 .tmode button{background:#1a120c;border:1px solid #5b4632;border-radius:99px;padding:4px 12px;font-size:.8rem}.tmode button[aria-pressed="true"]{background:#e0b04a;color:#2a1a08;border-color:#e0b04a;font-weight:700}
+header.top{display:flex;align-items:center;gap:8px}header.top h1{flex:1;min-width:0}
+.shr{flex:none;background:linear-gradient(180deg,#f0c860,#d39a2c);color:#2a1a08;border:0;border-radius:99px;padding:7px 14px;font-weight:800;font-size:.85rem;box-shadow:0 2px 8px #0008}
+.inbox{margin:0 auto 10px;max-width:1180px;background:linear-gradient(135deg,#4a3418,#2a1d10);border:1px solid #e0b04a;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 0 0 3px #e0b04a22}
+.inbox img{width:48px;height:48px;border-radius:12px;flex:none}.inbox div{flex:1;min-width:0}.inbox b{display:block;font-size:.92rem}.inbox small{color:#d8c49a;font-size:.74rem;display:block;line-height:1.35}
+.inbox button{flex:none;border-radius:10px;padding:8px 12px;font-weight:800;font-size:.82rem;border:1px solid #e0b04a}.inbox .yes{background:#e0b04a;color:#2a1a08}.inbox .no{background:none;color:#ffd26a;margin-left:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#e0b04a;color:#2a1a08;font-weight:800;padding:10px 18px;border-radius:99px;z-index:60;box-shadow:0 6px 20px #000b}
+.tabsw{display:flex;gap:6px;max-width:1180px;margin:0 auto 10px}.tabsw a{flex:1;text-align:center;padding:9px;border-radius:12px;border:1px solid #6b5238;color:#f3ead6;text-decoration:none;font-weight:700;background:#1a120c}.tabsw a.on{background:#e0b04a;color:#2a1a08;border-color:#e0b04a}
 </style></head><body><main>
-<header class="top"><h1><a href="./" style="color:inherit;text-decoration:none">←</a> 🎯 ตั้งเป้ารูน <small>ไม่ต้องใช้ไฟล์ SWEX</small></h1></header>
+<header class="top"><h1><a href="./" style="color:inherit;text-decoration:none">←</a> 🎯 ตั้งเป้ารูน <small>ไม่ต้องใช้ไฟล์ SWEX</small></h1><button type="button" id="share" class="shr">📤 แชร์</button></header>
+<nav class="tabsw"><a class="on" href="rune.html">🎯 ตั้งเป้ารูน</a><a href="check.html">🔍 เช็กรูนเม็ดเดียว</a></nav>
+<div class="inbox" id="inbox" hidden></div><div class="toast" id="toast" hidden></div>
 <div class="lay">
 <aside class="left">
   <div class="pick"><img id="mimg" alt=""><div><input id="q" placeholder="แตะเพื่อเลือกมอน" readonly><small id="mbase"></small></div></div>
@@ -190,7 +199,7 @@ main{max-width:1100px;margin:0 auto;padding:10px 12px 30px}
   <div class="pane" data-pane="sets"><p class="hint" id="pc"></p><div class="sets" id="sets"></div></div>
   <div class="pane" data-pane="mains" hidden><div id="mains"></div></div>
   <div class="pane" data-pane="tg" hidden><div class="tg" id="tg"></div><div class="addt" id="addt"></div></div>
-  <div class="pane" data-pane="more" hidden><div class="rtype"><b>ค่าแฝงหัวรูน</b><div class="chips" id="inn"></div><p class="note">ค่าแฝง = ค่าที่ 5 ใต้ค่าหลัก (เช่น ATK +160 · CRI Rate +5%) มีบางเม็ดเท่านั้น · "นับ" = ให้เว็บใช้ค่าแฝงช่วยถึงเป้า (เม็ดละ 1 ค่า ไม่นับใน 4 ค่ารอง อัปไม่ได้) · ค่าเริ่มต้นไม่นับ เพราะหารูนที่มีค่าแฝงตรงใจยาก</p></div><div class="rtype"><b>ชนิดรูน</b><div class="chips" id="atype"></div><div class="chips" id="aslots"></div><p class="note">รูนโบราณ: ค่ารองเริ่มต้นสูงกว่า (เช่น SPD 5–7 แทน 4–6) และใช้หินเสริม/หินแปลงโบราณได้ (คิดให้อัตโนมัติ)</p></div><div class="grid2">
+  <div class="pane" data-pane="more" hidden><div class="rtype"><b>สกิลกิลด์</b><div class="chips" id="gs"></div><p class="note">สกิลซัมมอนเนอร์แท็บ "กิลด์" ตอนเลเวลเต็ม: ในเนื้อหากิลด์ (สงคราม/ยึดครอง) ATK, HP, DEF +20% ของค่าพื้นฐาน และ CRI Dmg +25% · หน้าสเตตัสมอนในเกมไม่ได้รวมค่านี้ ถ้าจะเทียบกับในเกม หรือกรอกใน "ตั้งค่ารูนขั้นสูง" ให้เลือกไม่นับ</p></div><div class="rtype"><b>ค่าแฝงหัวรูน</b><div class="chips" id="inn"></div><p class="note">ค่าแฝง = ค่าที่ 5 ใต้ค่าหลัก (เช่น ATK +160 · CRI Rate +5%) มีบางเม็ดเท่านั้น · "นับ" = ให้เว็บใช้ค่าแฝงช่วยถึงเป้า (เม็ดละ 1 ค่า ไม่นับใน 4 ค่ารอง อัปไม่ได้) · ค่าเริ่มต้นไม่นับ เพราะหารูนที่มีค่าแฝงตรงใจยาก</p></div><div class="rtype"><b>ชนิดรูน</b><div class="chips" id="atype"></div><div class="chips" id="aslots"></div><p class="note">รูนโบราณ: ค่ารองเริ่มต้นสูงกว่า (เช่น SPD 5–7 แทน 4–6) และใช้หินเสริม/หินแปลงโบราณได้ (คิดให้อัตโนมัติ)</p></div><div class="grid2">
 <label>อาร์ติแฟคธาตุ<select id="a1"><option value="">ไม่ใส่</option><option>HP</option><option>ATK</option><option>DEF</option></select></label>
 <label>อาร์ติแฟคสาย<select id="a2"><option value="">ไม่ใส่</option><option>HP</option><option>ATK</option><option>DEF</option></select></label>
 <label>รีลิค ค่าหลัก<select id="rl"><option value="">ไม่ใส่</option><option value="HP">HP%</option><option value="ATK">ATK%</option><option value="DEF">DEF%</option></select></label>
@@ -242,7 +251,7 @@ const LEAD = {"":"ไม่มี",spd:"SPD",hp:"HP",atk:"ATK",def:"DEF",cr:"CRI
 const RELIC_X = {spd:[300,250,200,150,125,100], atk:[2500,2000,1500,1000,750,500], def:[2500,2000,1500,1000,750,500], hp:[45000,36000,27000,18000,13500,9000]};
 const relicPct = (lv) => (lv >= 15 ? 20 : 3 + lv);
 const QUICK = ["ฟีโอน่า","ลามิเอลลา","เธโอมาร์ส","แดฟนิส","มิฮยาง","เร็กซ์","คาร์ไบน์","ไฮอาเนส","ลูเชน","เวโรมอส","บยองชอล","ราเมลและจูดิอาห์"];
-const S = {sets: [], mains: {2:"auto",4:"auto",6:"auto"}, t: {}, mx: {}, sel: 1, anc: "none", ancSlots: [], exb: true, inn: false, tm: "plus"};
+const S = {sets: [], mains: {2:"auto",4:"auto",6:"auto"}, t: {}, mx: {}, sel: 1, anc: "none", ancSlots: [], exb: true, inn: false, tm: "plus", gs: false};
 const FLATK = {hp:1,atk:1,def:1,spd:1};
 const asIn = (k, v) => (S.tm === "plus" && FLATK[k] && M ? v - base()[k] : v); // ค่าที่โชว์ในช่องกรอก
 const fromIn = (k, v) => (S.tm === "plus" && FLATK[k] && M ? v + base()[k] : v); // แปลงกลับเป็นค่ารวม
@@ -252,7 +261,7 @@ const ANC_INIT = {hpP:[6,10],atkP:[6,10],defP:[6,10],res:[6,10],acc:[6,10],spd:[
 const isAnc = (s) => S.anc === "all" || (S.anc === "mix" && S.ancSlots.includes(s));
 let MONS = [], M = null, LAST = null, READY = false;
 const KEY = "runecalc.v1", XIDS = ["a1","a2","rl","rlv","ru","rus","gr","gm","tt","ld","ldv"];
-function save() { if (!READY || !M) return; try { localStorage.setItem(KEY, JSON.stringify({m: M.n, sets: S.sets, mains: S.mains, t: S.t, mx: S.mx, exb: S.exb, inn: S.inn, tm: S.tm, anc: S.anc, ancSlots: S.ancSlots, x: Object.fromEntries(XIDS.map((id) => [id, val(id)]))})); } catch (e) {} }
+function save() { if (!READY || !M) return; try { localStorage.setItem(KEY, JSON.stringify({m: M.n, sets: S.sets, mains: S.mains, t: S.t, mx: S.mx, exb: S.exb, inn: S.inn, tm: S.tm, gs: S.gs, anc: S.anc, ancSlots: S.ancSlots, x: Object.fromEntries(XIDS.map((id) => [id, val(id)]))})); } catch (e) {} }
 const $ = (id) => document.getElementById(id);
 const val = (id) => $(id).value;
 const base = () => { const [hp,atk,def,spd,cr,cd,res,acc] = M.b; return {hp,atk,def,spd,cr,cd,res,acc}; };
@@ -265,6 +274,7 @@ function fixedStats(mains) {
   for (const mm of mains) { const [k,v] = MAIN[mm]; if (k.endsWith("P")) pct[k.slice(0,-1)] += v; else if (k.endsWith("F")) add[k.slice(0,-1)] += v; else add[k] += v; }
   for (const a of ["a1","a2"]) { const v = val(a); if (v) add[v.toLowerCase()] += v === "HP" ? 1500 : 100; }
   if (val("rl")) pct[val("rl").toLowerCase()] += relicPct(+val("rlv"));
+  if (S.gs) { pct.hp += 20; pct.atk += 20; pct.def += 20; add.cd += 25; } // สกิลซัมมอนเนอร์ กิลด์ (MAX): เนื้อหากิลด์ ATK/HP/DEF +20% CRI Dmg +25%
   const ld = val("ld"), ldv = +val("ldv") || 0;
   if (ld) { if (["hp","atk","def","spd"].includes(ld)) pct[ld] += ldv; else add[ld] += ldv; }
   const out = {};
@@ -386,6 +396,7 @@ function render(full = true) {
   setTimeout(save, 0);
   renderSets();
   $("atype").innerHTML = [["none","ปกติทั้งหมด"],["all","โบราณทั้งหมด"],["mix","ผสม"]].map(([v,t]) => `<button data-anc="${v}" aria-pressed="${S.anc === v}">${t}</button>`).join("");
+  $("gs").innerHTML = [[false, "ไม่นับ"], [true, "นับ (MAX)"]].map(([v, t]) => `<button data-gs="${v}" aria-pressed="${S.gs === v}">${t}</button>`).join("");
   $("inn").innerHTML = [[false, "ไม่นับ"], [true, "นับ"]].map(([v, t]) => `<button data-inn="${v}" aria-pressed="${S.inn === v}">${t}</button>`).join("");
   $("aslots").innerHTML = S.anc === "mix" ? `<span class="note" style="margin:0 4px 0 0">เลือกช่องที่เป็นโบราณ:</span>` + [1,2,3,4,5,6].map((n) => `<button data-as="${n}" aria-pressed="${S.ancSlots.includes(n)}">ช่อง ${n}</button>`).join("") : "";
   const R = best(S.t); LAST = R;
@@ -458,6 +469,29 @@ const COUNT_URL = "https://siege-count.rookiekrit6.workers.dev/hit", counted = n
 function track(k, t) { try { if (counted.has(k) || location.protocol !== "https:") return; counted.add(k);
   fetch(`${COUNT_URL}?k=${encodeURIComponent(k.slice(0, 150))}&t=${encodeURIComponent((t || k).slice(0, 200))}`, {mode: "no-cors", keepalive: true}).catch(() => {}); } catch (e) {} }
 track("หน้ารูน/เปิดหน้า", "เปิดหน้าตั้งเป้ารูน");
+// ---------- แชร์ค่าที่ตั้ง (ทุกอย่างอยู่ในลิงก์ ไม่ส่งข้อมูลไปที่ไหน) ----------
+const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/")))));
+function sharePayload() { const x = {}; document.querySelectorAll("[data-pane=more] select,[data-pane=more] input").forEach((el) => { if (el.id) x[el.id] = el.value; });
+  return {v: 1, m: M.n, sets: S.sets, mains: S.mains, t: S.t, mx: S.mx, inn: S.inn, tm: S.tm, gs: S.gs, anc: S.anc, ancSlots: S.ancSlots, x}; }
+function shareSummary(p) { const sets = p.sets.length ? p.sets.map((s) => SETS.find((x) => x[0] === s)[2]).join(" + ") : "เซ็ตอะไรก็ได้";
+  const b = MONS.find((m) => m.n === p.m), bb = b ? {hp: b.b[0], atk: b.b[1], def: b.b[2], spd: b.b[3]} : {};
+  const tg = GST.filter((k) => p.t[k] != null).map((k) => FLATK[k] && bb[k] != null ? `${LBL[k]} +${(p.t[k] - bb[k]).toLocaleString()}` : `${LBL[k]} ${p.t[k]}${PCT[k] ? "%" : ""}`).join(" · ");
+  return {sets, tg}; }
+function toast(t) { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => ($("toast").hidden = true), 2200); }
+async function doShare() { const p = sharePayload(), {sets, tg} = shareSummary(p), url = `${location.origin}${location.pathname}#s=${b64e(p)}`;
+  const text = `🎯 ตั้งเป้ารูน ${p.m}\n${sets}${tg ? "\nเป้า: " + tg : ""}`;
+  track("หน้ารูน/แชร์ลิงก์", "แชร์ลิงก์ค่ารูน");
+  if (navigator.share) { try { await navigator.share({title: "ตั้งเป้ารูน " + p.m, text, url}); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text + "\n" + url); toast("คัดลอกลิงก์แล้ว วางในไลน์ได้เลย"); } catch (e) { prompt("คัดลอกลิงก์นี้", url); } }
+function applyPayload(p) { Object.assign(S, {sets: p.sets || [], mains: p.mains || S.mains, t: p.t || {}, mx: p.mx || {}, inn: !!p.inn, tm: p.tm || "plus", gs: !!p.gs, anc: p.anc || "none", ancSlots: p.ancSlots || []});
+  for (const [id, v] of Object.entries(p.x || {})) if ($(id)) $(id).value = v;
+  const cur = M; M = null; $("q").value = p.m; setMon(p.m); if (!M) M = cur; render(); }
+function checkInbox() { const h = location.hash.match(/^#s=([\w-]+)/); if (!h) return; let p; try { p = b64d(h[1]); } catch (e) { return; }
+  const mon = MONS.find((m) => m.n === p.m); if (!mon) return; const {sets, tg} = shareSummary(p);
+  if (p.src === "war") { applyPayload(p); history.replaceState(null, "", location.pathname + location.search); toast(`ใส่รูนที่เจอในสงครามของ ${mon.n} แล้ว`); track("หน้ารูน/มาจากหน้าต่างมอน", "มาจากหน้าต่างมอน"); return; }
+  $("inbox").innerHTML = `<img src="${mon.img}" alt=""><div><b>📩 ค่ารูนที่เพื่อนส่งมา: ${mon.n}</b><small>${sets}${tg ? " · " + tg : ""}</small></div><button class="yes" data-inbox="1">ใช้ค่านี้</button><button class="no" data-inbox="0">ไม่ใช้</button>`;
+  $("inbox").hidden = false; $("inbox").dataset.p = h[1]; track("หน้ารูน/เปิดลิงก์ที่แชร์", "เปิดลิงก์ค่ารูนที่แชร์มา"); }
 function setMon(n) {
   const q = n.toLowerCase();
   const m = MONS.find((x) => x.n === n) || MONS.find((x) => (x.al || []).some((a) => a.toLowerCase() === q)) || MONS.find((x) => (x.en || "").toLowerCase() === q);
@@ -477,6 +511,8 @@ fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => {
   $("ld").innerHTML = Object.entries(LEAD).map(([v,t]) => `<option value="${v}">${t}</option>`).join("");
   document.addEventListener("click", (e) => {
     if (e.target.id === "q" || e.target.id === "mimg") return openPicker();
+    if (e.target.id === "share") return doShare();
+    const ib = e.target.closest("[data-inbox]"); if (ib) { if (ib.dataset.inbox === "1") { applyPayload(b64d($("inbox").dataset.p)); toast("ใช้ค่าที่เพื่อนส่งมาแล้ว"); } $("inbox").hidden = true; history.replaceState(null, "", location.pathname + location.search); return; }
     const tr = e.target.closest("[data-slot2]"); if (tr) { S.sel = +tr.dataset.slot2; render(false); $("wheel").scrollIntoView({block: "nearest", behavior: "smooth"}); return; }
     if (e.target.id === "pk" || e.target.id === "pkx") return closePicker();
     const b = e.target.closest("button"); if (!b) return;
@@ -492,6 +528,7 @@ fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => {
     else if (b.dataset.slot) { S.sel = +b.dataset.slot; render(false); }
     else if (b.dataset.add) { S.t[b.dataset.add] = LAST ? LAST.fx[b.dataset.add] : 0; render(); }
     else if (b.dataset.tm) { S.tm = b.dataset.tm; render(); }
+    else if (b.dataset.gs) { S.gs = b.dataset.gs === "true"; render(); }
     else if (b.dataset.inn) { S.inn = b.dataset.inn === "true"; render(); }
     else if (b.dataset.anc) { S.anc = b.dataset.anc; render(); }
     else if (b.dataset.as) { const n = +b.dataset.as; S.ancSlots = S.ancSlots.includes(n) ? S.ancSlots.filter((x) => x !== n) : [...S.ancSlots, n]; render(); }
@@ -508,11 +545,11 @@ fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => {
   // ค่าที่ตั้งไว้ครั้งก่อน (เก็บในเครื่องผู้ใช้เท่านั้น)
   let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
   if (saved && saved.m) {
-    Object.assign(S, {sets: saved.sets || [], mains: saved.mains || S.mains, t: saved.t || {}, mx: saved.mx || {}, exb: saved.exb !== false, inn: !!saved.inn, tm: saved.tm || "plus", anc: saved.anc || "none", ancSlots: saved.ancSlots || []});
+    Object.assign(S, {sets: saved.sets || [], mains: saved.mains || S.mains, t: saved.t || {}, mx: saved.mx || {}, exb: saved.exb !== false, inn: !!saved.inn, tm: saved.tm || "plus", gs: !!saved.gs, anc: saved.anc || "none", ancSlots: saved.ancSlots || []});
     if (saved.x && saved.x.gr === "ancient") saved.x.gr = "legend"; if (saved.x && saved.x.gm === "ancient") saved.x.gm = "legend";
     for (const [id, v] of Object.entries(saved.x || {})) if ($(id)) $(id).value = v;
     $("q").value = saved.m; setMon(saved.m);
   } else { $("q").value = "ฟีโอน่า"; S.t = {spd: 0}; setMon("ฟีโอน่า"); S.t.spd = LAST.fx.spd; render(); }
-  READY = true; save();
+  READY = true; save(); checkInbox();
 });
 </script></body></html>

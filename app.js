@@ -562,20 +562,70 @@
     return `<div class="ms-box" role="document">
       <button type="button" class="ms-close" data-msclose="1" aria-label="ปิด">✕</button>
       <div class="ms-head">${dimg(k, 'alt="" width="72" height="72"')}<div><h2>${esc(monName(k))}</h2><p class="hint">${EL[m.el] ? "ธาตุ" + esc(EL[m.el][0]) : ""} ${star} · ข้อมูลบ้าน ${b}★</p></div></div>
+      <div id="msx-top" class="msx"></div>
       <div class="ms-stats"><div><b>${atk.length}</b><small>ทีมตีที่มีตัวนี้</small></div><div><b>${an ? (an >= MIN_N ? Math.round((aw / an) * 100) + "%" : aw + "/" + an) : "-"}</b><small>ตีชนะรวม${an >= MIN_N ? ` (${aw}/${an})` : ""}</small></div><div><b>${def.length}</b><small>เด็คป้องกันที่มีตัวนี้</small></div></div>
       ${topA.length ? `<h3>⚔️ ทีมตีที่ใช้ตัวนี้</h3>${topA.map((t) => row(t, t.use ? `ชนะ ${t.useW || 0}/${t.use}` : `ตีได้ ${t.mus.length} ทีม`)).join("")}` : ""}
       ${topD.length ? `<h3>🛡️ เด็คป้องกันที่มีตัวนี้</h3>${topD.map((t) => row(t, t.mus.length ? `มีทีมแก้ ${t.mus.length} ทีม` : "ยังไม่มีทีมแก้")).join("")}${seen ? `<p class="hint">เจอในสงครามรวม ${seen} ครั้ง</p>` : ""}` : ""}
       ${pals.length ? `<h3>🤝 ตัวที่จับคู่ตีด้วยบ่อย</h3><div class="mons ms-pals">${pals.map((x) => `<button type="button" class="ms-pal" data-mon="${esc(x)}">${monHTML(x, "", "")}</button>`).join("")}</div>` : ""}
       ${!atk.length && !def.length ? `<p class="nodata">ยังไม่มีข้อมูลตัวนี้ในบ้าน ${b}★</p>` : ""}
+      <div id="msx-bot" class="msx"></div>
       <div class="det-foot"><button type="button" class="link-btn" data-monpick="${esc(k)}">🔎 ดูทุกทีมที่มีตัวนี้</button><button type="button" class="link-btn" data-monshare="${esc(k)}">🔗 คัดลอกลิงก์</button></div>
     </div>`;
+  }
+  // ---------- ข้อมูลเสริมในหน้าต่างมอน: ค่าพื้นฐาน ลีดสกิล สกิล รูนที่เจอในสงคราม (data/mon/<id>.json สร้างจาก tools/build_monextra.py) ----------
+  const FXL = Object.fromEntries([["atk", ["บัพตี", "b"]], ["def", ["บัพเกราะ", "b"]], ["spd", ["บัพปีก", "b"]], ["cr", ["บัพคริ", "b"]], ["imm", ["กันดีบัพ", "b"]], ["shd", ["โล่", "b"]], ["inv", ["อมตะ", "b"]], ["end", ["ไม่ตาย", "b"]], ["rec", ["ฟื้นฟูต่อเนื่อง", "b"]], ["ctr", ["สวนกลับ", "b"]], ["crr", ["กันคริ", "b"]], ["rfl", ["สะท้อนดาเมจ", "b"]], ["dfd", ["ปกป้อง", "b"]], ["sp", ["ปกป้องวิญญาณ", "b"]], ["thr", ["ล่อเป้า", "b"]], ["bdef", ["เกราะแตก", "d"]], ["batk", ["ลดตี", "d"]], ["slow", ["ช้า", "d"]], ["stun", ["สตั้น", "d"]], ["slp", ["หลับ", "d"]], ["frz", ["แช่แข็ง", "d"]], ["prv", ["ยั่วยุ", "d"]], ["sil", ["ใบ้", "d"]], ["obl", ["ลืม (ปิดพาสซีฟ)", "d"]], ["dot", ["ดอท", "d"]], ["brd", ["ตีตรา", "d"]], ["unr", ["ห้ามฮีล", "d"]], ["blk", ["ห้ามบัพ", "d"]], ["gl", ["เพิ่มเฉียด", "d"]], ["bmb", ["ระเบิด", "d"]], ["seal", ["ผนึก", "d"]], ["up", ["ดันเกจ", "n"]], ["down", ["ลดเกจ", "n"]], ["abs", ["ดูดเกจ", "n"]], ["strip", ["ลบบัพ", "n"]], ["steal", ["ขโมยบัพ", "n"]], ["heal", ["ฮีล", "n"]], ["cls", ["ล้างดีบัพ", "n"]], ["rev", ["ชุบ", "n"]], ["cdr", ["ลดคูลดาวน์", "n"]], ["cdu", ["เพิ่มคูลดาวน์ศัตรู", "n"]], ["turn", ["เทิร์นเพิ่ม", "n"]], ["ign", ["เจาะเกราะ", "n"]], ["dhp", ["ทำลาย HP", "n"]], ["anti", ["กันชุบ", "n"]]]);
+  const STL = { hp: "HP", atk: "ATK", def: "DEF", spd: "SPD", cr: "CRI Rate", cd: "CRI Dmg", res: "ต้านทาน", acc: "แม่นยำ" }, STP = { cr: 1, cd: 1, res: 1, acc: 1 };
+  const SETTH = { Energy: "พลัง", Guard: "พิทักษ์", Swift: "ฉับไว", Blade: "ดาบ", Rage: "โทสะ", Focus: "สมาธิ", Endure: "ทนทาน", Fatal: "พิฆาต", Despair: "สิ้นท่า", Vampire: "แวมไพร์", Violent: "ดุเดือด", Nemesis: "เนเมซิส", Will: "ปณิธาน", Shield: "เกราะ", Revenge: "โต้กลับ", Destroy: "ทำลาย", Fight: "ต่อสู้", Determination: "ฮึด", Enhance: "เพิ่มพูน", Accuracy: "แม่นยำ", Tolerance: "อดทน", Seal: "ผนึก", Intangible: "ไร้ตัวตน" };
+  const MAINTH = { SPD: "SPD", "HP%": "HP%", "ATK%": "ATK%", "DEF%": "DEF%", CR: "CRI Rate", CD: "CRI Dmg", RES: "ต้านทาน", ACC: "แม่นยำ", HP: "HP", ATK: "ATK", DEF: "DEF" };
+  const setTh = (t) => t.split(" + ").map((x) => SETTH[x] || x).join(" + ");
+  const fmt = (k, v) => Number(v).toLocaleString() + (STP[k] ? "%" : "");
+  const b64u = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  function runeLink(x) { // ลิงก์ไปหน้าตั้งเป้ารูน พร้อมเซ็ต/ค่าหลัก/SPD ที่เจอบ่อยสุด
+    const r = x.rune, top = r.sets[0][0], sets = top === "ไม่ครบเซ็ต" ? [] : top.split(" + ");
+    const okSlot = { 0: ["SPD", "HP%", "ATK%", "DEF%"], 1: ["CR", "CD", "HP%", "ATK%", "DEF%"], 2: ["RES", "ACC", "HP%", "ATK%", "DEF%"] };
+    const mains = {}; [2, 4, 6].forEach((sl, i) => { const mm = (r.mains[i][0] || [])[0]; mains[sl] = okSlot[i].includes(mm) ? mm : "auto"; });
+    const t = { spd: x.base.spd + r.st.spd[1] };
+    return `rune.html#s=${b64u({ v: 1, src: "war", m: x.rc, sets, mains, t, mx: {}, inn: false, tm: "plus", anc: "none", ancSlots: [], x: {} })}`;
+  }
+  function msxTop(x) {
+    const b = x.base; if (!b) return "";
+    return `<div class="msx-base">${["hp", "atk", "def", "spd"].map((k) => `<div><small>${STL[k]}</small><b>${fmt(k, b[k])}</b></div>`).join("")}</div>
+      ${x.lead ? `<p class="msx-lead">👑 ลีดสกิล: ${esc(x.lead.s)} +${x.lead.v}% <small>(${esc(x.lead.a)})</small></p>` : ""}`;
+  }
+  function msxBot(x, k) {
+    let h = "";
+    const r = x.rune;
+    if (r && x.base) {
+      const few = r.n < 3, rng = (key) => { const [a, m, c] = r.st[key]; return few || a === c ? `+${fmt(key, m)}` : `+${fmt(key, m)} <small>(${fmt(key, a)}–${fmt(key, c)})</small>`; };
+      h += `<h3>💎 รูนที่เจอในสงคราม <small class="msx-n">จาก ${r.n} ชุดรูน${few ? " · ข้อมูลยังน้อย" : ""}</small></h3>
+        <div class="msx-card"><div class="msx-row"><span>เซ็ต</span><b>${r.sets.map(([t, n]) => `${esc(setTh(t))} <small>${Math.round((100 * n) / r.n)}%</small>`).join("<br>")}</b></div>
+        <div class="msx-row"><span>ช่อง 2 / 4 / 6</span><b>${r.mains.map((m) => (m[0] ? esc(MAINTH[m[0][0]] || m[0][0]) : "-")).join(" / ")}</b></div>
+        <div class="msx-g">${["spd", "hp", "atk", "def", "cr", "cd", "res", "acc"].map((key) => `<div><small>${STL[key]}</small><b>${rng(key)}</b><i>รวม ${fmt(key, x.base[key] + r.st[key][1])}</i></div>`).join("")}</div>
+        <p class="msx-note">ตัวเลข + = ค่าที่ได้เพิ่มจากรูนและอาร์ติแฟค (เลขสีเขียวในเกม) ค่ากลางของทุกชุด${few ? "" : " · ในวงเล็บ = ช่วงที่คนส่วนใหญ่ใช้"} · รวม = บวกค่าพื้นฐานแล้ว</p>
+        ${x.rc ? `<a class="msx-btn" href="${runeLink(x)}">🎯 ตั้งเป้ารูนตัวนี้</a>` : ""}</div>`;
+    } else if (x.rc) h += `<a class="msx-btn msx-btn2" href="rune.html">🎯 ไปหน้าตั้งเป้ารูน</a>`;
+    if (x.sk && x.sk.length) {
+      h += `<h3>📜 สกิล</h3><div class="msx-card">${x.sk.map((s, i) => `<div class="msx-sk"><span class="msx-no${s.p ? " p" : ""}">${s.p ? "P" : i + 1}</span><div><b>${esc(s.n)}</b>${s.cd ? ` <small>คูล ${s.cd}</small>` : ""}${s.p ? " <small>ติดตัว</small>" : ""}
+        ${s.fx.length ? `<div class="msx-fx">${s.fx.map((c) => FXL[c] ? `<span>${FXL[c][1] !== "n" ? `<img src="img/fx/${c}.webp" alt="" width="16" height="16">` : ""}${esc(FXL[c][0])}</span>` : "").join("")}</div>` : ""}
+        <p lang="en">${esc(s.d)}</p></div></div>`).join("")}<p class="msx-note">ข้อมูลสกิลจาก SWARFARM (คำอธิบายภาษาอังกฤษ)</p></div>`;
+    }
+    return h;
+  }
+  async function loadMsx(k) {
+    const id = MON[k] && MON[k].id; if (!id) return;
+    try {
+      const x = await (await fetch(`data/mon/${id}.json?v=${window.APP_V || ""}`)).json();
+      const el = document.getElementById("ms"); if (!el || el.hidden || el.dataset.k !== k) return;
+      const t = document.getElementById("msx-top"), b = document.getElementById("msx-bot");
+      if (t) t.innerHTML = msxTop(x); if (b) b.innerHTML = msxBot(x, k);
+    } catch (e) {}
   }
   function openMon(k) {
     if (!MON[k]) return;
     let el = document.getElementById("ms");
     if (!el) { el = document.createElement("div"); el.id = "ms"; el.className = "ms"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el); }
     el.setAttribute("aria-label", monName(k));
-    el.innerHTML = monSheetHTML(k); el.hidden = false; el.scrollTop = 0;
+    el.innerHTML = monSheetHTML(k); el.hidden = false; el.scrollTop = 0; el.dataset.k = k; loadMsx(k);
     document.body.classList.add("ms-on");
     const c = el.querySelector(".ms-close"); if (c) c.focus({ preventScroll: true });
     track("มอน/" + (MON[k].id || k), "ดูมอน: " + monName(k));
