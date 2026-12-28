@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จูนสปีด · ทีมสงคราม</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Thai",system-ui,sans-serif;color:#f3ead6;background:#120c08;line-height:1.45;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(110% 55% at 50% -8%,#7a5320aa,transparent 62%),linear-gradient(180deg,#24180f,#120c08 75%)}
+h1{font-size:1.3rem;margin:2px 0 10px;display:flex;align-items:center;gap:8px}
+h1 small{font-size:.75rem;color:#c9b894;font-weight:400}
+.step{background:linear-gradient(160deg,#33261bf2,#241a12f2);border:1px solid #6b5238;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 6px 18px #0007}
+.step>h2{font-size:1rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.step>h2 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#e0b04a;color:#2a1a08;display:grid;place-items:center;font-size:.85rem;font-weight:800;flex:none}
+.step>h2 small{margin-left:auto;font-weight:400;font-size:.75rem;color:#c9b894}
+input,select{font:inherit;background:#1a120c;color:#f3ead6;border:1px solid #6b5238;border-radius:12px;padding:8px 10px;min-height:42px;width:100%}
+button{font:inherit;cursor:pointer;color:inherit}
+header.top{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto;padding:12px 12px 0}header.top h1{flex:1;min-width:0}
+main{max-width:760px;margin:0 auto;padding:0 12px 40px}
+.tabsw{display:flex;gap:6px;max-width:760px;margin:0 auto;padding:0 12px}.tabsw a{flex:1;text-align:center;padding:9px;border-radius:12px;border:1px solid #6b5238;color:#f3ead6;text-decoration:none;font-weight:700;background:#1a120c}.tabsw a.on{background:#e0b04a;color:#2a1a08;border-color:#e0b04a}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{background:#1a120c;border:1px solid #5b4632;border-radius:99px;padding:6px 12px;font-size:.85rem;min-height:36px}
+.chips button[aria-pressed="true"]{background:#e0b04a;color:#2a1a08;border-color:#e0b04a;font-weight:800}
+.lab{font-size:.75rem;color:#c9b894;margin:10px 0 5px}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.slots button{aspect-ratio:1;border-radius:12px;border:1px solid #5b4632;background:#1a120c;font-weight:800;font-size:1.05rem;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.slots button[aria-pressed="true"]{background:#e0b04a;color:#2a1a08}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sub{display:grid;grid-template-columns:1.3fr .9fr .9fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.sub label{display:flex;align-items:center;gap:4px;font-size:.72rem;color:#c9b894;white-space:nowrap}.sub label input{width:18px;height:18px;min-height:0;accent-color:#e0b04a}
+.sub input,.sub select{min-height:40px;padding:6px 8px}
+.subh{display:grid;grid-template-columns:1.3fr .9fr .9fr auto;gap:6px;font-size:.66rem;color:#a8977a;margin-bottom:3px}
+.res{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center}
+.ring{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;position:relative}
+.ring::after{content:"";position:absolute;inset:12px;border-radius:50%;background:#1d150e}
+.ring div{position:relative;z-index:1;text-align:center}.ring b{font-size:1.9rem;display:block;line-height:1}.ring small{font-size:.7rem;color:#c9b894}
+.verdict{font-size:1.25rem;font-weight:800;margin:0}.vd-good{color:#7fe0a0}.vd-ok{color:#ffd26a}.vd-up{color:#9fd8cf}.vd-sell{color:#ff8f7a}
+.why{font-size:.82rem;color:#d8c49a;margin:4px 0 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #3a2c1e;font-size:.88rem}.kv span{color:#c9b894}.kv b{text-align:right}
+.tip{background:#1a120c;border:1px solid #4a3826;border-radius:12px;padding:8px 10px;margin-top:6px;font-size:.86rem;display:flex;justify-content:space-between;gap:8px;align-items:center}.tip b{color:#ffd26a;white-space:nowrap}
+.tip small{color:#a8977a;display:block;font-size:.7rem}
+.warn{color:#ff8f7a;font-size:.78rem;margin:4px 0 0}
+.note{font-size:.7rem;color:#9c8a6a;margin:8px 0 0;line-height:1.45}
+.bar{height:10px;border-radius:9px;background:#2a1f15;overflow:hidden;position:relative;margin-top:6px}.bar i{position:absolute;left:0;top:0;bottom:0;background:#e0b04a;border-radius:9px}.bar em{position:absolute;left:0;top:0;bottom:0;background:#e0b04a55;border-radius:9px}
+@media (max-width:420px){.res{grid-template-columns:110px 1fr}.ring{width:110px;height:110px}.ring b{font-size:1.6rem}}
+.mrow{display:grid;grid-template-columns:44px 1fr 92px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #3a2c1e}.mrow:first-of-type{border-top:0}
+.mrow img{width:44px;height:44px;border-radius:10px}.mrow .nm{font-weight:700;font-size:.92rem;line-height:1.2}.mrow .nm small{display:block;color:#a8977a;font-weight:400;font-size:.7rem}
+.mrow input{min-height:40px;text-align:center;font-weight:800}
+.eff{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.75rem;color:#c9b894}.eff select,.eff input{width:auto;min-height:32px;padding:2px 6px;font-size:.78rem;border-radius:9px}.eff input{width:62px}
+.add{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px dashed #6b5238;background:none;color:#ffd26a;font-weight:700}
+.x{background:none;border:0;color:#a8977a;font-size:1.1rem;padding:0 4px}
+.tl{display:flex;flex-direction:column;gap:6px}
+.turn{display:grid;grid-template-columns:30px 38px 1fr auto;gap:8px;align-items:center;background:#1a120c;border:1px solid #3a2c1e;border-radius:12px;padding:6px 8px}
+.turn b.n{width:26px;height:26px;border-radius:50%;background:#e0b04a;color:#2a1a08;display:grid;place-items:center;font-size:.8rem}.turn.en b.n{background:#a8461c;color:#fff}
+.turn img{width:38px;height:38px;border-radius:9px}.turn small{color:#a8977a;font-size:.7rem;display:block}.turn em{font-style:normal;font-size:.72rem;color:#9fd8cf;text-align:right}
+.win{display:flex;justify-content:space-between;gap:8px;background:#1a120c;border:1px solid #4a3826;border-radius:12px;padding:8px 10px;margin-top:6px;font-size:.86rem;align-items:center}.win b{color:#7fe0a0;white-space:nowrap}.win b.bad{color:#ff8f7a}
+.set3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.set3 label{font-size:.72rem;color:#c9b894}.set3 input{min-height:38px}
+.pk{position:fixed;inset:0;z-index:50;background:#000a;display:flex;align-items:flex-end;justify-content:center}.pk[hidden]{display:none}
+.pkb{width:min(620px,100%);height:min(80vh,760px);background:linear-gradient(160deg,#33261b,#1d150e);border:1px solid #6b5238;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding:12px}
+.pkg{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;align-content:start;padding-top:8px}
+.pkg button{background:#1a120c;border:1px solid #3e2f21;border-radius:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.6rem;min-width:0}.pkg button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pkg img{width:48px;height:48px;border-radius:10px}
+</style></head><body>
+<header class="top"><h1><a href="./" style="color:inherit;text-decoration:none">←</a> ⏱️ จูนสปีด <small>ใครได้ตีก่อน ต้องเร็วเท่าไร</small></h1></header>
+<nav class="tabsw"><a href="rune.html">🎯 ตั้งเป้ารูน</a><a href="check.html">🔍 เช็กรูน</a><a class="on" href="speed.html">⏱️ จูนสปีด</a></nav>
+<main>
+<section class="step"><h2><i>1</i>โบนัส SPD ในการต่อสู้</h2>
+  <div class="set3"><div><label>ลีดสกิล / สกิลฐาน SPD %</label><input id="lead" type="number" inputmode="numeric" value="0"></div><div><label>หอคอยท้องฟ้า (Sky Tribe Totem) %</label><input id="tot" type="number" inputmode="numeric" value="15"></div><div><label>สปีดศัตรูที่เร็วสุด (ถ้ารู้)</label><input id="enemy" type="number" inputmode="numeric" placeholder="ไม่ใส่ก็ได้"></div></div>
+  <p class="note">ลีด หอคอย และเซ็ตฉับไว คิดจากค่าพื้นฐานเท่านั้น · ฐานในสงครามถ้ามีสกิล SPD กับลีดสกิล SPD เกมใช้อันที่สูงกว่าอันเดียว ให้ใส่อันที่สูงกว่า · สปีดศัตรูให้ใส่เป็นสปีดตอนสู้ของมัน</p>
+</section>
+<section class="step"><h2><i>2</i>ทีมเรา <small>เรียงตามตำแหน่งในเกม (ซ้าย → ขวา)</small></h2>
+  <div id="team"></div><button class="add" id="addm" type="button">+ เพิ่มมอน</button>
+  <p class="note">ช่องตัวเลข = SPD ที่เห็นในหน้าสเตตัสมอน (ขาว + เขียว รวมกัน) · ตั้งค่า "สกิลแรก" ได้ เช่น ดันเกจทีม 30% หรือใส่บัพปีก</p>
+</section>
+<section class="step" id="out"></section>
+<p class="note">สูตร: สปีดตอนสู้ = ⌈SPD รวม + ค่าพื้นฐาน × (ลีด% + หอคอย%)⌉ · บัพปีก ×1.3 · ทุกจังหวะเกจเพิ่ม 7% ของสปีดตอนสู้ ใครถึง 100% ก่อนได้ตี ถ้าถึงพร้อมกันตัวที่เกจเยอะกว่าได้ก่อน เท่ากันตัวซ้ายได้ก่อน (อ้างอิงสูตรที่คนเล่นใช้กัน ยังไม่ได้รวมผลของช้า/ลดเกจจากศัตรู)</p>
+</main>
+<div class="pk" id="pk" hidden><div class="pkb"><div style="display:flex;gap:8px"><input id="pkq" placeholder="ค้นชื่อมอน"><button class="x" id="pkx" type="button">✕</button></div><div class="pkg" id="pkg"></div></div></div>
+<script>
+const $ = (i) => document.getElementById(i);
+let MONS = [];
+const S = {team: []}; // {n, spd, fx:{type:"none"|"atb"|"buff"|"both", v:30}}
+const TAU = 0.07;
+const mon = (n) => MONS.find((m) => m.n === n);
+const combat = (x, buff) => { const m = mon(x.n), B = m.b[3], t = (+$("tot").value || 0) / 100, l = (+$("lead").value || 0) / 100;
+  const c = (+x.spd || B) + B * (t + l); return Math.ceil(buff ? c * 1.3 : c); };
+// จำลองเทิร์น: คืนลำดับการตี N เทิร์นแรก
+function simulate(team, n = 6) {
+  const U = team.map((x, i) => ({i, x, atb: 0, buff: 0}));
+  const en = +$("enemy").value || 0; if (en) U.push({i: 99, en: true, atb: 0, buff: 0, sp: en});
+  const order = []; let guard = 0;
+  while (order.length < n && guard++ < 5000) {
+    for (const u of U) u.atb += TAU * (u.en ? u.sp : combat(u.x, u.buff > 0));
+    const ready = U.filter((u) => u.atb >= 100);
+    if (!ready.length) continue;
+    // ตีทีละตัว: เกจเยอะสุดก่อน เท่ากันตัวซ้ายก่อน (ตัวเรา i น้อยกว่า)
+    while (true) {
+      const r = U.filter((u) => u.atb >= 100).sort((a, b) => b.atb - a.atb || a.i - b.i)[0]; if (!r) break;
+      order.push({u: r, atb: r.atb}); r.atb = 0;
+      if (!r.en) { const f = r.x.fx || {}; if (r.buff > 0) r.buff--;
+        if ((f.type === "atb" || f.type === "both") && order.filter((o) => o.u === r).length === 1) for (const o of U) if (!o.en && o !== r) o.atb += +f.v || 0;
+        if ((f.type === "buff" || f.type === "both") && order.filter((o) => o.u === r).length === 1) for (const o of U) if (!o.en) o.buff = o === r ? 2 : 2; }
+      if (order.length >= n) break;
+    }
+  }
+  return order;
+}
+// หาช่วง SPD ของมอนตัวที่ k ที่ทำให้ได้ตีลำดับที่ต้องการ (ตามลำดับเรียงในทีม)
+function windowFor(k) {
+  const want = S.team.map((_, i) => i).slice(0, k + 1).join(",");
+  const ok = [];
+  for (let sp = 90; sp <= 400; sp++) { const T = S.team.map((x, i) => (i === k ? {...x, spd: sp} : x));
+    const o = simulate(T, S.team.length + 1).filter((t) => !t.u.en).slice(0, k + 1).map((t) => t.u.i).join(",");
+    if (o === want) ok.push(sp); }
+  if (!ok.length) return null;
+  // ช่วงต่อเนื่องที่ใกล้ค่าปัจจุบันที่สุด
+  const runs = []; let a = ok[0], p = ok[0]; for (const v of ok.slice(1)) { if (v !== p + 1) { runs.push([a, p]); a = v; } p = v; } runs.push([a, p]);
+  const cur = +S.team[k].spd || 0; runs.sort((r1, r2) => Math.min(Math.abs(cur - r1[0]), Math.abs(cur - r1[1])) - Math.min(Math.abs(cur - r2[0]), Math.abs(cur - r2[1])));
+  return runs[0];
+}
+const FXT = [["none","ไม่มี"],["atb","ดันเกจทีม"],["buff","บัพปีกทีม"],["both","ดันเกจ + บัพปีก"]];
+function render() {
+  $("team").innerHTML = S.team.map((x, i) => { const m = mon(x.n), f = x.fx || {type: "none", v: 0};
+    return `<div class="mrow"><img src="${m.img}" alt=""><div class="nm">${m.n}<small>พื้นฐาน ${m.b[3]} · ตอนสู้ ${combat(x)}</small></div><div style="display:flex;gap:4px;align-items:center"><input data-sp="${i}" type="number" inputmode="numeric" value="${x.spd}"><button class="x" data-rm="${i}" type="button">✕</button></div>
+      <div class="eff">สกิลแรก: <select data-ft="${i}">${FXT.map(([v, t]) => `<option value="${v}"${f.type === v ? " selected" : ""}>${t}</option>`).join("")}</select>${f.type === "atb" || f.type === "both" ? `<input data-fv="${i}" type="number" inputmode="numeric" value="${f.v}">%` : ""}</div></div>`; }).join("") || `<p class="why">ยังไม่มีมอน กด + เพิ่มมอน</p>`;
+  $("addm").hidden = S.team.length >= 4;
+  if (!S.team.length) { $("out").innerHTML = ""; return; }
+  const o = simulate(S.team, Math.max(6, S.team.length * 2));
+  let h = `<h2><i>3</i>ลำดับการตี</h2><div class="tl">${o.map((t, j) => t.u.en ? `<div class="turn en"><b class="n">${j + 1}</b><span></span><div>ศัตรูที่เร็วสุด<small>สปีด ${t.u.sp}</small></div><em></em></div>`
+    : `<div class="turn"><b class="n">${j + 1}</b><img src="${mon(t.u.x.n).img}" alt=""><div>${t.u.x.n}<small>สปีดตอนสู้ ${combat(t.u.x)}</small></div><em>${Math.round(t.atb)}%</em></div>`).join("")}</div>`;
+  if (S.team.length > 1) {
+    h += `<div class="lab" style="margin-top:14px">ช่วง SPD (หน้าสเตตัส) ที่แต่ละตัวต้องมี ให้ตีตามลำดับในทีม</div>`;
+    S.team.forEach((x, k) => { const w = windowFor(k), cur = +x.spd || 0;
+      h += `<div class="win"><span>${k + 1}. ${x.n}</span>${w ? `<b class="${cur >= w[0] && cur <= w[1] ? "" : "bad"}">${w[0] === 90 ? "ไม่เกิน " + w[1] : w[1] === 400 ? w[0] + " ขึ้นไป" : w[0] + " – " + w[1]}${cur >= w[0] && cur <= w[1] ? " ✓" : " ✗"}</b>` : `<b class="bad">จัดลำดับนี้ไม่ได้</b>`}</div>`; });
+    h += `<p class="note">คำนวณโดยให้ตัวอื่นคงสปีดเดิม แล้วไล่หาสปีดของตัวนั้นที่ทำให้ลำดับ 1 → 2 → 3 ตามตำแหน่งในทีม · เปลี่ยนลำดับได้โดยลบแล้วเพิ่มใหม่</p>`;
+  }
+  $("out").innerHTML = h;
+}
+function drawPk() { const q = $("pkq").value.trim().toLowerCase(); $("pkg").innerHTML = MONS.filter((m) => !q || m.n.toLowerCase().includes(q) || (m.en || "").toLowerCase().includes(q) || (m.al || []).some((a) => a.toLowerCase().includes(q))).slice(0, 150)
+  .map((m) => `<button type="button" data-pm="${m.n}"><img src="${m.img}" alt="" loading="lazy"><span>${m.n}</span></button>`).join(""); }
+function save() { try { localStorage.setItem("speed.v1", JSON.stringify({team: S.team, lead: $("lead").value, tot: $("tot").value, enemy: $("enemy").value})); } catch (e) {} }
+document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "addm") { $("pk").hidden = false; $("pkq").value = ""; drawPk(); }
+  else if (b.id === "pkx") $("pk").hidden = true;
+  else if (b.dataset.pm) { const m = mon(b.dataset.pm); S.team.push({n: m.n, spd: m.b[3] + 100, fx: {type: "none", v: 30}}); $("pk").hidden = true; render(); save(); }
+  else if (b.dataset.rm) { S.team.splice(+b.dataset.rm, 1); render(); save(); } });
+document.addEventListener("input", (e) => { const t = e.target, d = t.dataset;
+  if (t.id === "pkq") return drawPk();
+  if (d.sp) S.team[d.sp].spd = t.value; else if (d.fv) S.team[d.fv].fx.v = t.value; else if (!["lead","tot","enemy"].includes(t.id)) return;
+  clearTimeout(render.h); render.h = setTimeout(() => { render(); save(); }, 250); });
+document.addEventListener("change", (e) => { const d = e.target.dataset; if (d.ft) { S.team[d.ft].fx.type = e.target.value; render(); save(); } });
+fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => { MONS = d;
+  let sv = null; try { sv = JSON.parse(localStorage.getItem("speed.v1") || "null"); } catch (e) {}
+  if (sv && sv.team && sv.team.length) { S.team = sv.team.filter((x) => mon(x.n)); $("lead").value = sv.lead ?? 0; $("tot").value = sv.tot ?? 15; $("enemy").value = sv.enemy || ""; }
+  else { S.team = [{n: "ฟีโอน่า", spd: 300, fx: {type: "none", v: 30}}, {n: "เอชีร์", spd: 260, fx: {type: "none", v: 30}}, {n: "ลามิเอลลา", spd: 230, fx: {type: "none", v: 30}}].filter((x) => mon(x.n)); $("lead").value = 28; }
+  render(); });
+try { if (location.protocol === "https:") fetch("https://siege-count.rookiekrit6.workers.dev/hit?k=" + encodeURIComponent("หน้ารูน/จูนสปีด") + "&t=" + encodeURIComponent("เปิดหน้าจูนสปีด"), {mode: "no-cors", keepalive: true}).catch(() => {}); } catch (e) {}
+</script></body></html>
