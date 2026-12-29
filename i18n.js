@@ -378,6 +378,7 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") show(false); });
     menu.addEventListener("click", (e) => {
       const b = e.target.closest("[data-lang]"); if (!b) return;
+      try { if (b.dataset.lang !== lang && window.CNT) window.CNT("ภาษา/เปลี่ยนเป็น/" + b.dataset.lang, "เปลี่ยนภาษาเป็น " + b.dataset.lang); } catch (err) {}
       try { localStorage.setItem("lang", b.dataset.lang); } catch (err) {}
       const u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.toString();
     });

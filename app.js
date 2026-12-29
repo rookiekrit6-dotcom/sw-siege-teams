@@ -150,6 +150,43 @@
     const k = el.id === "donateBtn" ? "สนับสนุน/เปิดหน้าต่าง" : el.classList.contains("donate-copy") ? "สนับสนุน/คัดลอกเลขบัญชี" : "สนับสนุน/PayPal";
     track(k);
   }, { capture: true, passive: true });
+  // ตัวกรอง/ปุ่มที่คนกดจริง (ไม่นับการกดที่โค้ดสั่งเอง) → cnt.js · ฟังแบบ passive ไม่ยุ่งกับการทำงานของปุ่ม
+  const cntKey = (k) => (WGB ? k.replace(/^[^/]+/, (c) => c + "(ข้ามพิภพ)") : k);
+  const DATA_L = { mine: "ฉันมีครบ", "": "ทุกทีม", with: "มีข้อมูล", without: "ยังไม่มี", two: "ตี 1–2 ตัว" };
+  document.addEventListener("click", (e) => {
+    try {
+      if (!e.isTrusted || !window.CNT || !e.target.closest) return;
+      const cnt = (k, once) => window.CNT(cntKey(k), cntKey(k).replace(/\//g, " · "), once);
+      if (e.target.closest(".runes img")) return cnt("ปุ่ม/ดูรูปรูน", false);
+      const clip = e.target.closest("[data-clip]");
+      if (clip) return cnt("คลิป/" + String(clip.dataset.clip).slice(0, 40));
+      const b = e.target.closest("button,a"); if (!b) return;
+      const d = b.dataset, g = (b.parentElement && b.parentElement.id) || "";
+      let k = "";
+      if (g === "tabs" && d.m) k = "ตัวกรอง/แท็บ/" + ({ def: "ทีมตั้งรับ (เด็คศัตรู)", atk: "ทีมโจมตี", stats: "สถิติ" }[d.m] || d.m);
+      else if (g === "baseSeg" && d.b) k = `ตัวกรอง/บ้าน/${d.b}★`;
+      else if ((g === "els" || g === "pels") && d.el !== undefined) k = `ตัวกรอง/${g === "els" ? "ธาตุทีม" : "ธาตุไอคอน"}/${d.el ? (EL[d.el] || [d.el])[0] : "ทั้งหมด"}`;
+      else if (g === "dataSeg" && d.d !== undefined) k = "ตัวกรอง/ข้อมูล/" + (DATA_L[d.d] || d.d);
+      else if (g === "starSeg" && d.s) k = `ตัวกรอง/ดาวทีมตี/${d.s}★ ลงไป`;
+      else if (b.id === "pickToggle") k = "ปุ่ม/เปิดเลือกไอคอน";
+      else if (d.pick !== undefined) { if (b.getAttribute("aria-pressed") !== "true") k = "ปุ่ม/เลือกไอคอนมอน"; }
+      else if (d.runes !== undefined) { if (b.getAttribute("aria-expanded") !== "true") k = "ปุ่ม/ดูรูนทีมตี"; }
+      else if (d.plan !== undefined) k = "ปุ่ม/ใส่แผนตี";
+      else if (d.share !== undefined) k = "ปุ่ม/แชร์ลิงก์ทีม";
+      else if (d.monshare !== undefined) k = "ปุ่ม/แชร์ลิงก์มอน";
+      else if (d.monpick !== undefined) k = "ปุ่ม/ดูทุกทีมของมอน";
+      else if (b.id === "boxBtn") k = "ปุ่ม/กล่องฉัน";
+      else if (b.tagName === "A") {
+        const h = b.getAttribute("href") || "";
+        if (h.indexOf("docs.google.com/forms") >= 0) k = "ปุ่ม/ส่งข้อมูลทีม";
+        else if (b.closest(".hdr-btns") && /games\.html/.test(h)) k = "ปุ่ม/ไปหน้าเกม";
+        else if (b.closest(".hdr-btns") && /rune\.html/.test(h)) k = "ปุ่ม/ไปหน้ารูน";
+        else if (b.closest(".mswitch") && b.getAttribute("aria-current") !== "page") k = /wgb/.test(h) ? "ปุ่ม/สลับไปข้ามพิภพ" : "ปุ่ม/สลับไปสงครามยึดครอง";
+        else if (b.closest("#box") && /guide\.html/.test(h)) k = "ปุ่ม/วิธีทำไฟล์ SWEX";
+      }
+      if (k) cnt(k, false);
+    } catch (err) { /* การนับห้ามทำให้หน้าเว็บพัง */ }
+  }, { capture: true, passive: true });
 
   /* ---------- กล่องมอนของฉัน (ไฟล์ SWEX) ----------
      อ่านไฟล์ในเบราว์เซอร์เท่านั้น ไม่อัปโหลด เก็บไว้ในเครื่องแค่ "มีมอนตัวไหน + SPD จากรูน" */

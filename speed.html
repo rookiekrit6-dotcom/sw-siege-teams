@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>จูนสปีด · ทีมสงคราม</title>
+<script src="cnt.js?v=20261230001510"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 *{box-sizing:border-box}
@@ -151,4 +152,14 @@ fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => { MONS
   else { S.team = [{n: "ฟีโอน่า", spd: 300, fx: {type: "none", v: 30}}, {n: "เอชีร์", spd: 260, fx: {type: "none", v: 30}}, {n: "ลามิเอลลา", spd: 230, fx: {type: "none", v: 30}}].filter((x) => mon(x.n)); $("lead").value = 28; }
   render(); });
 try { if (location.protocol === "https:") fetch("https://siege-count.rookiekrit6.workers.dev/hit?k=" + encodeURIComponent("หน้ารูน/จูนสปีด") + "&t=" + encodeURIComponent("เปิดหน้าจูนสปีด"), {mode: "no-cors", keepalive: true}).catch(() => {}); } catch (e) {}
+// นับว่ามีคนกรอกคำนวณจริง (ไม่เก็บค่าที่กรอก) → cnt.js
+["input", "change"].forEach((ev) => document.addEventListener(ev, (e) => { try {
+  if (!e.isTrusted || !window.CNT || e.target.id === "pkq") return;
+  window.CNT("เครื่องมือ/จูนสปีด/คำนวณ", "จูนสปีด: กรอกคำนวณ");
+} catch (err) {} }, { capture: true, passive: true }));
+document.addEventListener("click", (e) => { try {
+  if (!e.isTrusted || !window.CNT || !e.target.closest) return;
+  if (e.target.closest("button[data-pm]")) window.CNT("เครื่องมือ/จูนสปีด/เพิ่มมอน", "จูนสปีด: เพิ่มมอน", false);
+  else if (e.target.closest("button[data-rm]")) window.CNT("เครื่องมือ/จูนสปีด/ลบมอน", "จูนสปีด: ลบมอน", false);
+} catch (err) {} }, { capture: true, passive: true });
 </script></body></html>

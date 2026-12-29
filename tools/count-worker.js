@@ -4,6 +4,10 @@
 //   GET /hit?k=<คีย์>&t=<ชื่อที่อ่านได้>  → นับ +1 ของวันนี้ (เวลาไทย)
 //   GET /top?key=<รหัส>&days=7&p=<ขึ้นต้นด้วย>&limit=100 → ยอดรวมตามหมวด + รายวัน + อันดับ (limit สูงสุด 1000)
 //   GET /del?key=<รหัส>&k=<คีย์>           → ลบคีย์นั้นทุกวัน
+//   GET /visit?p=<หน้า>&r=<มาจาก>&u=1&l=<ภาษาเว็บ>&bl=<ภาษาเครื่อง> → นับคนเปิดหน้า (ตาราง visits แยกจาก hits)
+//        เก็บแค่: หน้า · คนไม่ซ้ำวันนี้ (เครื่องเช็กเอง ไม่มีรหัสประจำตัว) · ประเทศ (Cloudflare) · ชนิดเครื่อง · ชั่วโมงเวลาไทย · มาจากไหน · ภาษา
+//   GET /err?p=<หน้า>&m=<ข้อความ>&s=<ไฟล์:บรรทัด> → เก็บ error ที่เกิดในเครื่องคนใช้ (ตาราง errs)
+//   GET /del?key=<รหัส>&errs=1               → ล้างรายการ error ทั้งหมด
 //   GET /pub?days=1                          → สรุปยอดรวมเว็บหลัก (ไม่ต้องใช้รหัส ไม่มีข้อมูล VIP/คำค้นหา)
 //   POST /guild   body = รหัสผ่านหน้าสถิติกิลด์ (text/plain) → ข้อมูลสถิติกิลด์ (JSON) ถ้ารหัสถูก
 //   PUT  /guild?key=<รหัส>  body = JSON สถิติกิลด์          → เก็บข้อมูลใหม่ (เจ้าของเว็บเท่านั้น)
@@ -22,6 +26,13 @@ const today = (back = 0) => new Date(Date.now() + 7 * 3600e3 - back * 864e5).toI
 const devOf = (ua) => /iPad|Tablet/i.test(ua) ? "แท็บเล็ต" : /iPhone/i.test(ua) ? "iPhone" : /Android/i.test(ua) ? "มือถือ Android" : /Windows/i.test(ua) ? "คอม Windows" : /Macintosh|Mac OS/i.test(ua) ? "Mac" : /bot|crawl|spider|curl|python|wget/i.test(ua) ? "บอท/สคริปต์" : "อื่น ๆ";
 const vipLog = (db, req, kind) => db.prepare("INSERT INTO vip (day, kind, cc, dev, n) VALUES (?1, ?2, ?3, ?4, 1) ON CONFLICT(day, kind, cc, dev) DO UPDATE SET n = n + 1")
   .bind(today(), kind, String((req.cf && req.cf.country) || "??").slice(0, 4), devOf(req.headers.get("user-agent") || "")).run();
+// ค่าที่ยอมรับ (กันข้อมูลขยะ) · ไม่ตรงรายการ = ไม่บันทึกช่องนั้น
+const PAGES = new Set(["หน้าหลัก", "ข้ามพิภพ", "มินิเกม", "คู่มือ", "นำเข้า SWEX", "ตั้งเป้ารูน", "เช็กรูน", "จูนสปีด"]);
+const REFS = new Set(["line", "facebook", "google", "youtube", "discord", "tiktok", "reddit", "x", "bing", "อื่น ๆ", "ตรง/ไม่ทราบ"]);
+const LANGS = new Set(["th", "en", "zh", "ja", "ko"]);
+const isBot = (ua) => !ua || /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|curl|python|wget/i.test(ua);
+const thHour = () => String(new Date(Date.now() + 7 * 3600e3).getUTCHours()).padStart(2, "0");
+const okOrigin = (req) => /thaimapgame\.com|localhost/.test(req.headers.get("origin") || req.headers.get("referer") || "");
 let ready = false;
 async function init(db) {
   if (ready) return;
@@ -29,6 +40,8 @@ async function init(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS blobs (name TEXT PRIMARY KEY, body TEXT NOT NULL, at TEXT NOT NULL)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS fails (slot INTEGER PRIMARY KEY, n INTEGER NOT NULL)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS vip (day TEXT NOT NULL, kind TEXT NOT NULL, cc TEXT NOT NULL, dev TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind, cc, dev))").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS visits (day TEXT NOT NULL, kind TEXT NOT NULL, val TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind, val))").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS errs (day TEXT NOT NULL, pg TEXT NOT NULL, msg TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, pg, msg))").run();
   ready = true;
 }
 export default {
@@ -42,6 +55,30 @@ export default {
       const t = (u.searchParams.get("t") || "").slice(0, 200);
       if (!k) return new Response(null, { status: 204, headers: CORS });
       await env.DB.prepare("INSERT INTO hits (k, day, n, t) VALUES (?1, ?2, 1, ?3) ON CONFLICT(k, day) DO UPDATE SET n = n + 1, t = ?3").bind(k, today(), t).run();
+      return new Response(null, { status: 204, headers: CORS });
+    }
+    if (u.pathname === "/visit") {
+      if (!okOrigin(req)) return new Response(null, { status: 204, headers: CORS });
+      const q = u.searchParams, pg = q.get("p") || "";
+      if (!PAGES.has(pg)) return new Response(null, { status: 204, headers: CORS });
+      const ua = req.headers.get("user-agent") || "", dev = devOf(ua);
+      if (isBot(ua) || dev === "บอท/สคริปต์") return new Response(null, { status: 204, headers: CORS }); // บอท (เช่น Googlebot ที่รันหน้าเว็บ) ไม่นับเป็นคนเข้าเว็บ
+      const day = today(), rows = [["page", pg], ["cc", String((req.cf && req.cf.country) || "??").slice(0, 4)], ["dev", dev], ["hour", thHour()]];
+      if (q.get("u") === "1") rows.push(["uniq", "1"]);
+      const r = q.get("r"); if (r && REFS.has(r)) rows.push(["ref", r]);
+      const l = q.get("l"); if (l && LANGS.has(l)) rows.push(["lang", l]);
+      const bl = (q.get("bl") || "").toLowerCase(); if (/^[a-z]{2,3}$/.test(bl)) rows.push(["blang", bl]);
+      const st = env.DB.prepare("INSERT INTO visits (day, kind, val, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(day, kind, val) DO UPDATE SET n = n + 1");
+      await env.DB.batch(rows.map(([k, v]) => st.bind(day, k, v)));
+      return new Response(null, { status: 204, headers: CORS });
+    }
+    if (u.pathname === "/err") {
+      if (!okOrigin(req) || isBot(req.headers.get("user-agent") || "")) return new Response(null, { status: 204, headers: CORS });
+      const pg = u.searchParams.get("p") || "", m = (u.searchParams.get("m") || "").slice(0, 160), src = (u.searchParams.get("s") || "").slice(0, 60);
+      if (!PAGES.has(pg) || !m) return new Response(null, { status: 204, headers: CORS });
+      const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM errs WHERE day = ?1").bind(today()).first();
+      if (c && c.c >= 300) return new Response(null, { status: 204, headers: CORS }); // กันคนยิงข้อความขยะจนตารางบวม
+      await env.DB.prepare("INSERT INTO errs (day, pg, msg, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(day, pg, msg) DO UPDATE SET n = n + 1").bind(today(), pg, src ? `${m} · ${src}` : m).run();
       return new Response(null, { status: 204, headers: CORS });
     }
     if (u.pathname === "/guild") {
@@ -82,6 +119,7 @@ export default {
     }
     if ((u.pathname === "/top" || u.pathname === "/del") && (await sha(u.searchParams.get("key") || "")) !== KEY_HASH) return new Response("ต้องใส่รหัส", { status: 403, headers: CORS });
     if (u.pathname === "/del") {
+      if (u.searchParams.get("errs") === "1") { const e = await env.DB.prepare("DELETE FROM errs").run(); return Response.json({ deleted: e.meta.changes }, { headers: CORS }); }
       const r = await env.DB.prepare("DELETE FROM hits WHERE k = ?1").bind(u.searchParams.get("k") || "").run();
       return Response.json({ deleted: r.meta.changes }, { headers: CORS });
     }
@@ -90,11 +128,14 @@ export default {
       const lim = Math.min(1000, Math.max(1, parseInt(u.searchParams.get("limit") || "100", 10) || 100));
       const p = (u.searchParams.get("p") || "") + "%", since = today(days - 1);
       const r = await env.DB.prepare("SELECT k, MAX(t) AS t, SUM(n) AS n FROM hits WHERE day >= ?1 AND k LIKE ?2 GROUP BY k ORDER BY n DESC LIMIT ?3").bind(since, p, lim).all();
+      if (u.searchParams.get("only") === "1") return Response.json({ days, since, top: r.results }, { headers: CORS }); // ดึงเฉพาะหมวด (แท็บในหน้าสถิติ)
       // ยอดรวมทุกรายการ แยกตามหมวด (ส่วนก่อน "/" แรก เช่น เปิดทีม, ค้นหา, ไม่มีทีมแก้)
       const s = await env.DB.prepare("SELECT substr(k, 1, instr(k || '/', '/') - 1) AS cat, SUM(n) AS n, COUNT(DISTINCT k) AS items FROM hits WHERE day >= ?1 GROUP BY cat ORDER BY n DESC").bind(since).all();
-      const d = await env.DB.prepare("SELECT day, SUM(n) AS n FROM hits WHERE day >= ?1 GROUP BY day ORDER BY day").bind(since).all();
+      const d = await env.DB.prepare("SELECT day, substr(k, 1, instr(k || '/', '/') - 1) AS cat, SUM(n) AS n FROM hits WHERE day >= ?1 GROUP BY day, cat ORDER BY day").bind(since).all();
       const v = await env.DB.prepare("SELECT day, kind, cc, dev, n FROM vip WHERE day >= ?1 ORDER BY day").bind(since).all();
-      return Response.json({ days, since, total: s.results, byDay: d.results, top: r.results, vip: v.results }, { headers: CORS });
+      const vs = await env.DB.prepare("SELECT day, kind, val, n FROM visits WHERE day >= ?1").bind(since).all();
+      const er = await env.DB.prepare("SELECT pg, msg, SUM(n) AS n, MAX(day) AS last FROM errs WHERE day >= ?1 GROUP BY pg, msg ORDER BY n DESC LIMIT 100").bind(since).all();
+      return Response.json({ days, since, total: s.results, byDay: d.results, top: r.results, vip: v.results, visits: vs.results, errs: er.results }, { headers: CORS });
     }
     return new Response("siege-count ok", { headers: CORS });
   },

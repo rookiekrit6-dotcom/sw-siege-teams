@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>เช็กรูนเม็ดเดียว · ทีมสงคราม</title>
+<script src="cnt.js?v=20261230001510"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 *{box-sizing:border-box}
@@ -155,4 +156,10 @@ Object.assign(S, {slot: 2, lvl: 12, main: "SPD", subs: [{k:"HP%",v:"13",g:"",gem
 render();
 // นับสถิติ (ไม่เก็บตัวตน)
 try { if (location.protocol === "https:") fetch("https://siege-count.rookiekrit6.workers.dev/hit?k=" + encodeURIComponent("หน้ารูน/เช็กรูน") + "&t=" + encodeURIComponent("เปิดหน้าเช็กรูน"), {mode: "no-cors", keepalive: true}).catch(() => {}); } catch (e) {}
+// นับว่ามีคนกรอกคำนวณจริง (ครั้งแรกของการเปิดหน้า · ไม่เก็บค่าที่กรอก) → cnt.js
+["input", "change", "click"].forEach((ev) => document.addEventListener(ev, (e) => { try {
+  if (!e.isTrusted || !window.CNT) return;
+  if (ev === "click" && !(e.target.closest && e.target.closest("button[data-slot],button[data-anc]"))) return;
+  window.CNT("เครื่องมือ/เช็กรูน/คำนวณ", "เช็กรูน: กรอกคำนวณ");
+} catch (err) {} }, { capture: true, passive: true }));
 </script></body></html>

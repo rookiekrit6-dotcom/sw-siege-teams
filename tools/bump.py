@@ -4,11 +4,11 @@
 import json, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 v = time.strftime("%Y%m%d%H%M%S")
-for name in ("index.html", "guide.html", "games.html"):
+for name in ("index.html", "guide.html", "games.html", "import.html", "rune.html", "check.html", "speed.html"):
   p = os.path.join(ROOT, name)
   h = open(p, encoding="utf-8").read()
   h = re.sub(r'window\.APP_V = "[^"]*"', f'window.APP_V = "{v}"', h)
-  h = re.sub(r'(app\.js|style\.css|i18n\.js)\?v=[\w.]+', lambda m: f"{m.group(1)}?v={v}", h)
+  h = re.sub(r'(app\.js|style\.css|i18n\.js|cnt\.js)\?v=[\w.]+', lambda m: f"{m.group(1)}?v={v}", h)
   open(p, "w", encoding="utf-8").write(h)
 # หน้า ศึกกิลด์ข้ามพิภพ (wgb.html) สร้างจาก index.html ทุกครั้ง โค้ดชุดเดียวกัน (app.js อ่าน window.SITE)
 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_wgb_page.py")], check=True)

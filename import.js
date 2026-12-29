@@ -333,6 +333,7 @@
       out.push(["history.json", `{"updated":${JSON.stringify(hist.updated)},\n"rows":[\n${hist.rows.map((r) => JSON.stringify(r)).join(",\n")}\n],\n"seen":${JSON.stringify(hist.seen)}}\n`]);
     }
     if (newMons.length) out.push(["monsters.json", JSON.stringify(mons)]);
+    try { if (window.CNT) window.CNT("นำเข้า/อ่านไฟล์สำเร็จ", "นำเข้า SWEX: อ่านไฟล์สำเร็จ"); } catch (e) { /* นับไม่ได้ก็ไม่เป็นไร */ }
     if (!out.length) { log("ไม่มีอะไรใหม่ ไม่ต้องอัปโหลด"); return; }
     $("#dl").innerHTML = `<p><b>ขั้นต่อไป:</b> กดดาวน์โหลดทุกไฟล์ด้านล่าง แล้วอัปโหลดเข้าโฟลเดอร์ <code>data</code> ใน GitHub ทับไฟล์เดิม</p>` +
       out.map(([nm, txt]) => {

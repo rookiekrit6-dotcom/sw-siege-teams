@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://siege-count.rookiekrit6.workers.dev https://cloudflareinsights.com https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script src="cnt.js?v=20261230001510"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>มินิเกม · ทีมสงครามแห่งการยึดครอง</title>
@@ -68,7 +69,7 @@ html[lang="ja"] .top h1,html[lang="zh"] .top h1{word-break:keep-all;overflow-wra
 .spd{color:var(--gold);font-weight:700}
 .load{text-align:center;color:var(--mute);padding:30px}
 </style>
-<script src="i18n.js?v=20261229230355"></script>
+<script src="i18n.js?v=20261230001510"></script>
 </head>
 <body>
 <main>
@@ -138,7 +139,17 @@ html[lang="ja"] .top h1,html[lang="zh"] .top h1{word-break:keep-all;overflow-wra
 
   let game = "counter", score = { ok: 0, n: 0 };
   const head = () => `<div class="score"><span>ถูก ${score.ok} / ${score.n}</span><span>${score.n ? Math.round((score.ok / score.n) * 100) + "%" : ""}</span></div>`;
-  const done = (ok, msg) => { score.n++; if (ok) score.ok++; $("#res").innerHTML = (ok ? `<span class="ok">✅ ถูกต้อง!</span>` : `<span class="bad">❌ ยังไม่ใช่</span>`) + (msg ? `<div style="font-weight:400;font-size:.85rem;margin-top:4px">${msg}</div>` : ""); $("#next").hidden = false; $(".score").outerHTML = head(); };
+  const GNAME = { counter: "ทายทีมแก้", speed: "ใครออกก่อน" }, played = { counter: 0, speed: 0 };
+  const gcnt = (ok) => { // นับการเล่น (ไม่เก็บตัวตน) → cnt.js
+    try {
+      if (!window.CNT) return;
+      const g = GNAME[game] || game, n = ++played[game];
+      window.CNT(`มินิเกม/${g}/ตอบ`, `มินิเกม ${g}: ตอบ`, false);
+      if (ok) window.CNT(`มินิเกม/${g}/ตอบถูก`, `มินิเกม ${g}: ตอบถูก`, false);
+      if (n === 1 || n === 5 || n === 10 || n === 20) window.CNT(`มินิเกม/${g}/เล่นถึง ${n} ข้อ`, `มินิเกม ${g}: เล่นถึง ${n} ข้อ`);
+    } catch (e) { /* การนับห้ามทำให้เกมพัง */ }
+  };
+  const done = (ok, msg) => { score.n++; if (ok) score.ok++; gcnt(ok); $("#res").innerHTML = (ok ? `<span class="ok">✅ ถูกต้อง!</span>` : `<span class="bad">❌ ยังไม่ใช่</span>`) + (msg ? `<div style="font-weight:400;font-size:.85rem;margin-top:4px">${msg}</div>` : ""); $("#next").hidden = false; $(".score").outerHTML = head(); };
 
   // 1) ทายทีมแก้
   function counter() {
