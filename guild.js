@@ -604,8 +604,8 @@
     const trend = last == null ? "รอบล่าสุดไม่ได้ลงตี" : played.length < 2 ? `รอบล่าสุด ${last[0]}/${last[1]}` : `รอบล่าสุด ${last[0]}/${last[1]} (${lp >= avg + 5 ? "ดีกว่าปกติ 📈" : lp <= avg - 5 ? "แย่กว่าปกติ 📉" : "พอ ๆ กับปกติ"})`;
     const bestD = m.dk.filter((d) => d.n >= 3).sort((a, b) => b.h / b.n - a.h / a.n)[0];
     const bits = [`ลงตี ${played.length}/${tot} รอบ`, m.an ? `ชนะเฉลี่ย ${avg}%` : "", trend,
-      m.lost[0] ? `แพ้เด็ค ${m.lost[0].d.map(esc).join(" / ")} บ่อยสุด` : "",
-      bestD && bestD.h ? `เด็คกันดีสุด ${bestD.d.map(esc).join(" / ")} (${bestD.h}/${bestD.n})` : ""].filter(Boolean);
+      m.lost[0] ? `แพ้เด็ค ${esc(nmT(m.lost[0].d).replace(/\//g, " / "))} บ่อยสุด` : "",
+      bestD && bestD.h ? `เด็คกันดีสุด ${esc(nmT(bestD.d).replace(/\//g, " / "))} (${bestD.h}/${bestD.n})` : ""].filter(Boolean);
     return `<p class="msum">📝 ${bits.join(" · ")}</p>`;
   }
   function members() {
