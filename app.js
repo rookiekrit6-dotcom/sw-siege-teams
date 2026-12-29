@@ -468,7 +468,7 @@
   const two = (t, x) => (t.side === "atk" ? t.m : x.atk).length <= 2;
   // ทีมตีที่ใช้แค่มอนเกิด ≤4 ดาว (ตัวกรอง "ทีมตี 4★ ลงไป")
   const nat4 = (team) => team.filter(Boolean).every((k) => MON[k] && MON[k].s && MON[k].s <= 4);
-  const musFor = (t) => t.mus.filter((x) => (!state.season || x.season === state.season) && (state.data !== "two" || two(t, x)) && (state.star !== "4" || t.side !== "def" || nat4(x.atk)));
+  const musFor = (t) => t.mus.filter((x) => (!state.season || x.season === state.season) && (state.data !== "two" || two(t, x)));
 
   /* ---------- filtering ---------- */
   function baseFilter(t, ignorePick) {
@@ -479,7 +479,7 @@
     if (state.data === "two" && !mus.length) return false;
     if (state.data === "mine" && !(BOX && (t.side === "atk" ? mus.length && ownsAll(t.m) : mus.some((x) => ownsAll(x.atk))))) return false;
     if (state.season && !mus.length) return false;
-    if (state.star === "4" && (t.side === "atk" ? !nat4(t.m) : !mus.length)) return false;
+    if (state.star === "4" && t.side === "atk" && !nat4(t.m)) return false; // ตัวกรองดาวใช้เฉพาะแท็บทีมโจมตี (ตั้งรับแบ่งด้วยปุ่มบ้านอยู่แล้ว)
     if (state.el && !t.m.some((k) => MON[k] && MON[k].el === state.el)) return false;
     if (state.q && !teamMatch(t.m, state.q)) return false; // ค้นเฉพาะ 3 ตัวหลักของการ์ด ไม่นับทีมที่อยู่ด้านล่าง
     if (!ignorePick && state.pick.length && !state.pick.every((k) => t.m.includes(k))) return false;
@@ -937,7 +937,9 @@
     state.base = b === "4" ? "4" : "5"; setPressed("#baseSeg button", "b", state.base);
     try { if (!WGB) localStorage.setItem("base.v1", state.base); } catch (e) {}
   }
-  function setMode(m) { state.mode = m; setPressed("#tabs button", "m", m); }
+  // ปุ่ม "ทีมตี 5★/4★ ลงไป" โชว์เฉพาะแท็บทีมโจมตี
+  function syncStar() { const s = $("#starSeg"); if (!s) return; const on = state.mode === "atk"; s.hidden = !on; const d = s.previousElementSibling; if (d && d.classList.contains("divider")) d.hidden = !on; }
+  function setMode(m) { state.mode = m; setPressed("#tabs button", "m", m); syncStar(); }
 
   function toast(msg) {
     const t = $("#toast");
@@ -1030,7 +1032,7 @@
     });
     const starSeg = $("#starSeg");
     if (starSeg) {
-      setPressed("#starSeg button", "s", state.star);
+      setPressed("#starSeg button", "s", state.star); syncStar();
       starSeg.addEventListener("click", (e) => {
         const b = e.target.closest("button[data-s]"); if (!b) return;
         state.star = b.dataset.s; try { localStorage.setItem("star.v1", state.star); } catch (err) {}
