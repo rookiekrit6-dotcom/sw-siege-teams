@@ -17,13 +17,17 @@ h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="descriptio
 rep('<meta property="og:title" content="ทีมสงครามแห่งการยึดครอง">', '<meta property="og:title" content="ศึกกิลด์ข้ามพิภพ">')
 h = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="ทีมตีที่ชนะเด็คศัตรูในศึกกิลด์ข้ามพิภพ">', h)
 rep("<h1>ทีมสงครามแห่งการยึดครอง</h1>", "<h1>ศึกกิลด์ข้ามพิภพ</h1>")
-rep("กดเด็คเพื่อดูทีมที่ตีชนะและรูน", "กดเด็คศัตรูเพื่อดูทีมที่เราตีชนะ")
+rep("กดเด็คเพื่อดูทีมที่ตีชนะและรูน", "กดเด็คตั้งรับเพื่อดูทีมที่เราตีชนะ")
 rep('<a href="./" aria-current="page">🏰 สงครามยึดครอง</a><a href="wgb.html">🌍 ศึกกิลด์ข้ามพิภพ<span class="mnew">ใหม่</span></a>',
     '<a href="./">🏰 สงครามยึดครอง</a><a href="wgb.html" aria-current="page">🌍 ศึกกิลด์ข้ามพิภพ</a>')
 h, n = re.subn(r'\s*<div class="basetabs" id="baseSeg".*?</div>', "", h, flags=re.S)
 if n != 1:
     raise SystemExit("make_wgb_page: ไม่เจอปุ่มบ้าน")
-rep('alt="">ทีมตั้งรับ</button>', 'alt="">เด็คศัตรู</button>')
+rep('alt="">ทีมตั้งรับ</button>', 'alt="">เด็คตั้งรับ</button>')
+# ข้ามพิภพไม่แบ่งดาว → ไม่มีปุ่ม "ทีมตี 5★/4★ ลงไป"
+h, n = re.subn(r'\s*<span class="divider" aria-hidden="true"></span>\s*<div class="seg" id="starSeg".*?</div>', "", h, flags=re.S)
+if n != 1:
+    raise SystemExit("make_wgb_page: ไม่เจอปุ่มดาวทีมตี")
 rep('alt="">ทีมโจมตี</button>', 'alt="">ทีมตี</button>')
 rep('window.APP_V = ', 'window.SITE = "wgb"; window.APP_V = ')
 h = h.replace("<!-- generated -->", "")
