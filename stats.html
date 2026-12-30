@@ -65,6 +65,30 @@ h3{font-size:15px;color:var(--mute);margin:14px 2px 6px}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px;vertical-align:middle}.lg i:first-child{margin-left:0}
 .cat.warn b{color:#ff8a7a}
 .danger{color:#ffb0a6;border-color:#7a3a30}
+.rt-q{width:100%;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--txt);min-height:46px;margin:0 0 10px}
+.rt-row{display:flex;margin-bottom:8px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.rt-tier{width:60px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 2px}.rt-tier b{font-size:24px;font-weight:800;color:#1b120a;line-height:1.05}.rt-tier small{font-size:11px;font-weight:700;color:#2a1c0e}
+.rt-mons{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px 2px;padding:10px 6px}
+.rt-mon{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:center;min-width:0}
+.rt-ic{position:relative;width:52px;height:52px;margin:0 auto;border-radius:12px;padding:2px;background:var(--el)}.rt-ic img{width:48px;height:48px;border-radius:10px;display:block}
+.rt-sc{position:absolute;left:-7px;bottom:-6px;min-width:26px;height:20px;padding:0 4px;border-radius:10px;background:#ffd166;color:#1b120a;font-size:12px;font-weight:800;line-height:17px;border:2px solid var(--card)}
+.rt-ar{position:absolute;right:-6px;top:-6px;width:19px;height:19px;border-radius:50%;font-size:10px;line-height:16px;color:#10100c;font-weight:800;border:2px solid var(--card)}
+.rt-nm{margin-top:6px;font-size:12px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.rt-nm sup,.rt-n sup{color:var(--gold)}.rt-wr{font-size:11px;font-weight:800}
+.rt-list{display:flex;flex-direction:column;gap:6px}
+.rt-li{display:grid;grid-template-columns:28px 46px 1fr auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.rt-rk{font-weight:800;color:var(--mute);text-align:center}.rt-li img{width:46px;height:46px;border-radius:10px;border:2px solid var(--el)}
+.rt-n{font-weight:700;font-size:15px;line-height:1.2;min-width:0}.rt-n small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.rt-v{text-align:right;font-weight:800;font-size:16px}.rt-v small{display:block;font-size:11px;font-weight:600;color:var(--mute)}
+.rt-how{font-size:13px;color:var(--mute);margin-top:12px}.rt-how b{color:var(--txt)}
+.rt-pk{position:fixed;inset:0;z-index:50;background:#000a;display:flex;align-items:flex-end;justify-content:center}.rt-pk[hidden]{display:none}
+.rt-pkb{width:min(560px,100%);max-height:86vh;overflow-y:auto;background:linear-gradient(160deg,#33261b,#1d150e);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 16px 20px}
+.rt-pkh{display:flex;gap:12px;align-items:center}.rt-pkh img{width:60px;height:60px;border-radius:14px;border:3px solid var(--el)}
+.rt-h3{font-size:18px;font-weight:800;line-height:1.2}.rt-h3 small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.rt-big{margin-left:auto;text-align:center}.rt-big b{display:block;font-size:30px;line-height:1;color:#ffd166}.rt-big small{font-size:11px;color:var(--mute)}
+.rt-x{background:none;border:0;color:var(--mute);font-size:22px;cursor:pointer;padding:0 0 0 6px}
+.rt-cmp div{margin:8px 0}.rt-t{display:flex;justify-content:space-between;font-size:14px}.rt-t span{color:var(--mute)}
+.rt-g{height:9px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:4px}.rt-g i{display:block;height:100%;border-radius:9px;background:var(--gold)}
+.rt-badge{margin-top:10px;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -72,6 +96,7 @@ h3{font-size:15px;color:var(--mute);margin:14px 2px 6px}
   <header><h1>📈 สถิติการใช้งานเว็บ</h1><button class="out" id="out" hidden>ออกจากระบบ</button></header>
   <div id="main"></div>
 </main>
-<script src="stats.js?v=20261230d"></script>
+<script src="stats-rta.js?v=20261230e"></script>
+<script src="stats.js?v=20261230e"></script>
 </body>
 </html>

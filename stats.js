@@ -105,7 +105,7 @@
 
   // ---------- แท็บ ----------
   // สองเว็บ: เว็บสงคราม (siege) / เว็บรวมแมพ thaimapgame.com (hub: kind "h.*", error "รวมแมพ·*", คีย์ "H|*")
-  const SITES = [["siege", "🏰 เว็บสงคราม"], ["hub", "🎮 เว็บรวมแมพ"]];
+  const SITES = [["siege", "🏰 เว็บสงคราม"], ["hub", "🎮 เว็บรวมแมพ"], ["rta", "🏆 เทียร์ RTA"]];
   const TABS_SIEGE = [["all", "📊 ภาพรวม"], ["visit", "👣 คนเข้าเว็บ"], ["lang", "🌐 ภาษา"], ["btn", "🎛️ ปุ่มที่กด"], ["play", "🎮 เกม & เครื่องมือ"], ["err", "⚠️ Error"]];
   const TABS_HUB = [["all", "📊 ภาพรวม"], ["visit", "👣 คนเข้าเว็บ"], ["lang", "🌐 ภาษา"], ["err", "⚠️ Error"]];
   const tabsOf = () => (S.site === "hub" ? TABS_HUB : TABS_SIEGE);
@@ -273,7 +273,22 @@
       ${keys.length ? keys.map((k) => { const xs = g.get(k).sort((a, b) => b.n - a.n); return `<h2>${esc(HUB_L[k] || k)} <span class="hcnt">${num(sum(xs))} ครั้ง</span></h2>${bars(xs.slice(0, 15).map((x) => ({ l: esc(x.l), n: x.n })), { pct: xs.length > 1 })}${xs.length > 15 ? `<p class="hint">และอีก ${num(xs.length - 15)} รายการ</p>` : ""}`; }).join("") : `<div class="card"><p class="hint">ยังไม่มีคนกดในช่วงนี้ (เริ่มนับตั้งแต่อัปเว็บรอบนี้)</p></div>`}`;
   }
 
+  // แท็บเทียร์ RTA (ส่วนตัว) · ข้อมูลจาก Worker /rta ใช้รหัสเดียวกัน · หน้าตาอยู่ใน stats-rta.js
+  function drawRta() {
+    const msg = S.rtaErr ? `<div class="card"><p class="hint">⚠️ ${esc(S.rtaErr)}</p><button class="reload" data-rtaretry>ลองใหม่</button></div>` : `<p class="hint">⏳ กำลังโหลดข้อมูล RTA…</p>`;
+    $("#main").innerHTML = `<div class="chips site">${SITES.map(([k, l]) => `<button data-site="${k}" aria-pressed="${S.site === k}">${l}</button>`).join("")}</div><div id="rtaBox">${S.rta ? "" : msg}</div>`;
+    if (S.rta) { if (window.RTAV) window.RTAV.mount(S.rta); return; }
+    if (S.rtaBusy || S.rtaErr) return;
+    S.rtaBusy = true;
+    fetch(`${API.replace("/top", "/rta")}?key=${encodeURIComponent(S.key)}`, { cache: "no-store", referrerPolicy: "no-referrer" })
+      .then((r) => { if (r.status === 404) throw new Error("none"); if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then((d) => { S.rta = d; })
+      .catch((e) => { S.rtaErr = e.message === "none" ? "ยังไม่มีข้อมูล RTA" : "โหลดข้อมูล RTA ไม่สำเร็จ"; })
+      .finally(() => { S.rtaBusy = false; if (S.site === "rta") drawRta(); });
+  }
+
   function draw() {
+    if (S.site === "rta") return drawRta();
     if (S.tab !== "all" || S.site === "hub") return drawTab();
     loadSiege();
     const isHub = (c) => String(c).startsWith("H|");
@@ -326,8 +341,9 @@
   }
 
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-days],[data-cat],[data-more],[data-reload],[data-tab],[data-site],[data-clrerr],#out");
+    const t = e.target.closest("[data-days],[data-cat],[data-more],[data-reload],[data-tab],[data-site],[data-clrerr],[data-rtaretry],#out");
     if (!t) return;
+    if (t.hasAttribute("data-rtaretry")) { S.rtaErr = ""; drawRta(); return; }
     if (t.id === "out") { ss.del(SK); S.data = null; S.key = ""; login(""); return; }
     if (!S.data) return;
     if (t.dataset.days) { S.days = Number(t.dataset.days); S.cat = ""; S.show = 30; S.clr = 0; S.extraErr = false; load(S.key); return; }
@@ -340,7 +356,7 @@
     draw();
   });
 
-  try { if (sessionStorage.getItem("ssite.v1") === "hub") S.site = "hub"; const tb = sessionStorage.getItem("stab.v1"); if (tabsOf().some((x) => x[0] === tb)) S.tab = tb; } catch (e) { /* */ }
+  try { const sv = sessionStorage.getItem("ssite.v1"); if (sv === "hub" || sv === "rta") S.site = sv; const tb = sessionStorage.getItem("stab.v1"); if (tabsOf().some((x) => x[0] === tb)) S.tab = tb; } catch (e) { /* */ }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-tab]"); if (b) ss.set("stab.v1", b.dataset.tab); });
   const saved = ss.get(SK);
   if (saved) load(saved); else login("");

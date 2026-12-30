@@ -12,6 +12,7 @@
 //   GET /pub?days=1                          → สรุปยอดรวมเว็บหลัก (ไม่ต้องใช้รหัส ไม่มีข้อมูล VIP/คำค้นหา)
 //   POST /guild   body = รหัสผ่านหน้าสถิติกิลด์ (text/plain) → ข้อมูลสถิติกิลด์ (JSON) ถ้ารหัสถูก
 //   PUT  /guild?key=<รหัส>  body = JSON สถิติกิลด์          → เก็บข้อมูลใหม่ (เจ้าของเว็บเท่านั้น)
+//   GET/PUT /rta?key=<รหัสสถิติ>                       → ข้อมูลเทียร์ RTA ส่วนตัว (หน้าสถิติลับเท่านั้น)
 // รหัสผ่านหน้าสถิติกิลด์อยู่ใน secret GUILD_PW (ตั้งใน Cloudflare เท่านั้น ไม่อยู่ในโค้ดหรือ GitHub)
 // หน้า VIP: นับครั้งที่เข้าสำเร็จ/ใส่รหัสผิด ต่อวัน แยกตามประเทศ (จาก Cloudflare) + ชนิดเครื่อง — ไม่เก็บ IP
 // ใส่รหัสผิดเกิน 20 ครั้งใน 10 นาที → ปิดรับ 10 นาที (นับรวม ไม่เก็บ IP)
@@ -131,7 +132,21 @@ export default {
       const t = await env.DB.prepare("SELECT MAX(t) AS t, SUM(n) AS n FROM hits WHERE day >= ?1 AND k LIKE 'เปิดทีม/%' GROUP BY k ORDER BY n DESC LIMIT 15").bind(since).all();
       return Response.json({ days, since, total: s.results, byDay: d.results, topTeams: t.results }, { headers: { ...CORS, "cache-control": "no-store" } });
     }
-    if ((u.pathname === "/top" || u.pathname === "/del") && (await sha(u.searchParams.get("key") || "")) !== KEY_HASH) return new Response("ต้องใส่รหัส", { status: 403, headers: CORS });
+    // ข้อมูล RTA ส่วนตัว (ดูได้เฉพาะในหน้าสถิติลับ ต้องใช้รหัสสถิติ) · ไม่อยู่ใน GitHub
+    if (u.pathname === "/rta") {
+      if ((await sha(u.searchParams.get("key") || "")) !== KEY_HASH) return new Response("ต้องใส่รหัส", { status: 403, headers: CORS });
+      if (req.method === "PUT") {
+        const body = await req.text();
+        try { JSON.parse(body); } catch (e) { return new Response("JSON ไม่ถูกต้อง", { status: 400, headers: CORS }); }
+        if (body.length > 900000) return new Response("ข้อมูลใหญ่เกิน", { status: 413, headers: CORS });
+        await env.DB.prepare("INSERT INTO blobs (name, body, at) VALUES ('rta', ?1, ?2) ON CONFLICT(name) DO UPDATE SET body = ?1, at = ?2").bind(body, new Date().toISOString()).run();
+        return Response.json({ ok: true, bytes: body.length }, { headers: CORS });
+      }
+      const row = await env.DB.prepare("SELECT body, at FROM blobs WHERE name = 'rta'").first();
+      if (!row) return new Response("ยังไม่มีข้อมูล", { status: 404, headers: CORS });
+      return new Response(row.body, { headers: { ...CORS, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+    }
+    if ((u.pathname === "/top" || u.pathname === "/del") &&(await sha(u.searchParams.get("key") || "")) !== KEY_HASH) return new Response("ต้องใส่รหัส", { status: 403, headers: CORS });
     if (u.pathname === "/del") {
       const ew = u.searchParams.get("errs"); // 1 = ทั้งหมด · hub = เฉพาะเว็บรวมแมพ · siege = เฉพาะเว็บสงคราม
       if (ew === "1" || ew === "hub" || ew === "siege") {
