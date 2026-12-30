@@ -825,6 +825,44 @@
 
 
   /* ---------- หน้าสถิติ ---------- */
+  // อันดับมอนยอดนิยม 100 อันดับ: รวมบันทึกไฟต์ของกิลด์เรา ทั้งสงครามยึดครองและข้ามพิภพ (โหลดตอนเปิดแท็บสถิติครั้งแรก)
+  const RK = { side: "atk", rows: null, busy: false, from: "", to: "" };
+  async function loadRank() {
+    if (RK.rows || RK.busy) return;
+    RK.busy = true;
+    const v = "?v=" + (window.APP_V || "");
+    const get = (u) => fetch(u + v, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { rows: [] })).catch(() => ({ rows: [] }));
+    const [a, b] = await Promise.all([get("data/history.json"), get("data/wgb/history.json")]);
+    RK.rows = [...(a.rows || []), ...(b.rows || [])];
+    const ds = RK.rows.map((r) => r[0]).filter(Boolean).sort();
+    RK.from = ds[0] || ""; RK.to = ds[ds.length - 1] || "";
+    RK.busy = false;
+    if (state.mode === "stats") renderStats();
+  }
+  function rankList(side) {
+    const byId = build.byId || {}, c = new Map();
+    for (const r of RK.rows || []) {
+      const ks = new Set((side === "atk" ? r[3] : r[4]).map((i) => byId[i]).filter(Boolean)); // ตัวเดียวกันในไฟต์เดียว นับครั้งเดียว
+      for (const k of ks) { const o = c.get(k) || { k, n: 0, w: 0 }; o.n++; o.w += r[5] ? 1 : 0; c.set(k, o); }
+    }
+    return [...c.values()].sort((a, b) => b.n - a.n || b.w - a.w || monName(a.k).localeCompare(monName(b.k), "th")).slice(0, 100);
+  }
+  function rankHTML() {
+    if (!RK.rows) { loadRank(); return '<h2 class="sec">🏆 มอนยอดนิยม 100 อันดับ</h2><p class="hint">⏳ กำลังโหลด…</p>'; }
+    const list = rankList(RK.side), max = list.length ? list[0].n : 1;
+    const lab = (o) => RK.side === "atk" ? `ใช้ ${o.n} ไฟต์ · ชนะ ${Math.round((o.w / o.n) * 100)}%` : `เจอ ${o.n} ไฟต์ · ตีแตก ${Math.round((o.w / o.n) * 100)}%`;
+    const rows = list.map((o, i) => `<div class="st-bar rk-row"><span class="rk-n">${i + 1}</span>${monHTML(o.k)}<span class="rk-mid"><span class="st-track"><span style="width:${Math.max(6, (o.n / max) * 100)}%"></span></span><small>${lab(o)}</small></span></div>`).join("");
+    return `<h2 class="sec">🏆 มอนยอดนิยม 100 อันดับ</h2>
+      <div class="seg rk-seg" role="group"><button type="button" data-rk="atk" aria-pressed="${RK.side === "atk"}">⚔️ ใช้โจมตี</button><button type="button" data-rk="def" aria-pressed="${RK.side === "def"}">🛡️ เจอในตั้งรับ</button></div>
+      <p class="hint">${RK.side === "atk" ? "มอนที่กิลด์เราใช้ตีบ่อยที่สุด" : "มอนในเด็คศัตรูที่กิลด์เราเจอบ่อยที่สุด"} · รวมสงครามยึดครองและข้ามพิภพ ${(RK.rows.length).toLocaleString("th-TH")} ไฟต์ (${RK.from ? thDate(RK.from) : "-"} – ${RK.to ? thDate(RK.to) : "-"}) · นับจากข้อมูลกิลด์เรา ไม่ใช่ทั้งเซิร์ฟเวอร์</p>
+      <div class="st-list rk-box" id="rkBox" tabindex="0">${rows}</div>
+      ${list.length > 10 ? `<p class="hint rk-tip">↕️ เลื่อนในกรอบเพื่อดูอันดับ 11–${list.length}</p>` : ""}`;
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-rk]"); if (!b || RK.side === b.dataset.rk) return;
+    RK.side = b.dataset.rk; track("สถิติ/มอนยอดนิยม/" + (RK.side === "atk" ? "โจมตี" : "ตั้งรับ"));
+    const y = window.scrollY; renderStats(); window.scrollTo(0, y);
+  });
   function renderStats() {
     const BL = WGB ? "" : ` บ้าน ${state.base}★`; // ข้ามพิภพไม่มีบ้าน
     const defs = TEAMS.def.filter((t) => t.mus.length), atks = TEAMS.atk.filter((t) => t.mus.length);
@@ -832,12 +870,6 @@
     const oldN = MUS.filter((x) => isOld(x.date)).length;
     $("#cnt").textContent = `สรุปจากข้อมูลทีมตีชนะ ${MUS.length} คู่`;
     const box = (n, l) => `<div class="st-box"><b>${n}</b><span>${l}</span></div>`;
-    // มอนที่ใช้ตีบ่อย
-    const used = {};
-    MUS.forEach((x) => x.atk.forEach((k) => (used[k] = (used[k] || 0) + 1)));
-    const top = Object.entries(used).sort((a, b) => b[1] - a[1] || monName(a[0]).localeCompare(monName(b[0]), "th")).slice(0, 10);
-    const max = top.length ? top[0][1] : 1;
-    const bars = top.map(([k, n]) => `<div class="st-bar">${monHTML(k)}<span class="st-track"><span style="width:${Math.max(8, (n / max) * 100)}%"></span></span><b>${n}</b></div>`).join("");
     // เด็คที่มีทีมแก้มากสุด
     const most = [...defs].sort((a, b) => b.mus.length - a.mus.length || (a.rank ?? 1e9) - (b.rank ?? 1e9)).slice(0, 5);
     const decks = most.map((t) => `<a class="st-deck" href="#${esc(t.id)}"><span class="mons">${t.m.map((k, i) => monHTML(k, "", i === 0 && t.lead ? LEAD : "")).join("")}</span><span class="tag">${t.mus.length} ทีมแก้</span></a>`).join("");
@@ -861,7 +893,7 @@
       ${hardHTML ? `<h2 class="sec">🧱 ${WGB ? "เด็คแข็ง" : "บ้านแข็ง" + BL} (โดนตี 5 ครั้งขึ้นไป ชนะไม่ถึงครึ่ง)</h2><div class="st-list">${hardHTML}</div>` : ""}
       <h2 class="sec">ข้อมูลทีมแก้</h2>
       <div class="st-grid">${box(MUS.length, "คู่ทีมตีชนะ")}${box(defs.length, "เด็คตั้งรับที่มีทีมแก้")}${box(build.nRows || 0, "ไฟต์ที่บันทึกไว้")}${box(latest ? thDate(latest) : "-", "ข้อมูลล่าสุดตีเมื่อ")}</div>
-      <h2 class="sec">มอนที่ใช้ตีบ่อยที่สุด</h2><div class="st-list">${bars}</div>
+      ${rankHTML()}
       <h2 class="sec">เด็คตั้งรับที่มีทีมแก้มากที่สุด</h2><div class="st-list">${decks}</div>
       ${WGB ? "" : `<h2 class="sec">มอนในเว็บแยกตามดาวโดยกำเนิด</h2>
       <div class="st-grid">${[5, 4, 3, 2, 1].map((n) => { const c = Object.values(MON).filter((v) => v.s === n).length; return c ? `<div class="st-box"><b>${c}</b><span>${n}★ โดยกำเนิด</span></div>` : ""; }).join("")}</div>

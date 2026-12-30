@@ -592,3 +592,12 @@ body.ms-on{overflow:hidden}
 .msx-fx{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.msx-fx span{display:inline-flex;align-items:center;gap:3px;background:var(--card);border-radius:99px;padding:1px 8px 1px 4px;font-size:.72rem}
 
 #starSeg[hidden],.filter-row .divider[hidden]{display:none}
+/* อันดับมอนยอดนิยม 100 อันดับ (แท็บสถิติ) */
+.rk-seg{margin:0 0 8px}
+.rk-row .rk-n{min-width:2.2em;text-align:center;font-weight:800;color:var(--mute)}
+.rk-row .rk-mid{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rk-row .rk-mid .st-track{flex:none;width:100%}
+.rk-row .rk-mid small{font-size:.78rem;color:var(--mute)}
+.rk-box{max-height:calc(10 * 64px + 9 * 8px);overflow-y:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18);scrollbar-width:thin}
+.rk-box:focus-visible{outline:2px solid var(--fill)}
+.rk-tip{margin-top:6px;text-align:center}
