@@ -572,10 +572,21 @@
 
   // ---------- 📖 หน้ามอนแต่ละตัว: อยู่ในทีมตีไหน / เด็คป้องกันไหน / คู่หูที่ใช้บ่อย (ดูตามบ้านที่เลือกอยู่) ----------
   const monBtns = (ms) => `<span class="mon-links">${ms.filter(Boolean).map((k) => `<button type="button" class="link-btn" data-mon="${esc(k)}">📖 ${esc(monName(k))}</button>`).join("")}</span>`;
+  // หน้ามอนรวมทุกบ้าน (ไม่ขึ้นกับปุ่มบ้าน 5★/4★): ทีมเดียวกันที่อยู่ทั้งสองบ้านรวมเป็นแถวเดียว ลิงก์ไปบ้านที่ใช้บ่อยกว่า
+  function mergeBases(list) {
+    const g = new Map();
+    for (const t of list) {
+      const key = [...t.m].sort().join("|"), o = g.get(key);
+      if (!o) { g.set(key, { ...t, mus: [...t.mus], _n: (t.use || 0) + (t.seen || 0) }); continue; }
+      o.use = (o.use || 0) + (t.use || 0); o.useW = (o.useW || 0) + (t.useW || 0); o.seen = (o.seen || 0) + (t.seen || 0); o.mus = o.mus.concat(t.mus);
+      const n = (t.use || 0) + (t.seen || 0); if (n > o._n) { o.id = t.id; o.m = t.m; o._n = n; }
+    }
+    return [...g.values()];
+  }
   function monSheetHTML(k) {
-    const m = MON[k] || {}, b = state.base;
-    const atk = (TEAMS.atk || []).filter((t) => t.base === b && t.m.includes(k));
-    const def = (TEAMS.def || []).filter((t) => t.base === b && t.m.includes(k));
+    const m = MON[k] || {};
+    const atk = mergeBases((TEAMS.atk || []).filter((t) => t.m.includes(k)));
+    const def = mergeBases((TEAMS.def || []).filter((t) => t.m.includes(k)));
     const aw = atk.reduce((a, t) => a + (t.useW || 0), 0), an = atk.reduce((a, t) => a + (t.use || 0), 0);
     const seen = def.reduce((a, t) => a + (t.seen || 0), 0);
     const pal = {};
@@ -587,14 +598,14 @@
     const star = m.s ? "★".repeat(Math.min(6, m.s)) : "";
     return `<div class="ms-box" role="document">
       <button type="button" class="ms-close" data-msclose="1" aria-label="ปิด">✕</button>
-      <div class="ms-head">${dimg(k, 'alt="" width="72" height="72"')}<div><h2>${esc(monName(k))}</h2><p class="hint">${EL[m.el] ? "ธาตุ" + esc(EL[m.el][0]) : ""} ${star} · ข้อมูลบ้าน ${b}★</p></div></div>
+      <div class="ms-head">${dimg(k, 'alt="" width="72" height="72"')}<div><h2>${esc(monName(k))}</h2><p class="hint">${EL[m.el] ? "ธาตุ" + esc(EL[m.el][0]) : ""} ${star}${WGB ? "" : " · รวมทุกบ้าน"}</p></div></div>
       <p class="ms-rank" id="msRank"${rankLine(k) ? "" : " hidden"}>${rankLine(k)}</p>
       <div id="msx-top" class="msx"></div>
       <div class="ms-stats"><div><b>${atk.length}</b><small>ทีมตีที่มีตัวนี้</small></div><div><b>${an ? (an >= MIN_N ? Math.round((aw / an) * 100) + "%" : aw + "/" + an) : "-"}</b><small>ตีชนะรวม${an >= MIN_N ? ` (${aw}/${an})` : ""}</small></div><div><b>${def.length}</b><small>เด็คป้องกันที่มีตัวนี้</small></div></div>
       ${topA.length ? `<h3>⚔️ ทีมตีที่ใช้ตัวนี้</h3>${topA.map((t) => row(t, t.use ? `ชนะ ${t.useW || 0}/${t.use}` : `ตีได้ ${t.mus.length} ทีม`)).join("")}` : ""}
       ${topD.length ? `<h3>🛡️ เด็คป้องกันที่มีตัวนี้</h3>${topD.map((t) => row(t, t.mus.length ? `มีทีมแก้ ${t.mus.length} ทีม` : "ยังไม่มีทีมแก้")).join("")}${seen ? `<p class="hint">เจอในสงครามรวม ${seen} ครั้ง</p>` : ""}` : ""}
       ${pals.length ? `<h3>🤝 ตัวที่จับคู่ตีด้วยบ่อย</h3><div class="mons ms-pals">${pals.map((x) => `<button type="button" class="ms-pal" data-mon="${esc(x)}">${monHTML(x, "", "")}</button>`).join("")}</div>` : ""}
-      ${!atk.length && !def.length ? `<p class="nodata">ยังไม่มีข้อมูลตัวนี้ในบ้าน ${b}★</p>` : ""}
+      ${!atk.length && !def.length ? `<p class="nodata">ยังไม่มีข้อมูลตัวนี้</p>` : ""}
       <div id="msx-bot" class="msx"></div>
       <div class="det-foot"><button type="button" class="link-btn" data-monpick="${esc(k)}">🔎 ดูทุกทีมที่มีตัวนี้</button><button type="button" class="link-btn" data-monshare="${esc(k)}">🔗 คัดลอกลิงก์</button></div>
     </div>`;
@@ -862,11 +873,11 @@
     return out.length ? `🏆 ${out.join("")}` : "";
   }
   function rankHTML() {
-    if (!RK.rows) { loadRank(); return '<h2 class="sec">🏆 มอนยอดนิยม 100 อันดับ</h2><p class="hint">⏳ กำลังโหลด…</p>'; }
+    if (!RK.rows) { loadRank(); return '<h2 class="sec">🏆 มอนยอดนิยม 100 อันดับ <small class="rk-all">รวมทุกบ้าน</small></h2><p class="hint">⏳ กำลังโหลด…</p>'; }
     const list = rankList(RK.side), max = list.length ? list[0].n : 1;
     const lab = (o) => RK.side === "atk" ? `ใช้ ${o.n} ไฟต์ · ชนะ ${Math.round((o.w / o.n) * 100)}%` : `เจอ ${o.n} ไฟต์ · ตีแตก ${Math.round((o.w / o.n) * 100)}%`;
     const rows = list.map((o, i) => `<button type="button" class="st-bar rk-row" data-mon="${esc(o.k)}"><span class="rk-n">${i + 1}</span>${monHTML(o.k)}<span class="rk-mid"><span class="st-track"><span style="width:${Math.max(6, (o.n / max) * 100)}%"></span></span><small>${lab(o)}</small></span><span class="rk-go" aria-hidden="true">›</span></button>`).join("");
-    return `<h2 class="sec">🏆 มอนยอดนิยม 100 อันดับ</h2>
+    return `<h2 class="sec">🏆 มอนยอดนิยม 100 อันดับ <small class="rk-all">รวมทุกบ้าน</small></h2>
       <div class="seg rk-seg" role="group"><button type="button" data-rk="atk" aria-pressed="${RK.side === "atk"}">⚔️ ใช้โจมตี</button><button type="button" data-rk="def" aria-pressed="${RK.side === "def"}">🛡️ เจอในตั้งรับ</button></div>
       <p class="hint">${RK.side === "atk" ? "มอนที่กิลด์เราใช้ตีบ่อยที่สุด" : "มอนในเด็คศัตรูที่กิลด์เราเจอบ่อยที่สุด"} · รวมสงครามยึดครองและข้ามพิภพ ${(RK.rows.length).toLocaleString("th-TH")} ไฟต์ (${RK.from ? thDate(RK.from) : "-"} – ${RK.to ? thDate(RK.to) : "-"}) · นับจากข้อมูลกิลด์เรา ไม่ใช่ทั้งเซิร์ฟเวอร์</p>
       <div class="st-list rk-box" id="rkBox" tabindex="0">${rows}</div>
