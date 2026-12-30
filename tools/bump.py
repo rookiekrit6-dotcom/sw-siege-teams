@@ -4,7 +4,7 @@
 import json, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 v = time.strftime("%Y%m%d%H%M%S")
-for name in ("index.html", "guide.html", "games.html", "import.html", "rune.html", "check.html", "speed.html"):
+for name in ("index.html", "guide.html", "games.html", "import.html", "rune.html", "check.html", "speed.html", "404.html"):
   p = os.path.join(ROOT, name)
   h = open(p, encoding="utf-8").read()
   h = re.sub(r'window\.APP_V = "[^"]*"', f'window.APP_V = "{v}"', h)

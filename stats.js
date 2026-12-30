@@ -6,10 +6,10 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const num = (n) => Number(n || 0).toLocaleString("th-TH");
-  const S = { days: 1, cat: "", show: 30, data: null, key: "", at: "", tab: "all", extra: {}, busy: new Set(), clr: 0 };
+  const S = { days: 1, cat: "", show: 30, data: null, key: "", at: "", tab: "all", site: "siege", extra: {}, busy: new Set(), clr: 0 };
   const catOf = (k) => String(k).split("/")[0];
   const ICON = { "เปิดทีม": "👁️", "ค้นหา": "🔍", "ไม่มีทีมแก้": "❓", "สนับสนุน": "💛", "หน้ารูน": "🎯", "ตั้งเป้ารูน": "🎯", "มอน": "📖", "ดูหน้าสถิติ": "📊", "โหลดกล่องมอน": "📂",
-    "ตัวกรอง": "🎛️", "ปุ่ม": "👆", "มินิเกม": "🎮", "เครื่องมือ": "🧮", "ภาษา": "🌐", "นำเข้า": "📥", "คลิป": "🎬" };
+    "ตัวกรอง": "🎛️", "ปุ่ม": "👆", "มินิเกม": "🎮", "เครื่องมือ": "🧮", "ภาษา": "🌐", "นำเข้า": "📥", "คลิป": "🎬", "ไม่พบหน้า": "❔" };
   const ico = (c) => ICON[c] || ICON[String(c).replace("(ข้ามพิภพ)", "")] || (/ข้ามพิภพ/.test(c) ? "🌐" : "•");
   const ss = { get: (k) => { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* โหมดส่วนตัว */ } }, del: (k) => { try { sessionStorage.removeItem(k); } catch (e) { /* */ } } };
 
@@ -104,8 +104,16 @@
   }
 
   // ---------- แท็บ ----------
-  const TABS = [["all", "📊 ภาพรวม"], ["visit", "👣 คนเข้าเว็บ"], ["lang", "🌐 ภาษา"], ["btn", "🎛️ ปุ่มที่กด"], ["play", "🎮 เกม & เครื่องมือ"], ["err", "⚠️ Error"]];
-  const PREFIX = { btn: ["ตัวกรอง", "ปุ่ม", "คลิป"], play: ["มินิเกม", "เครื่องมือ", "หน้ารูน", "ตั้งเป้ารูน", "นำเข้า"], lang: ["ภาษา"] };
+  // สองเว็บ: เว็บสงคราม (siege) / เว็บรวมแมพ thaimapgame.com (hub: kind "h.*", error "รวมแมพ·*", คีย์ "H|*")
+  const SITES = [["siege", "🏰 เว็บสงคราม"], ["hub", "🎮 เว็บรวมแมพ"]];
+  const TABS_SIEGE = [["all", "📊 ภาพรวม"], ["visit", "👣 คนเข้าเว็บ"], ["lang", "🌐 ภาษา"], ["btn", "🎛️ ปุ่มที่กด"], ["play", "🎮 เกม & เครื่องมือ"], ["err", "⚠️ Error"]];
+  const TABS_HUB = [["all", "📊 ภาพรวม"], ["visit", "👣 คนเข้าเว็บ"], ["lang", "🌐 ภาษา"], ["err", "⚠️ Error"]];
+  const tabsOf = () => (S.site === "hub" ? TABS_HUB : TABS_SIEGE);
+  const PREFIX_SIEGE = { btn: ["ตัวกรอง", "ปุ่ม", "คลิป"], play: ["มินิเกม", "เครื่องมือ", "หน้ารูน", "ตั้งเป้ารูน", "นำเข้า"], lang: ["ภาษา"] };
+  const PREFIX_HUB = { all: ["H|"], lang: ["H|ภาษา"] };
+  const PREFIX = new Proxy({}, { get: (o, k) => (S.site === "hub" ? PREFIX_HUB : PREFIX_SIEGE)[k] });
+  const HUBERR = "รวมแมพ·";
+  const siteErrs = () => (Array.isArray(S.data.errs) ? S.data.errs.filter((x) => String(x.pg).startsWith(HUBERR) === (S.site === "hub")).map((x) => ({ ...x, pg: String(x.pg).replace(HUBERR, "") })) : null);
   // ดึงรายการเฉพาะหมวด (LIKE prefix จับ "หมวด(ข้ามพิภพ)" ด้วย) · เก็บไว้ต่อช่วงวัน ไม่ดึงซ้ำ
   async function loadExtra(tab) {
     const want = (PREFIX[tab] || []).filter((p) => !S.extra[S.days + "|" + p] && !S.busy.has(S.days + "|" + p));
@@ -117,7 +125,7 @@
       keys.forEach((k, i) => { S.extra[k] = res[i].top || []; });
     } catch (e) { if (S.days === days) S.extraErr = true; }
     keys.forEach((k) => S.busy.delete(k));
-    if (S.data && S.tab !== "all") draw();
+    if (S.data && (S.tab !== "all" || S.site === "hub")) draw();
   }
   const extra = (tab) => (PREFIX[tab] || []).flatMap((p) => S.extra[S.days + "|" + p] || []);
   const extraReady = (tab) => (PREFIX[tab] || []).every((p) => S.extra[S.days + "|" + p]);
@@ -138,7 +146,7 @@
     return `<div class="card">${list.map((x) => `<div class="cat${x.warn ? " warn" : ""}"><b>${x.l}</b><span class="n">${num(x.n)}</span><div class="bar"><i style="width:${Math.max(2, (100 * x.n) / mx).toFixed(1)}%"></i></div>${opt.pct !== false || x.sub ? `<small>${opt.pct !== false ? `${Math.round((100 * x.n) / all)}%` : ""}${x.sub ? `${opt.pct !== false ? " · " : ""}${x.sub}` : ""}</small>` : ""}</div>`).join("")}</div>`;
   };
   const sumBy = (rows, key) => { const m = {}; rows.forEach((r) => { m[r[key]] = (m[r[key]] || 0) + r.n; }); return m; };
-  const ofKind = (kind) => (S.data.visits || []).filter((r) => r.kind === kind);
+  const ofKind = (kind) => { const k = (S.site === "hub" ? "h." : "") + kind; return (S.data.visits || []).filter((r) => r.kind === k); };
   const ent = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]);
 
   // กราฟรายวัน 2 ชุด: เปิดหน้า (แท่งทอง) + คนไม่ซ้ำ (แท่งเขียวด้านใน)
@@ -161,9 +169,10 @@
     const g = v.map((n, i) => { const hh = ((H - T - B) * n) / mx, x = L + i * bw + bw * 0.12; return `<rect x="${x.toFixed(1)}" y="${(H - B - hh).toFixed(1)}" width="${(bw * 0.76).toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${i === peak && n ? "#ff9f5a" : "#e8c46a"}"/>` + (i % 3 === 0 ? `<text x="${(x + bw * 0.38).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#cdb999">${i}</text>` : ""); }).join("");
     return `<div class="card days"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="เปิดหน้าแต่ละชั่วโมง">${g}</svg>${v.some(Boolean) ? `<p class="hint">คนเข้ามากสุดช่วง <b>${peak}:00–${peak + 1}:00 น.</b> (เวลาไทย)</p>` : ""}</div>`;
   }
-  const REF = { line: "💬 LINE", facebook: "📘 Facebook", google: "🔎 Google", youtube: "▶️ YouTube", discord: "🎧 Discord", tiktok: "🎵 TikTok", reddit: "👽 Reddit", x: "✖️ X (Twitter)", bing: "🔎 Bing", "อื่น ๆ": "🌐 เว็บอื่น ๆ", "ตรง/ไม่ทราบ": "🔗 พิมพ์ลิงก์เอง / บุ๊กมาร์ก / ไม่ทราบ" };
+  const REF = { line: "💬 LINE", facebook: "📘 Facebook", google: "🔎 Google", youtube: "▶️ YouTube", discord: "🎧 Discord", tiktok: "🎵 TikTok", reddit: "👽 Reddit", x: "✖️ X (Twitter)", roblox: "🟥 Roblox", bing: "🔎 Bing", "อื่น ๆ": "🌐 เว็บอื่น ๆ", "ตรง/ไม่ทราบ": "🔗 พิมพ์ลิงก์เอง / บุ๊กมาร์ก / ไม่ทราบ" };
   const LANG = { th: "🇹🇭 ไทย", en: "🇬🇧 English", zh: "🇨🇳 中文", ja: "🇯🇵 日本語", ko: "🇰🇷 한국어", vi: "🇻🇳 Tiếng Việt", lo: "🇱🇦 ລາວ", my: "🇲🇲 မြန်မာ", km: "🇰🇭 ខ្មែរ", ms: "🇲🇾 Melayu", id: "🇮🇩 Indonesia", fr: "🇫🇷 Français", de: "🇩🇪 Deutsch", es: "🇪🇸 Español", ru: "🇷🇺 Русский", pt: "🇵🇹 Português", fil: "🇵🇭 Filipino", tl: "🇵🇭 Tagalog" };
-  const PAGE_ICO = { "หน้าหลัก": "🏰", "ข้ามพิภพ": "🌍", "มินิเกม": "🎮", "คู่มือ": "📘", "นำเข้า SWEX": "📥", "ตั้งเป้ารูน": "🎯", "เช็กรูน": "🔍", "จูนสปีด": "⚡" };
+  const PAGE_ICO = { "หน้าหลัก": "🏰", "ข้ามพิภพ": "🌍", "มินิเกม": "🎮", "คู่มือ": "📘", "นำเข้า SWEX": "📥", "ตั้งเป้ารูน": "🎯", "เช็กรูน": "🔍", "จูนสปีด": "⚡",
+    "หน้าแรก": "🏠", "แมพทั้งหมด": "🗺️", "โค้ด": "🎁", "ร้านค้า": "🛒", "บอร์ดงาน": "💼", "ครีเอเตอร์": "🎨", "ของแจก": "🎉", "รวมบทความ": "📚", "บทความ": "📖", "หน้าข้อมูล": "ℹ️", "ไม่พบหน้า": "❔" };
   const visitsReady = () => Array.isArray(S.data.visits);
   const noVisits = `<div class="card"><p class="hint">ยังไม่มีข้อมูล (ตัวนับคนเข้าเว็บเพิ่งติดตั้ง เริ่มนับตั้งแต่อัปเว็บรอบนี้)</p></div>`;
 
@@ -180,7 +189,20 @@
       <h2>🔗 มาจากไหน</h2><p class="hint">นับเฉพาะหน้าแรกที่เข้ามาในแท็บนั้น (กดลิงก์ไปหน้าอื่นในเว็บไม่นับซ้ำ) · เปิดจากแอป LINE/Facebook ดูจากแอปได้แม้ไม่มีลิงก์ต้นทาง</p>${bars(ent(sumBy(ofKind("ref"), "val")).map(([k, n]) => ({ l: esc(REF[k] || k), n })))}
       <h2>🕐 ช่วงเวลาที่เข้า</h2>${hourChart(sumBy(ofKind("hour"), "val"))}
       <h2>🌏 ประเทศ</h2><p class="hint">ดูจากเครือข่าย ถ้าใช้ VPN อาจเพี้ยน</p>${bars(ent(sumBy(ofKind("cc"), "val")).map(([k, n]) => ({ l: `${flag(k)} ${esc(CC[k] || k)}`, n })))}
-      <h2>📱 เครื่อง</h2>${bars(ent(sumBy(ofKind("dev"), "val")).map(([k, n]) => ({ l: esc(k), n })))}`;
+      <h2>📱 เครื่อง</h2>${bars(ent(sumBy(ofKind("dev"), "val")).map(([k, n]) => ({ l: esc(k), n })))}
+      <h2>⏱️ อยู่ในหน้านานแค่ไหน</h2><p class="hint">นับเฉพาะเวลาที่หน้าเปิดให้เห็นจริง (สลับแอปไม่นับ) · ส่วนใหญ่ "ไม่ถึง 10 วิ" = หน้าแรกยังดึงคนไม่อยู่</p>${stayBars()}
+      <h2>🚀 ความเร็วโหลดหน้า</h2><p class="hint">เวลาตั้งแต่กดเข้าจนหน้าโหลดเสร็จ · "4 วิขึ้นไป" เยอะ = ควรทำให้เบาลง</p>${speedBars()}`;
+  }
+  const STAY_ORDER = ["ไม่ถึง 10 วิ", "10–30 วิ", "30 วิ–2 นาที", "2–10 นาที", "เกิน 10 นาที"];
+  const SPEED_ORDER = ["ไม่ถึง 1 วิ", "1–2 วิ", "2–4 วิ", "4–8 วิ", "เกิน 8 วิ"];
+  function stayBars() {
+    const m = sumBy(ofKind("stay"), "val");
+    return bars(STAY_ORDER.filter((k) => m[k]).map((k) => ({ l: esc(k), n: m[k], warn: k === "ไม่ถึง 10 วิ" })), { empty: "ยังไม่มีข้อมูล (เริ่มนับตั้งแต่อัปรอบนี้)" });
+  }
+  function speedBars() {
+    const m = sumBy(ofKind("spd"), "val"), out = [];
+    ["มือถือ", "คอม"].forEach((d) => { const xs = SPEED_ORDER.filter((k) => m[`${d}|${k}`]).map((k) => ({ l: esc(k), n: m[`${d}|${k}`], warn: /4–8|เกิน 8/.test(k) })); if (xs.length) out.push(`<h3>${d === "มือถือ" ? "📱 มือถือ" : "💻 คอม"}</h3>${bars(xs)}`); });
+    return out.join("") || `<div class="card"><p class="hint">ยังไม่มีข้อมูล (เริ่มนับตั้งแต่อัปรอบนี้)</p></div>`;
   }
   function langTab() {
     const sw = extraReady("lang") ? merge(extra("lang")) : null;
@@ -218,26 +240,43 @@
       <h2>🎯 มอนที่ตั้งเป้ารูนบ่อย</h2>${bars(rune.map((x) => ({ l: esc(x.k.slice(12)), n: x.n })), { empty: "ยังไม่มีในช่วงนี้" })}`;
   }
   function errTab() {
-    const e = S.data.errs;
+    const e = siteErrs();
     if (!Array.isArray(e)) return noVisits;
     return `<p class="hint">error ที่เกิดในเครื่องคนใช้จริง (ตัดลิงก์ออก ไม่มีข้อมูลคน) · แก้บัคแล้วกดล้าง จะได้เห็นเฉพาะของใหม่</p>
       ${e.length ? `<div class="card">${e.map((x) => `<div class="row"><span class="i">${num(x.n)}×</span><span class="t">${esc(x.msg)}<small>${PAGE_ICO[x.pg] || "📄"} ${esc(x.pg)} · ล่าสุด ${esc(String(x.last).slice(8, 10))}/${esc(String(x.last).slice(5, 7))}</small></span><span class="n"></span></div>`).join("")}</div>
       <button class="more danger" data-clrerr>${S.clr ? "⚠️ กดอีกครั้งเพื่อยืนยันล้างทั้งหมด" : "🗑️ ล้างรายการ error (แก้แล้ว)"}</button>` : `<div class="card"><p class="hint">✅ ไม่มี error ในช่วงนี้</p></div>`}`;
   }
   async function clearErr() {
-    try { const r = await fetch(`${API.replace("/top", "/del")}?key=${encodeURIComponent(S.key)}&errs=1`, { cache: "no-store", referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error(r.status); } catch (e) { S.clr = 0; draw(); return; }
+    try { const r = await fetch(`${API.replace("/top", "/del")}?key=${encodeURIComponent(S.key)}&errs=${S.site === "hub" ? "hub" : "siege"}`, { cache: "no-store", referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error(r.status); } catch (e) { S.clr = 0; draw(); return; }
     S.clr = 0; load(S.key);
   }
 
   // หมวดละเอียด (ปุ่ม ตัวกรอง เกม เครื่องมือ ภาษา) ดูในแท็บของมัน ไม่ปนในภาพรวม → ตัวเลขภาพรวมความหมายเหมือนเดิม
   const DETAIL = new Set(["ตัวกรอง", "ปุ่ม", "คลิป", "มินิเกม", "เครื่องมือ", "ภาษา", "นำเข้า"]);
   const isDetail = (c) => DETAIL.has(String(c).replace("(ข้ามพิภพ)", ""));
+  // ---------- ภาพรวมเว็บรวมแมพ ----------
+  const HUB_L = { "แมพ/เข้าเล่น": "▶️ กดเข้าเล่นแมพ", "แมพ/เปิดจากอันดับ": "🏆 เปิดแมพจากอันดับ", "แมพ/ไลก์": "❤️ กดไลก์แมพ", "แมพ/คอมเมนต์": "💬 กดคอมเมนต์แมพ", "แมพ/แชร์": "🔗 แชร์แมพ",
+    "ค้นหาไม่เจอ": "🚫 ค้นหาแล้วไม่เจอ (แมพที่ควรเพิ่ม)", "ไม่พบหน้า": "❔ ลิงก์เสีย (404)", "หมวด": "🗂️ หมวดที่กด", "หมวดย่อย": "🇹🇭 หมวดย่อยแมพคนไทย", "ค้นหา": "🔍 คำที่ค้นหา (เจอ)", "โค้ด/คัดลอก": "📋 คัดลอกโค้ด (แยกตามแมพ)", "ปุ่ม": "👆 ปุ่มอื่น ๆ", "ลิงก์ออก": "↗️ กดลิงก์ออกไปโซเชียล", "บทความ": "📖 บทความที่อ่าน", "ภาษา/เปลี่ยนเป็น": "🌐 เปลี่ยนภาษา" };
+  const HUB_ORDER = Object.keys(HUB_L);
+  function hubAll() {
+    if (!extraReady("all")) return pend();
+    const L = extra("all").map((x) => ({ k: String(x.k).replace(/^H\|/, ""), n: x.n }));
+    const g = new Map();
+    L.forEach((x) => { const p = x.k.split("/"), two = p.slice(0, 2).join("/"), key = HUB_L[two] ? two : p[0], item = x.k.slice(key.length + 1) || x.k; (g.get(key) || g.set(key, []).get(key)).push({ l: item, n: x.n }); });
+    const sum = (xs) => xs.reduce((a, x) => a + x.n, 0), all = sum(L);
+    const keys = [...g.keys()].sort((a, b) => (HUB_ORDER.indexOf(a) + 1 || 99) - (HUB_ORDER.indexOf(b) + 1 || 99));
+    const loads = ofKind("page").reduce((a, r) => a + r.n, 0), uniq = ofKind("uniq").reduce((a, r) => a + r.n, 0);
+    return `<div class="big"><div class="card"><span>เปิดหน้า</span><b>${num(loads)}</b><span>ครั้ง · คนไม่ซ้ำ ${num(uniq)}</span></div><div class="card"><span>การกดทั้งหมด</span><b>${num(all)}</b><span>ครั้ง</span></div></div>
+      ${keys.length ? keys.map((k) => { const xs = g.get(k).sort((a, b) => b.n - a.n); return `<h2>${esc(HUB_L[k] || k)} <span class="hcnt">${num(sum(xs))} ครั้ง</span></h2>${bars(xs.slice(0, 15).map((x) => ({ l: esc(x.l), n: x.n })), { pct: xs.length > 1 })}${xs.length > 15 ? `<p class="hint">และอีก ${num(xs.length - 15)} รายการ</p>` : ""}`; }).join("") : `<div class="card"><p class="hint">ยังไม่มีคนกดในช่วงนี้ (เริ่มนับตั้งแต่อัปเว็บรอบนี้)</p></div>`}`;
+  }
+
   function draw() {
-    if (S.tab !== "all") return drawTab();
+    if (S.tab !== "all" || S.site === "hub") return drawTab();
     loadSiege();
-    const d0 = S.data, tot = (d0.total || []).filter((c) => c.cat !== NOCTR && !isDetail(c.cat));
-    const bd = {}; (d0.byDay || []).forEach((r) => { if (r.cat === undefined || !isDetail(r.cat)) bd[r.day] = (bd[r.day] || 0) + r.n; });
-    const d = { ...d0, top: (d0.top || []).filter((x) => catOf(x.k) !== NOCTR && !isDetail(catOf(x.k))), byDay: Object.keys(bd).sort().map((day) => ({ day, n: bd[day] })) };
+    const isHub = (c) => String(c).startsWith("H|");
+    const d0 = S.data, tot = (d0.total || []).filter((c) => c.cat !== NOCTR && !isDetail(c.cat) && !isHub(c.cat));
+    const bd = {}; (d0.byDay || []).forEach((r) => { if (r.cat === undefined || (!isDetail(r.cat) && !isHub(r.cat))) bd[r.day] = (bd[r.day] || 0) + r.n; });
+    const d = { ...d0, top: (d0.top || []).filter((x) => catOf(x.k) !== NOCTR && !isDetail(catOf(x.k)) && !isHub(catOf(x.k))), byDay: Object.keys(bd).sort().map((day) => ({ day, n: bd[day] })) };
     const all = tot.reduce((a, c) => a + c.n, 0), items = tot.reduce((a, c) => a + c.items, 0);
     const mx = Math.max(...tot.map((c) => c.n), 1);
     const top = (d.top || []).filter((x) => !S.cat || catOf(x.k) === S.cat);
@@ -247,6 +286,7 @@
       <div class="big"><div class="card"><span>ทั้งหมด</span><b>${num(all)}</b><span>ครั้ง</span></div><div class="card"><span>รายการไม่ซ้ำ</span><b>${num(items)}</b><span>อย่าง</span></div></div>
       <h2>🗂️ แยกตามหมวด</h2>
       <div class="card">${tot.length ? tot.map((c) => `<div class="cat"><b>${ico(c.cat)} ${esc(c.cat)}</b><span class="n">${num(c.n)}</span><div class="bar"><i style="width:${Math.max(2, (100 * c.n) / mx).toFixed(1)}%"></i></div><small>${num(c.items)} รายการ</small></div>`).join("") : `<p class="hint">ยังไม่มีคนใช้งานในช่วงนี้</p>`}</div>
+      ${missBox(d0.top || [])}
       ${vipBox(d.vip)}
       ${needBox(d0)}
       ${dayChart(d.byDay)}
@@ -258,14 +298,23 @@
       <p class="upd">โหลดล่าสุด ${esc(S.at)} น.</p>`;
   }
 
+  // ค้นแล้วไม่เจอ (เว็บสงครามเก็บไว้ในคีย์ ค้นหา/<โหมด>/ไม่เจอ/<คำ>) + ลิงก์เสีย 404
+  function missBox(top) {
+    const miss = new Map(); let n404 = [];
+    top.forEach((x) => { const k = String(x.k), m = /^ค้นหา(?:\(ข้ามพิภพ\))?\/[^/]+\/ไม่เจอ\/(.+)$/.exec(k); if (m) miss.set(m[1], (miss.get(m[1]) || 0) + x.n); else if (k.startsWith("ไม่พบหน้า/")) n404.push({ l: esc(k.slice(10)), n: x.n }); });
+    const ms = [...miss.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([q, n]) => ({ l: esc(q), n }));
+    return `<h2>🚫 ค้นหาแล้วไม่เจอ</h2><p class="hint">คำที่คนพิมพ์แล้วไม่เจอทีม · ใช้ดูว่าควรเพิ่มชื่อเล่นมอนหรือทีมไหน</p>${bars(ms, { empty: "ไม่มีในช่วงนี้", pct: false })}
+      ${n404.length ? `<h2>❔ ลิงก์เสีย (404)</h2><p class="hint">ลิงก์ที่คนกดเข้ามาแล้วไม่เจอหน้า</p>${bars(n404.slice(0, 15), { pct: false })}` : ""}`;
+  }
   function topChips() {
-    const ne = Array.isArray(S.data.errs) ? S.data.errs.length : 0;
-    return `<div class="chips">${[[1, "วันนี้"], [2, "2 วัน"], [7, "7 วัน"], [30, "30 วัน"], [90, "90 วัน"]].map(([n, l]) => `<button data-days="${n}" aria-pressed="${S.days === n}">${l}</button>`).join("")}</div>
-      <div class="chips tabs" role="tablist">${TABS.map(([k, l]) => `<button data-tab="${k}" role="tab" aria-selected="${S.tab === k}" aria-pressed="${S.tab === k}">${l}${k === "err" && ne ? ` <em>${ne}</em>` : ""}</button>`).join("")}</div>`;
+    const se = siteErrs(), ne = se ? se.length : 0;
+    return `<div class="chips site">${SITES.map(([k, l]) => `<button data-site="${k}" aria-pressed="${S.site === k}">${l}</button>`).join("")}</div>
+      <div class="chips">${[[1, "วันนี้"], [2, "2 วัน"], [7, "7 วัน"], [30, "30 วัน"], [90, "90 วัน"]].map(([n, l]) => `<button data-days="${n}" aria-pressed="${S.days === n}">${l}</button>`).join("")}</div>
+      <div class="chips tabs" role="tablist">${tabsOf().map(([k, l]) => `<button data-tab="${k}" role="tab" aria-selected="${S.tab === k}" aria-pressed="${S.tab === k}">${l}${k === "err" && ne ? ` <em>${ne}</em>` : ""}</button>`).join("")}</div>`;
   }
   function drawTab() {
     if (PREFIX[S.tab] && !extraReady(S.tab) && !S.extraErr) loadExtra(S.tab);
-    const body = { visit: visitTab, lang: langTab, btn: btnTab, play: playTab, err: errTab }[S.tab]();
+    const body = (S.site === "hub" && S.tab === "all" ? hubAll : { visit: visitTab, lang: langTab, btn: btnTab, play: playTab, err: errTab }[S.tab])();
     $("#main").innerHTML = `${topChips()}
       <p class="hint">${S.days === 1 ? "วันนี้" : `ตั้งแต่ ${esc(S.data.since)}`} (เวลาไทย) · ไม่เก็บตัวตนผู้ใช้</p>
       ${body}
@@ -274,12 +323,13 @@
   }
 
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-days],[data-cat],[data-more],[data-reload],[data-tab],[data-clrerr],#out");
+    const t = e.target.closest("[data-days],[data-cat],[data-more],[data-reload],[data-tab],[data-site],[data-clrerr],#out");
     if (!t) return;
     if (t.id === "out") { ss.del(SK); S.data = null; S.key = ""; login(""); return; }
     if (!S.data) return;
     if (t.dataset.days) { S.days = Number(t.dataset.days); S.cat = ""; S.show = 30; S.clr = 0; S.extraErr = false; load(S.key); return; }
     if (t.hasAttribute("data-reload")) { S.extra = {}; S.busy.clear(); S.extraErr = false; S.clr = 0; load(S.key); return; }
+    if (t.dataset.site) { if (t.dataset.site === S.site) return; S.site = t.dataset.site; ss.set("ssite.v1", S.site); if (!tabsOf().some((x) => x[0] === S.tab)) S.tab = "all"; S.clr = 0; S.extraErr = false; draw(); window.scrollTo(0, 0); return; }
     if (t.dataset.tab) { if (t.dataset.tab === S.tab) return; S.tab = t.dataset.tab; S.clr = 0; S.extraErr = false; draw(); window.scrollTo(0, 0); return; }
     if (t.hasAttribute("data-clrerr")) { if (!S.clr) { S.clr = 1; draw(); } else clearErr(); return; }
     if (t.hasAttribute("data-more")) S.show += 50;
@@ -287,7 +337,7 @@
     draw();
   });
 
-  try { const tb = sessionStorage.getItem("stab.v1"); if (TABS.some((x) => x[0] === tb)) S.tab = tb; } catch (e) { /* */ }
+  try { if (sessionStorage.getItem("ssite.v1") === "hub") S.site = "hub"; const tb = sessionStorage.getItem("stab.v1"); if (tabsOf().some((x) => x[0] === tb)) S.tab = tb; } catch (e) { /* */ }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-tab]"); if (b) ss.set("stab.v1", b.dataset.tab); });
   const saved = ss.get(SK);
   if (saved) load(saved); else login("");

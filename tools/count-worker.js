@@ -27,8 +27,13 @@ const devOf = (ua) => /iPad|Tablet/i.test(ua) ? "แท็บเล็ต" : /iP
 const vipLog = (db, req, kind) => db.prepare("INSERT INTO vip (day, kind, cc, dev, n) VALUES (?1, ?2, ?3, ?4, 1) ON CONFLICT(day, kind, cc, dev) DO UPDATE SET n = n + 1")
   .bind(today(), kind, String((req.cf && req.cf.country) || "??").slice(0, 4), devOf(req.headers.get("user-agent") || "")).run();
 // ค่าที่ยอมรับ (กันข้อมูลขยะ) · ไม่ตรงรายการ = ไม่บันทึกช่องนั้น
-const PAGES = new Set(["หน้าหลัก", "ข้ามพิภพ", "มินิเกม", "คู่มือ", "นำเข้า SWEX", "ตั้งเป้ารูน", "เช็กรูน", "จูนสปีด"]);
-const REFS = new Set(["line", "facebook", "google", "youtube", "discord", "tiktok", "reddit", "x", "bing", "อื่น ๆ", "ตรง/ไม่ทราบ"]);
+const PAGES = new Set(["หน้าหลัก", "ข้ามพิภพ", "มินิเกม", "คู่มือ", "นำเข้า SWEX", "ตั้งเป้ารูน", "เช็กรูน", "จูนสปีด", "ไม่พบหน้า"]);
+// อยู่ในหน้านานแค่ไหน (นับเฉพาะตอนเปิดดูหน้าจริง) · ความเร็วโหลดหน้า แยกมือถือ/คอม
+const STAYS = new Set(["ไม่ถึง 10 วิ", "10–30 วิ", "30 วิ–2 นาที", "2–10 นาที", "เกิน 10 นาที"]);
+const speedOf = (ms) => (ms < 1000 ? "ไม่ถึง 1 วิ" : ms < 2000 ? "1–2 วิ" : ms < 4000 ? "2–4 วิ" : ms < 8000 ? "4–8 วิ" : "เกิน 8 วิ");
+// เว็บรวมแมพ thaimapgame.com (site=hub): เก็บแยกด้วย kind ขึ้นต้น "h." · error ขึ้นต้น "รวมแมพ·" · คีย์กดปุ่มขึ้นต้น "H|"
+const HUB_PAGES = new Set(["หน้าแรก", "แมพทั้งหมด", "โค้ด", "ร้านค้า", "บอร์ดงาน", "ครีเอเตอร์", "ของแจก", "รวมบทความ", "บทความ", "หน้าข้อมูล", "ไม่พบหน้า"]);
+const REFS = new Set(["roblox", "line", "facebook", "google", "youtube", "discord", "tiktok", "reddit", "x", "bing", "อื่น ๆ", "ตรง/ไม่ทราบ"]);
 const LANGS = new Set(["th", "en", "zh", "ja", "ko"]);
 const isBot = (ua) => !ua || /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|curl|python|wget/i.test(ua);
 const thHour = () => String(new Date(Date.now() + 7 * 3600e3).getUTCHours()).padStart(2, "0");
@@ -59,8 +64,8 @@ export default {
     }
     if (u.pathname === "/visit") {
       if (!okOrigin(req)) return new Response(null, { status: 204, headers: CORS });
-      const q = u.searchParams, pg = q.get("p") || "";
-      if (!PAGES.has(pg)) return new Response(null, { status: 204, headers: CORS });
+      const q = u.searchParams, pg = q.get("p") || "", hub = q.get("site") === "hub", pre = hub ? "h." : "";
+      if (!(hub ? HUB_PAGES : PAGES).has(pg)) return new Response(null, { status: 204, headers: CORS });
       const ua = req.headers.get("user-agent") || "", dev = devOf(ua);
       if (isBot(ua) || dev === "บอท/สคริปต์") return new Response(null, { status: 204, headers: CORS }); // บอท (เช่น Googlebot ที่รันหน้าเว็บ) ไม่นับเป็นคนเข้าเว็บ
       const day = today(), rows = [["page", pg], ["cc", String((req.cf && req.cf.country) || "??").slice(0, 4)], ["dev", dev], ["hour", thHour()]];
@@ -68,14 +73,22 @@ export default {
       const r = q.get("r"); if (r && REFS.has(r)) rows.push(["ref", r]);
       const l = q.get("l"); if (l && LANGS.has(l)) rows.push(["lang", l]);
       const bl = (q.get("bl") || "").toLowerCase(); if (/^[a-z]{2,3}$/.test(bl)) rows.push(["blang", bl]);
+      const ld = parseInt(q.get("ld") || "", 10); if (ld > 0 && ld < 120000) rows.push(["spd", `${/iPhone|Android|แท็บเล็ต/.test(dev) ? "มือถือ" : "คอม"}|${speedOf(ld)}`]);
       const st = env.DB.prepare("INSERT INTO visits (day, kind, val, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(day, kind, val) DO UPDATE SET n = n + 1");
-      await env.DB.batch(rows.map(([k, v]) => st.bind(day, k, v)));
+      await env.DB.batch(rows.map(([k, v]) => st.bind(day, pre + k, v)));
+      return new Response(null, { status: 204, headers: CORS });
+    }
+    if (u.pathname === "/stay") {
+      const q = u.searchParams, hub = q.get("site") === "hub", b = q.get("b") || "";
+      if (!okOrigin(req) || isBot(req.headers.get("user-agent") || "") || !STAYS.has(b) || !(hub ? HUB_PAGES : PAGES).has(q.get("p") || "")) return new Response(null, { status: 204, headers: CORS });
+      await env.DB.prepare("INSERT INTO visits (day, kind, val, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(day, kind, val) DO UPDATE SET n = n + 1").bind(today(), (hub ? "h." : "") + "stay", b).run();
       return new Response(null, { status: 204, headers: CORS });
     }
     if (u.pathname === "/err") {
       if (!okOrigin(req) || isBot(req.headers.get("user-agent") || "")) return new Response(null, { status: 204, headers: CORS });
-      const pg = u.searchParams.get("p") || "", m = (u.searchParams.get("m") || "").slice(0, 160), src = (u.searchParams.get("s") || "").slice(0, 60);
-      if (!PAGES.has(pg) || !m) return new Response(null, { status: 204, headers: CORS });
+      const hub = u.searchParams.get("site") === "hub", pg0 = u.searchParams.get("p") || "", m = (u.searchParams.get("m") || "").slice(0, 160), src = (u.searchParams.get("s") || "").slice(0, 60);
+      if (!(hub ? HUB_PAGES : PAGES).has(pg0) || !m) return new Response(null, { status: 204, headers: CORS });
+      const pg = hub ? "รวมแมพ·" + pg0 : pg0;
       const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM errs WHERE day = ?1").bind(today()).first();
       if (c && c.c >= 300) return new Response(null, { status: 204, headers: CORS }); // กันคนยิงข้อความขยะจนตารางบวม
       await env.DB.prepare("INSERT INTO errs (day, pg, msg, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(day, pg, msg) DO UPDATE SET n = n + 1").bind(today(), pg, src ? `${m} · ${src}` : m).run();
@@ -119,7 +132,11 @@ export default {
     }
     if ((u.pathname === "/top" || u.pathname === "/del") && (await sha(u.searchParams.get("key") || "")) !== KEY_HASH) return new Response("ต้องใส่รหัส", { status: 403, headers: CORS });
     if (u.pathname === "/del") {
-      if (u.searchParams.get("errs") === "1") { const e = await env.DB.prepare("DELETE FROM errs").run(); return Response.json({ deleted: e.meta.changes }, { headers: CORS }); }
+      const ew = u.searchParams.get("errs"); // 1 = ทั้งหมด · hub = เฉพาะเว็บรวมแมพ · siege = เฉพาะเว็บสงคราม
+      if (ew === "1" || ew === "hub" || ew === "siege") {
+        const e = await env.DB.prepare(ew === "1" ? "DELETE FROM errs" : ew === "hub" ? "DELETE FROM errs WHERE pg LIKE 'รวมแมพ·%'" : "DELETE FROM errs WHERE pg NOT LIKE 'รวมแมพ·%'").run();
+        return Response.json({ deleted: e.meta.changes }, { headers: CORS });
+      }
       const r = await env.DB.prepare("DELETE FROM hits WHERE k = ?1").bind(u.searchParams.get("k") || "").run();
       return Response.json({ deleted: r.meta.changes }, { headers: CORS });
     }

@@ -11,8 +11,8 @@
   let embed = false; try { embed = window.top !== window || /[?&]embed=1/.test(location.search); } catch (e) { embed = true; }
   const on = live && !embed;
   const file = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-  const NAMES = { "index.html": "หน้าหลัก", index: "หน้าหลัก", "wgb.html": "ข้ามพิภพ", wgb: "ข้ามพิภพ", "games.html": "มินิเกม", games: "มินิเกม", "guide.html": "คู่มือ", guide: "คู่มือ", "import.html": "นำเข้า SWEX", import: "นำเข้า SWEX", "rune.html": "ตั้งเป้ารูน", rune: "ตั้งเป้ารูน", "check.html": "เช็กรูน", check: "เช็กรูน", "speed.html": "จูนสปีด", speed: "จูนสปีด" };
-  const pageName = () => (window.SITE === "wgb" ? "ข้ามพิภพ" : NAMES[file] || "");
+  const NAMES = { "index.html": "หน้าหลัก", index: "หน้าหลัก", "wgb.html": "ข้ามพิภพ", wgb: "ข้ามพิภพ", "games.html": "มินิเกม", games: "มินิเกม", "guide.html": "คู่มือ", guide: "คู่มือ", "import.html": "นำเข้า SWEX", import: "นำเข้า SWEX", "rune.html": "ตั้งเป้ารูน", rune: "ตั้งเป้ารูน", "check.html": "เช็กรูน", check: "เช็กรูน", "speed.html": "จูนสปีด", speed: "จูนสปีด", "404.html": "ไม่พบหน้า" };
+  const pageName = () => (window.NOTFOUND ? "ไม่พบหน้า" : window.SITE === "wgb" ? "ข้ามพิภพ" : NAMES[file] || "");
   const ping = (path) => { try { fetch(API + path, { mode: "no-cors", keepalive: true, credentials: "omit", referrerPolicy: "origin" }).catch(() => {}); } catch (e) { /* เบราว์เซอร์เก่า */ } };
 
   // ---------- 3) นับเหตุการณ์ ----------
@@ -24,6 +24,7 @@
     ping(`/hit?k=${encodeURIComponent(k)}&t=${encodeURIComponent(String(t || k).slice(0, 200))}`);
   };
   if (!on || !pageName()) return;
+  var bgStart = document.visibilityState !== "visible";
 
   // ---------- 2) error ในเครื่องคนใช้ ----------
   let errN = 0; const errSeen = new Set();
@@ -73,8 +74,23 @@
     const lang = (window.I18N && window.I18N.lang) || "th"; // หน้าที่ไม่มีปุ่มภาษา (รูน/เช็กรูน/จูนสปีด) แสดงไทยเสมอ
     const bl = String((navigator.languages && navigator.languages[0]) || navigator.language || "").split("-")[0].toLowerCase().slice(0, 3);
     const r = entry ? refOf() : "";
-    ping(`/visit?p=${encodeURIComponent(pageName())}${first ? "&u=1" : ""}${r ? `&r=${encodeURIComponent(r)}` : ""}&l=${encodeURIComponent(lang)}&bl=${encodeURIComponent(bl)}`);
+    var nav = null; try { nav = performance.getEntriesByType("navigation")[0]; } catch (e) { nav = null; }
+    var ld = !bgStart && nav && nav.loadEventEnd > 0 ? Math.round(nav.loadEventEnd) : 0; // เปิดในแท็บพื้นหลังไม่นับความเร็ว (เบราว์เซอร์หน่วงเอง)
+    ping(`/visit?p=${encodeURIComponent(pageName())}${first ? "&u=1" : ""}${r ? `&r=${encodeURIComponent(r)}` : ""}&l=${encodeURIComponent(lang)}&bl=${encodeURIComponent(bl)}${ld ? `&ld=${ld}` : ""}`);
+    if (pageName() === "ไม่พบหน้า") window.CNT("ไม่พบหน้า/" + decodeURIComponent(location.pathname).slice(0, 80), "ลิงก์เสีย: " + location.pathname.slice(0, 80)); // ลิงก์เสียที่คนกดเข้ามา
   }
+
+  // ---------- อยู่นานแค่ไหน (นับเฉพาะเวลาที่หน้าเปิดให้เห็นจริง ส่งครั้งเดียวตอนออก/สลับแอป) ----------
+  var shown = document.visibilityState === "visible" ? Date.now() : 0, active = 0, staySent = false;
+  function staySend() {
+    if (staySent) return; if (shown) { active += Date.now() - shown; shown = 0; }
+    if (active < 300) return; // ยังไม่เคยเห็นหน้าเลย ไม่นับ
+    staySent = true;
+    var s = active / 1000, b = s < 10 ? "ไม่ถึง 10 วิ" : s < 30 ? "10–30 วิ" : s < 120 ? "30 วิ–2 นาที" : s < 600 ? "2–10 นาที" : "เกิน 10 นาที";
+    ping("/stay?p=" + encodeURIComponent(pageName()) + "&b=" + encodeURIComponent(b));
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { if (!shown) shown = Date.now(); } else staySend(); });
+  window.addEventListener("pagehide", staySend);
   // ส่งหลังหน้าโหลดเสร็จและเครื่องว่าง ไม่แย่งเวลาตอนแสดงผล
   const later = () => (window.requestIdleCallback ? requestIdleCallback(visit, { timeout: 4000 }) : setTimeout(visit, 1500));
   if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
