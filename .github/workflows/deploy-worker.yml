@@ -1,0 +1,48 @@
+# อัปตัวนับสถิติ (Cloudflare Worker "siege-count") อัตโนมัติ เมื่อแก้ tools/count-worker.js แล้ว push
+# ไม่ต้องเปิดคอม · ใช้ secret CF_API_TOKEN (สิทธิ์ Account > Workers Scripts > Edit อย่างเดียว)
+# ใช้ API แบบ "content" ซึ่งแทนแค่โค้ด → ฐานข้อมูล D1 และรหัส GUILD_PW ที่ผูกไว้ยังอยู่ครบ
+name: Deploy stats worker
+on:
+  push:
+    branches: [main]
+    paths: ["tools/count-worker.js"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ACC: d8c6c8c707113443df63b26e45a2245f
+      API: https://api.cloudflare.com/client/v4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check token
+        env: { TOKEN: "${{ secrets.CF_API_TOKEN }}" }
+        run: |
+          if [ -z "$TOKEN" ]; then echo "::error::ยังไม่ได้ใส่ secret CF_API_TOKEN"; exit 1; fi
+          node --check tools/count-worker.js
+      - name: Upload worker code (keeps D1 + secrets)
+        env: { TOKEN: "${{ secrets.CF_API_TOKEN }}" }
+        run: |
+          printf '{"main_module":"worker.js"}' > meta.json
+          code=$(curl -sS -o out.json -w '%{http_code}' -X PUT "$API/accounts/$ACC/workers/scripts/siege-count/content" \
+            -H "Authorization: Bearer $TOKEN" -H "CF-WORKER-MAIN-MODULE-PART: worker.js" \
+            -F "metadata=@meta.json;type=application/json" \
+            -F "worker.js=@tools/count-worker.js;filename=worker.js;type=application/javascript+module")
+          echo "HTTP $code"; grep -o '"success":[a-z]*' out.json || true
+          [ "$code" = "200" ] && grep -q '"success":true' out.json || { cat out.json; exit 1; }
+      - name: Check bindings are still there
+        env: { TOKEN: "${{ secrets.CF_API_TOKEN }}" }
+        run: |
+          curl -sS "$API/accounts/$ACC/workers/scripts/siege-count/settings" -H "Authorization: Bearer $TOKEN" > s.json
+          grep -q '"name":"DB"' s.json && grep -q '"name":"GUILD_PW"' s.json && echo "D1 + GUILD_PW OK" || { echo "::error::bindings missing"; exit 1; }
+      - name: Smoke test live worker
+        run: |
+          sleep 5
+          r=$(curl -sS https://siege-count.rookiekrit6.workers.dev/); echo "root: $r"; [ "$r" = "siege-count ok" ]
+          c=$(curl -sS -o /dev/null -w '%{http_code}' "https://siege-count.rookiekrit6.workers.dev/top?key=wrong"); echo "top wrong key: $c"; [ "$c" = "403" ]
