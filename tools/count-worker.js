@@ -1,4 +1,5 @@
 // Cloudflare Worker "siege-count" (https://siege-count.rookiekrit6.workers.dev)
+// อัปอัตโนมัติด้วย GitHub Actions (.github/workflows/deploy-worker.yml) ทุกครั้งที่ไฟล์นี้เปลี่ยน — ใช้ secret CF_API_TOKEN
 // นับว่าคนเปิดเด็คไหน / ค้นหาอะไร — ไม่เก็บตัวตน ไม่เก็บ IP ไม่ใช้คุกกี้
 // ผูก D1 database "siege-stats" ไว้ที่ตัวแปร DB
 //   GET /hit?k=<คีย์>&t=<ชื่อที่อ่านได้>  → นับ +1 ของวันนี้ (เวลาไทย)
