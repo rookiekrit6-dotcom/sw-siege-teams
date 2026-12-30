@@ -468,7 +468,7 @@
     if (state.data === "two" && !mus.length) return false;
     if (state.data === "mine" && !(BOX && (t.side === "atk" ? mus.length && ownsAll(t.m) : mus.some((x) => ownsAll(x.atk))))) return false;
     if (state.season && !mus.length) return false;
-    if (state.star === "4" && t.side === "atk" && !nat4(t.m)) return false; // ตัวกรองดาวใช้เฉพาะแท็บทีมโจมตี (ตั้งรับแบ่งด้วยปุ่มบ้านอยู่แล้ว)
+    if (state.star === "4" && t.side === "atk" && t.base !== "4" && !nat4(t.m)) return false; // ตัวกรองดาวใช้เฉพาะแท็บทีมโจมตี (ตั้งรับแบ่งด้วยปุ่มบ้านอยู่แล้ว)
     if (state.el && !t.m.some((k) => MON[k] && MON[k].el === state.el)) return false;
     if (state.q && !teamMatch(t.m, state.q)) return false; // ค้นเฉพาะ 3 ตัวหลักของการ์ด ไม่นับทีมที่อยู่ด้านล่าง
     if (!ignorePick && state.pick.length && !state.pick.every((k) => t.m.includes(k))) return false;
@@ -981,9 +981,11 @@
   function setBase(b) {
     state.base = b === "4" ? "4" : "5"; setPressed("#baseSeg button", "b", state.base);
     try { if (!WGB) localStorage.setItem("base.v1", state.base); } catch (e) {}
+    syncStar();
   }
   // ปุ่ม "ทีมตี 5★/4★ ลงไป" โชว์เฉพาะแท็บทีมโจมตี
-  function syncStar() { const s = $("#starSeg"); if (!s) return; const on = state.mode === "atk"; s.hidden = !on; const d = s.previousElementSibling; if (d && d.classList.contains("divider")) d.hidden = !on; }
+  // บ้าน 4★ ทีมตีเป็นมอนไม่เกิน 4★ อยู่แล้ว (เช็กกับบันทึก 586 ไฟต์) → ไม่ต้องมีตัวกรองดาว
+  function syncStar() { const s = $("#starSeg"); if (!s) return; const on = state.mode === "atk" && state.base !== "4"; s.hidden = !on; const d = s.previousElementSibling; if (d && d.classList.contains("divider")) d.hidden = !on; }
   function setMode(m) { state.mode = m; setPressed("#tabs button", "m", m); syncStar(); }
 
   function toast(msg) {
