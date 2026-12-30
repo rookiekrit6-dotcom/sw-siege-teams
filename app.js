@@ -588,6 +588,7 @@
     return `<div class="ms-box" role="document">
       <button type="button" class="ms-close" data-msclose="1" aria-label="ปิด">✕</button>
       <div class="ms-head">${dimg(k, 'alt="" width="72" height="72"')}<div><h2>${esc(monName(k))}</h2><p class="hint">${EL[m.el] ? "ธาตุ" + esc(EL[m.el][0]) : ""} ${star} · ข้อมูลบ้าน ${b}★</p></div></div>
+      <p class="ms-rank" id="msRank"${rankLine(k) ? "" : " hidden"}>${rankLine(k)}</p>
       <div id="msx-top" class="msx"></div>
       <div class="ms-stats"><div><b>${atk.length}</b><small>ทีมตีที่มีตัวนี้</small></div><div><b>${an ? (an >= MIN_N ? Math.round((aw / an) * 100) + "%" : aw + "/" + an) : "-"}</b><small>ตีชนะรวม${an >= MIN_N ? ` (${aw}/${an})` : ""}</small></div><div><b>${def.length}</b><small>เด็คป้องกันที่มีตัวนี้</small></div></div>
       ${topA.length ? `<h3>⚔️ ทีมตีที่ใช้ตัวนี้</h3>${topA.map((t) => row(t, t.use ? `ชนะ ${t.useW || 0}/${t.use}` : `ตีได้ ${t.mus.length} ทีม`)).join("")}` : ""}
@@ -651,7 +652,7 @@
     let el = document.getElementById("ms");
     if (!el) { el = document.createElement("div"); el.id = "ms"; el.className = "ms"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el); }
     el.setAttribute("aria-label", monName(k));
-    el.innerHTML = monSheetHTML(k); el.hidden = false; el.scrollTop = 0; el.dataset.k = k; loadMsx(k);
+    el.innerHTML = monSheetHTML(k); el.hidden = false; el.scrollTop = 0; el.dataset.k = k; loadMsx(k); loadRank();
     document.body.classList.add("ms-on");
     const c = el.querySelector(".ms-close"); if (c) c.focus({ preventScroll: true });
     track("มอน/" + (MON[k].id || k), "ดูมอน: " + monName(k));
@@ -836,22 +837,35 @@
     RK.rows = [...(a.rows || []), ...(b.rows || [])];
     const ds = RK.rows.map((r) => r[0]).filter(Boolean).sort();
     RK.from = ds[0] || ""; RK.to = ds[ds.length - 1] || "";
-    RK.busy = false;
+    RK.busy = false; RK.cache = null;
     if (state.mode === "stats") renderStats();
+    const ms = document.getElementById("ms"), r = document.getElementById("msRank");
+    if (ms && !ms.hidden && r) { r.innerHTML = rankLine(ms.dataset.k); r.hidden = !r.innerHTML; }
   }
   function rankList(side) {
+    if (RK.cache && RK.cache[side]) return RK.cache[side];
     const byId = build.byId || {}, c = new Map();
     for (const r of RK.rows || []) {
       const ks = new Set((side === "atk" ? r[3] : r[4]).map((i) => byId[i]).filter(Boolean)); // ตัวเดียวกันในไฟต์เดียว นับครั้งเดียว
       for (const k of ks) { const o = c.get(k) || { k, n: 0, w: 0 }; o.n++; o.w += r[5] ? 1 : 0; c.set(k, o); }
     }
-    return [...c.values()].sort((a, b) => b.n - a.n || b.w - a.w || monName(a.k).localeCompare(monName(b.k), "th")).slice(0, 100);
+    const out = [...c.values()].sort((a, b) => b.n - a.n || b.w - a.w || monName(a.k).localeCompare(monName(b.k), "th")).slice(0, 100);
+    if (RK.rows) (RK.cache = RK.cache || {})[side] = out;
+    return out;
+  }
+  // บรรทัดอันดับในหน้าต่างมอน (เฉพาะตัวที่ติด 100 อันดับ)
+  function rankLine(k) {
+    if (!RK.rows) return "";
+    const a = rankList("atk").findIndex((o) => o.k === k), d = rankList("def").findIndex((o) => o.k === k), out = [];
+    if (a >= 0) { const o = rankList("atk")[a]; out.push(`<span>⚔️ อันดับ ${a + 1} ฝั่งโจมตี · ใช้ ${o.n} ไฟต์ · ชนะ ${Math.round((o.w / o.n) * 100)}%</span>`); }
+    if (d >= 0) { const o = rankList("def")[d]; out.push(`<span>🛡️ อันดับ ${d + 1} ในเด็คตั้งรับ · เจอ ${o.n} ไฟต์</span>`); }
+    return out.length ? `🏆 ${out.join("")}` : "";
   }
   function rankHTML() {
     if (!RK.rows) { loadRank(); return '<h2 class="sec">🏆 มอนยอดนิยม 100 อันดับ</h2><p class="hint">⏳ กำลังโหลด…</p>'; }
     const list = rankList(RK.side), max = list.length ? list[0].n : 1;
     const lab = (o) => RK.side === "atk" ? `ใช้ ${o.n} ไฟต์ · ชนะ ${Math.round((o.w / o.n) * 100)}%` : `เจอ ${o.n} ไฟต์ · ตีแตก ${Math.round((o.w / o.n) * 100)}%`;
-    const rows = list.map((o, i) => `<div class="st-bar rk-row"><span class="rk-n">${i + 1}</span>${monHTML(o.k)}<span class="rk-mid"><span class="st-track"><span style="width:${Math.max(6, (o.n / max) * 100)}%"></span></span><small>${lab(o)}</small></span></div>`).join("");
+    const rows = list.map((o, i) => `<button type="button" class="st-bar rk-row" data-mon="${esc(o.k)}"><span class="rk-n">${i + 1}</span>${monHTML(o.k)}<span class="rk-mid"><span class="st-track"><span style="width:${Math.max(6, (o.n / max) * 100)}%"></span></span><small>${lab(o)}</small></span><span class="rk-go" aria-hidden="true">›</span></button>`).join("");
     return `<h2 class="sec">🏆 มอนยอดนิยม 100 อันดับ</h2>
       <div class="seg rk-seg" role="group"><button type="button" data-rk="atk" aria-pressed="${RK.side === "atk"}">⚔️ ใช้โจมตี</button><button type="button" data-rk="def" aria-pressed="${RK.side === "def"}">🛡️ เจอในตั้งรับ</button></div>
       <p class="hint">${RK.side === "atk" ? "มอนที่กิลด์เราใช้ตีบ่อยที่สุด" : "มอนในเด็คศัตรูที่กิลด์เราเจอบ่อยที่สุด"} · รวมสงครามยึดครองและข้ามพิภพ ${(RK.rows.length).toLocaleString("th-TH")} ไฟต์ (${RK.from ? thDate(RK.from) : "-"} – ${RK.to ? thDate(RK.to) : "-"}) · นับจากข้อมูลกิลด์เรา ไม่ใช่ทั้งเซิร์ฟเวอร์</p>

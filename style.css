@@ -601,3 +601,7 @@ body.ms-on{overflow:hidden}
 .rk-box{max-height:calc(10 * 64px + 9 * 8px);overflow-y:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18);scrollbar-width:thin}
 .rk-box:focus-visible{outline:2px solid var(--fill)}
 .rk-tip{margin-top:6px;text-align:center}
+button.rk-row{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rk-row .rk-go{color:var(--mute);font-size:1.3rem;padding-left:2px}
+.ms-rank{margin:2px 0 10px;font-size:.84rem;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.ms-rank span{background:rgba(242,207,114,.12);border:1px solid rgba(242,207,114,.35);border-radius:99px;padding:3px 10px}
