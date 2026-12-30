@@ -46,3 +46,4 @@ jobs:
           sleep 5
           r=$(curl -sS https://siege-count.rookiekrit6.workers.dev/); echo "root: $r"; [ "$r" = "siege-count ok" ]
           c=$(curl -sS -o /dev/null -w '%{http_code}' "https://siege-count.rookiekrit6.workers.dev/top?key=wrong"); echo "top wrong key: $c"; [ "$c" = "403" ]
+          n=$(curl -sS -o /dev/null -w '%{http_code}' "https://siege-count.rookiekrit6.workers.dev/stay"); echo "new /stay endpoint: $n"; [ "$n" = "204" ]
