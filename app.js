@@ -305,7 +305,7 @@
   const TH_M = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
   const seasonOf = (d) => `${TH_M[+d.slice(5, 7) - 1]} ${(+d.slice(0, 4) + 543) % 100}`;
   const seasonKey = (s) => { const [m, y] = s.split(" "); return +y * 100 + TH_M.indexOf(m); };
-  function mergeCollab(mu, ranked, sg, byId) {
+  function mergeCollab(mu, sg, byId) {
     const AL = {};
     for (const [k, v] of Object.entries(MON)) {
       const tf = v.id && COLLAB[Math.floor(v.id / 100)], tk = tf && byId[tf * 100 + (v.id % 100)];
@@ -319,7 +319,6 @@
       for (const r of x.runes || []) { r.m0 = r.m; r.m = c(r.m); }
       for (const f of (x.guide && x.guide.first) || []) { f.m = c(f.m); for (const st of f.steps || []) if (st.t) st.t = c(st.t); }
     }
-    for (const side of ["def", "atk"]) for (const t of ranked[side] || []) t.m = ca(t.m);
     // ด่านสำรอง: ปกติ tools/build_data.py ตัดการ์ดซ้ำหลังรวมร่างไว้แล้ว (เลือกรูนจากสถิติแนวรูน)
     // ถ้ายังเหลือซ้ำ (เช่น ไฟล์เก่าในแคช) → เหลือใบเดียว: มีรูนครบกว่า → ตีล่าสุด → นำเข้าทีหลัง
     { const best = new Map(), num = (x) => +(String(x.id).match(/\d+$/) || [0])[0], score = (x) => [(x.runes || []).filter((y) => y.hasrs).length, x.date || "", num(x)];
@@ -333,7 +332,6 @@
         best.set(k, win);
       }
       mu.matchups = [...best.values()]; }
-    for (const b of ["base4", "base4_atk"]) if (ranked[b]) ranked[b] = ranked[b].map((x) => keyOf(x.split("|").map(c)));
     if (sg && sg.decks) {
       const nd = {};
       for (const e of Object.values(sg.decks)) {
@@ -343,17 +341,15 @@
       sg.decks = nd;
     }
   }
-  function build(monsters, ranked, mu, sg, hist) {
+  function build(monsters, mu, sg, hist) {
     MON = monsters;
     MU_ALIAS = { ...(mu.alias || {}) };
-    { const b = {}; for (const [k, v] of Object.entries(MON)) if (v.id) b[v.id] = k; mergeCollab(mu, ranked, sg, b); build.byId = b; }
+    { const b = {}; for (const [k, v] of Object.entries(MON)) if (v.id) b[v.id] = k; mergeCollab(mu, sg, b); build.byId = b; }
     UPDATED = mu.updated || "";
     MUS = mu.matchups;
-    const B4 = new Set(ranked.base4 || []);
-    const B4A = new Set(ranked.base4_atk || []);
     // บ้านที่ตีจริงของแต่ละคู่: ใช้ค่าที่บันทึกไว้ (x.b) ก่อน ถ้าไม่มี → ตั้งรับมีแต่มอนไม่เกิน 4 ดาว = บ้าน 4★
     const only4 = (team) => team.every((k) => MON[k] && MON[k].s && MON[k].s <= 4);
-    for (const x of mu.matchups) x.base = x.b === "4" || x.b === "5" ? x.b : B4.has(keyOf(x.def)) || only4(x.def) ? "4" : "5";
+    for (const x of mu.matchups) x.base = x.b === "4" || x.b === "5" ? x.b : only4(x.def) ? "4" : "5";
     // สมุดบันทึกการตี (data/history.json): [วันที่, รอบ, บ้าน, id ทีมตี, id ตั้งรับ, ชนะ] — สถิติทั้งหมดคิดจากช่วง RECENT_DAYS ล่าสุด
     const byId = build.byId; // id คอลแลบชี้ไปมอนต้นฉบับแล้ว
     const rows = ((hist && hist.rows) || []).map((r) => ({ date: r[0], round: r[1], base: r[2] === "4" ? "4" : "5", atk: r[3].map((i) => byId[i]), def: r[4].map((i) => byId[i]), di: r[4], win: r[5] }))
@@ -382,7 +378,7 @@
     const hid = (q) => "h" + q.base + "-" + [...q.atk, ...q.def].map((k) => MON[k].id).join("-");
     for (const q of PR.values()) if (!q.used && q.w) mu.matchups.push({ id: hid(q), src: "log", atk: q.atk, def: q.def, date: q.last, added: q.last, b: q.base, base: q.base, w: q.w, n: q.n, note: "" });
     // ลำดับจริงในเกม: ช่องแรก = หัวหน้า (ลีดเดอร์) — ข้อมูลจาก SWEX (รีเพลย์/บันทึกการต่อสู้) เรียงตามช่องในเกมเสมอ
-    // (ตรวจกับรีเพลย์ 113 เกมแล้ว: ช่อง 1 = leader ทุกเกม) · ข้อมูลจาก SWLens/คลิป/ฟอร์ม ไม่รู้ว่าใครเป็นหัวหน้า
+    // (ตรวจกับรีเพลย์ 113 เกมแล้ว: ช่อง 1 = leader ทุกเกม) · ข้อมูลจากคลิป/ฟอร์ม ไม่รู้ว่าใครเป็นหัวหน้า
     const ORD = new Map();
     // นับจากบันทึกการต่อสู้ (ครบทุกเกม) ก่อน ถ้าทีมไหนไม่มีค่อยใช้รีเพลย์ · ถ้าคนวางหัวหน้าต่างกัน เลือกแบบที่ชนะบ่อยสุด
     const addOrd = (base, side, ms, w) => { const k = side + base + "|" + keyOf(ms), o = ORD.get(k) || new Map(), s = ms.join("|"), c = o.get(s) || [0, 0]; c[0] += w; c[1]++; o.set(s, c); ORD.set(k, o); };
@@ -395,20 +391,13 @@
     MUS = mu.matchups;
     // ทีมแยกตามบ้าน: เด็คเดียวกันอยู่ได้ทั้งบ้าน 5★ และ 4★ แต่ละบ้านแสดงเฉพาะเกมที่ตีในบ้านนั้น
     const reg = { def: new Map(), atk: new Map() };
-    for (const side of ["def", "atk"]) {
-      const B = side === "def" ? B4 : B4A;
-      for (const t of ranked[side]) {
-        const k = keyOf(t.m), base = B.has(k) || (side === "def" && only4(t.m)) ? "4" : "5";
-        if (!reg[side].has(base + "|" + k)) reg[side].set(base + "|" + k, { side, base, id: `${side}-r${t.rank}`, rank: t.rank, swlens: true, pop: t.pop, m: t.m, mus: [] });
-      }
-    }
     for (const x of mu.matchups) {
       for (const side of ["atk", "def"]) {
         const k = x.base + "|" + keyOf(x[side]);
         if (!reg[side].has(k)) {
           const other = reg[side].get((x.base === "4" ? "5" : "4") + "|" + keyOf(x[side]));
           reg[side].set(k, other ? { ...other, base: x.base, id: other.id + "-b" + x.base, mus: [], seen: 0 }
-            : { side, base: x.base, id: `${side}-x-${x.id}`, rank: null, pop: "", m: x[side], mus: [] });
+            : { side, base: x.base, id: `${side}-x-${x.id}`, rank: null, m: x[side], mus: [] });
         }
         reg[side].get(k).mus.push(x);
       }
@@ -420,12 +409,12 @@
     for (const [k0, e] of Object.entries((sg && sg.decks) || {})) {
       if (!e.m.every((m) => MON[m])) continue;
       const base = e.b === "4" ? "4" : "5", k = base + "|" + keyOf(e.m);
-      if (!reg.def.has(k)) reg.def.set(k, { side: "def", base, id: `def-s${++si}`, rank: null, pop: "", m: e.m, mus: [] });
+      if (!reg.def.has(k)) reg.def.set(k, { side: "def", base, id: `def-s${++si}`, rank: null, m: e.m, mus: [] });
       reg.def.get(k).seen = e.n;
     }
     // จากสมุดบันทึก: เจอกี่ครั้ง (ช่วงล่าสุด) · บ้านแข็ง (โดนตี ≥5 ครั้ง ชนะไม่ถึงครึ่ง) · มาแรง (รอบล่าสุดเจอมากกว่ารอบก่อน)
     for (const [k, d] of DK) {
-      if (!reg.def.has(k)) { if (!d.n) continue; reg.def.set(k, { side: "def", base: d.base, id: "def-h" + d.base + "-" + d.ids, rank: null, pop: "", m: d.m, mus: [] }); }
+      if (!reg.def.has(k)) { if (!d.n) continue; reg.def.set(k, { side: "def", base: d.base, id: "def-h" + d.base + "-" + d.ids, rank: null, m: d.m, mus: [] }); }
       const t = reg.def.get(k);
       // เด็คหนึ่งใบตีแตกได้ครั้งเดียว → จำนวนครั้งที่ชนะ ≈ จำนวนเด็คแบบนี้ที่ศัตรูวางจริง (ใช้เรียงหน้าแรก) · hit = จำนวนครั้งที่เราเข้าตี
       t.seen = Math.max(t.seen || 0, d.w); t.hit = d.n; t.hitW = d.w; // ไม่บวกซ้ำกับจำนวนที่กดดูฐาน (เด็คที่ตีแตกส่วนใหญ่ก็ถูกกดดูด้วย)
@@ -437,11 +426,11 @@
     BY_ID = {};
     for (const side of ["def", "atk"]) {
       const arr = [...reg[side].values()];
-      // ทีมที่ไม่มีในอันดับ SWLens ต่อท้ายเป็นอันดับถัดไป (101, 102, …) ตามลำดับที่ส่งข้อมูลเข้ามา
-      let next = Math.max(0, ...arr.filter((t) => t.rank).map((t) => t.rank)) + 1;
+      // ลำดับสำรองเมื่อคะแนนเท่ากัน = ลำดับที่ข้อมูลเข้ามา (ข้อมูลของกิลด์เราเองทั้งหมด)
+      let next = 1;
       for (const t of arr) if (!t.rank) t.rank = next++;
       for (const t of arr) t.wins = t.useW || 0;
-      // ตั้งรับ: เด็คที่เจอบ่อยขึ้นก่อน · โจมตี: ทีมที่ชนะในสงครามมากขึ้นก่อน (ชนะเท่ากัน → ตีน้อยครั้งกว่า = แพ้น้อยกว่า ขึ้นก่อน) · ที่เหลือเรียงตามอันดับ SWLens
+      // ตั้งรับ: เด็คที่เจอบ่อยขึ้นก่อน · โจมตี: ทีมที่ชนะในสงครามมากขึ้นก่อน (ชนะเท่ากัน → ตีน้อยครั้งกว่า = แพ้น้อยกว่า ขึ้นก่อน) · ที่เหลือเรียงตามลำดับที่ข้อมูลเข้ามา
       arr.sort((a, b) => (side === "def" ? (b.seen || 0) - (a.seen || 0) || (b.hit || 0) - (a.hit || 0) : b.wins - a.wins || (a.use || 0) - (b.use || 0)) || a.rank - b.rank);
       for (const t of arr) {
         t.mus.sort((a, b) => (b.w || 0) - (a.w || 0) || (a.n || 0) - (b.n || 0) || !!b.runes - !!a.runes || (b.date || "").localeCompare(a.date || ""));
@@ -839,7 +828,6 @@
   function renderStats() {
     const BL = WGB ? "" : ` บ้าน ${state.base}★`; // ข้ามพิภพไม่มีบ้าน
     const defs = TEAMS.def.filter((t) => t.mus.length), atks = TEAMS.atk.filter((t) => t.mus.length);
-    const rankedDef = defs.filter((t) => t.swlens).length, totalRankedDef = TEAMS.def.filter((t) => t.swlens).length;
     const latest = MUS.reduce((d, x) => ((x.date || "") > d ? x.date : d), "");
     const oldN = MUS.filter((x) => isOld(x.date)).length;
     $("#cnt").textContent = `สรุปจากข้อมูลทีมตีชนะ ${MUS.length} คู่`;
@@ -872,7 +860,7 @@
       ${trustHTML ? `<h2 class="sec">ทีมตีที่ไว้ใจได้${BL} (ใช้ตี ${MIN_N} ครั้งขึ้นไป ชนะ 70% ขึ้นไป)</h2><div class="st-list">${trustHTML}</div>` : ""}
       ${hardHTML ? `<h2 class="sec">🧱 ${WGB ? "เด็คแข็ง" : "บ้านแข็ง" + BL} (โดนตี 5 ครั้งขึ้นไป ชนะไม่ถึงครึ่ง)</h2><div class="st-list">${hardHTML}</div>` : ""}
       <h2 class="sec">ข้อมูลทีมแก้</h2>
-      <div class="st-grid">${box(MUS.length, "คู่ทีมตีชนะ")}${box(defs.length, "เด็คตั้งรับที่มีทีมแก้")}${WGB ? box(build.nRows || 0, "ไฟต์ที่บันทึกไว้") : box(`${rankedDef}/${totalRankedDef}`, "เด็คอันดับ SWLens ที่มีทีมแก้")}${box(latest ? thDate(latest) : "-", "ข้อมูลล่าสุดตีเมื่อ")}</div>
+      <div class="st-grid">${box(MUS.length, "คู่ทีมตีชนะ")}${box(defs.length, "เด็คตั้งรับที่มีทีมแก้")}${box(build.nRows || 0, "ไฟต์ที่บันทึกไว้")}${box(latest ? thDate(latest) : "-", "ข้อมูลล่าสุดตีเมื่อ")}</div>
       <h2 class="sec">มอนที่ใช้ตีบ่อยที่สุด</h2><div class="st-list">${bars}</div>
       <h2 class="sec">เด็คตั้งรับที่มีทีมแก้มากที่สุด</h2><div class="st-list">${decks}</div>
       ${WGB ? "" : `<h2 class="sec">มอนในเว็บแยกตามดาวโดยกำเนิด</h2>
@@ -969,7 +957,10 @@
   }
 
   // ลิงก์เก่า: เด็คที่มีร่างคอลแลบ (เลข id เปลี่ยนหลังรวมร่าง) / การ์ดที่ถูกรวมเข้ากับการ์ดอื่น
+  // ลิงก์เก่าจากตอนที่ยังใช้รายการอันดับภายนอก (ลบไปแล้ว 31 ธ.ค. 69) → id ใหม่ของการ์ดเดียวกัน
+  const OLD_R = {"atk-r1":"atk-x-m1","atk-r11":"atk-x-m8-b4","atk-r11-b5":"atk-x-m8","atk-r12":"atk-x-m35","atk-r12-b5":"atk-x-m35-b5","atk-r14":"atk-x-m17","atk-r15":"atk-x-m564","atk-r16":"atk-x-m62","atk-r17":"atk-x-m76","atk-r19":"atk-x-m112","atk-r2":"atk-x-m42","atk-r23":"atk-x-m24","atk-r24":"atk-x-m131","atk-r26":"atk-x-m38","atk-r27":"atk-x-m66","atk-r28-b5":"atk-x-m462","atk-r3":"atk-x-m149","atk-r30":"atk-x-m320","atk-r30-b5":"atk-x-m320-b5","atk-r31":"atk-x-m78","atk-r33-b5":"atk-x-h5-16214-25411-11533-15713-23712-31311","atk-r38":"atk-x-m53","atk-r38-b5":"atk-x-m53-b5","atk-r4":"atk-x-m16","atk-r40":"atk-x-m211","atk-r41":"atk-x-h4-23915-13413-32613-22415-22413-13231","atk-r41-b5":"atk-x-h4-23915-13413-32613-22415-22413-13231-b5","atk-r45":"atk-x-m30","atk-r47":"atk-x-m240","atk-r49":"atk-x-m124","atk-r5":"atk-x-m206","atk-r5-b5":"atk-x-m206-b5","atk-r50":"atk-x-m147","atk-r51":"atk-x-m334","atk-r51-b5":"atk-x-m334-b5","atk-r52-b5":"atk-x-h5-22015-21912-21413-19314-14712-25213","atk-r54":"atk-x-m88","atk-r54-b5":"atk-x-m88-b5","atk-r56":"atk-x-m228","atk-r56-b4":"atk-x-m228-b4","atk-r57":"atk-x-m61","atk-r58":"atk-x-m199","atk-r59":"atk-x-h4-29715-14034-14711-29715-27011-27014","atk-r59-b5":"atk-x-h4-29715-14034-14711-29715-27011-27014-b5","atk-r6":"atk-x-m242","atk-r60":"atk-x-m27","atk-r60-b5":"atk-x-m27-b5","atk-r61":"atk-x-m109","atk-r62":"atk-x-m95","atk-r63":"atk-x-m394","atk-r7":"atk-x-m288","atk-r70":"atk-x-m350","atk-r71":"atk-x-m157","atk-r74":"atk-x-m4-b4","atk-r74-b5":"atk-x-m4","atk-r76":"atk-x-h5-22611-21211-25611-21813-26812-25911","atk-r8":"atk-x-m77","atk-r80":"atk-x-h5-27113-26112-26113-21814-32611-25613","atk-r84":"atk-x-m59","atk-r84-b5":"atk-x-m59-b5","atk-r87":"atk-x-m57","atk-r87-b5":"atk-x-m57-b5","atk-r9":"atk-x-m40","atk-r90":"atk-x-m226","atk-r92":"atk-x-m332","atk-r93":"atk-x-h4-16214-16315-25411-22712-20714-19615","atk-r97":"atk-x-m51","def-r1":"def-x-m17","def-r1-b5":"def-x-m17-b5","def-r10":"def-x-h4-19612-18011-28514-18311-31412-18813","def-r100":"def-x-m56","def-r13":"def-x-h4-22712-19615-18311-21313-14034-22911","def-r14":"def-x-m41","def-r16":"def-x-m448","def-r17":"def-x-m26","def-r19":"def-x-m11","def-r2":"def-x-m37","def-r20":"def-x-m146","def-r21":"def-x-m150","def-r22":"def-x-m576","def-r23":"def-x-h5-28012-14512-32413-24511-23513-21112","def-r24":"def-x-m441","def-r27":"def-x-m142","def-r28":"def-x-m249","def-r3":"def-x-m572","def-r30":"def-x-m50","def-r31":"def-x-m332","def-r34":"def-x-m2","def-r35":"def-x-m219","def-r37":"def-x-m169","def-r4":"def-x-m494","def-r40":"def-x-m383","def-r42":"def-x-m316","def-r43":"def-x-m248","def-r47":"def-x-m317","def-r49":"def-x-m78","def-r5":"def-x-m166","def-r50":"def-x-m503","def-r51":"def-x-h4-23915-32613-13911-22015-21912-21413","def-r52":"def-s11","def-r53":"def-s1","def-r54":"def-x-h5-18311-26113-13515-20412-20511-22613","def-r55":"def-x-m504","def-r56":"def-x-m495","def-r57":"def-x-h5-22015-21912-20511-21213-18611-16612","def-r58":"def-x-m1","def-r59":"def-x-m216","def-r6":"def-x-h5-32413-21012-34612-20115-21112-32913","def-r60":"def-x-m217-b4","def-r60-b5":"def-x-m217","def-r61":"def-x-m321","def-r62":"def-x-m338","def-r64":"def-x-m18","def-r68":"def-x-h5-28013-23711-25613-13912-23513-19211","def-r69":"def-x-m165","def-r7":"def-x-m211","def-r70-b5":"def-x-m218","def-r72":"def-x-m203","def-r73":"def-x-m323","def-r74":"def-x-h5-19611-14031-25114-17411-25913-14612","def-r75":"def-x-m306","def-r76":"def-x-m158","def-r79":"def-x-h4-14015-28515-25114-18311-19613-14034","def-r8":"def-x-m171","def-r8-b5":"def-x-m171-b5","def-r80":"def-x-m20","def-r81":"def-x-m447","def-r82":"def-x-m239","def-r83":"def-x-m354","def-r84":"def-x-h4-20113-20835-18311-31412-10635","def-r85":"def-x-h5-18311-29711-26811-29812-16811-28613","def-r87":"def-x-m387","def-r89":"def-x-h5-29111-35015-25913-24511-23513-19212","def-r9":"def-x-m379","def-r92":"def-x-m145","def-r94":"def-x-m373","def-r96":"def-x-m416"};
   function oldId(id) {
+    if (OLD_R[id]) return OLD_R[id];
     let m = id.match(/^(atk|def)-x-(.+)$/);
     if (m && MU_ALIAS[m[2]]) return `${m[1]}-x-${MU_ALIAS[m[2]]}`;
     if (m && /^h\d-[\d-]+$/.test(m[2])) return `${m[1]}-x-` + m[2].replace(/\d{5,}/g, (n) => ID_ALIAS[n] || n);
@@ -1189,12 +1180,12 @@
     const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
     try {
       const v = "?v=" + (window.APP_V || "");
-      const [monsters, ranked, mu, sg, pt, hist, cb, nk] = await Promise.all([get("data/monsters.json"), WGB ? { def: [], atk: [] } : get("data/ranked.json"), WGB ? { updated: "", alias: {}, matchups: [] } : get("data/mu.json"), WGB ? { decks: {} } : get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get(WGB ? "data/wgb/history.json" + v : "data/history.json").catch(() => null), get("data/collab.json").catch(() => ({})), get("data/nick.json").catch(() => ({}))]);
+      const [monsters, mu, sg, pt, hist, cb, nk] = await Promise.all([get("data/monsters.json"), WGB ? { updated: "", alias: {}, matchups: [] } : get("data/mu.json"), WGB ? { decks: {} } : get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get(WGB ? "data/wgb/history.json" + v : "data/history.json").catch(() => null), get("data/collab.json").catch(() => ({})), get("data/nick.json").catch(() => ({}))]);
       if (WGB && hist) mu.updated = hist.updated || "";
       COLLAB = Object.fromEntries(Object.entries(cb || {}).map(([a, b]) => [+a, +b]));
       NICK = nk || {}; NK = null; NORM.clear(); // ล้างแคชค้นหา เผื่อมีคนพิมพ์ก่อนข้อมูลโหลดเสร็จ
       if (pt && pt.m && !(pt.date && (Date.now() - Date.parse(pt.date)) / 864e5 > (pt.days || 75))) PATCH = pt; // ป้ายแพตช์หายเองเมื่อเกินกำหนด
-      build(monsters, ranked, mu, sg, hist);
+      build(monsters, mu, sg, hist);
       PLAN = PLAN.filter((id) => BY_ID[id]); renderPlan();
     } catch (e) {
       $("#cnt").textContent = "";

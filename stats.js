@@ -94,9 +94,9 @@
     (d.top || []).forEach((x) => { if (catOf(x.k) === NOCTR) opened[String(x.k).slice(NOCTR.length + 1)] = x.n; });
     const totalOpen = ((d.total || []).find((c) => c.cat === NOCTR) || {}).n || 0;
     const icon = (k) => { const v = MON[k] || {}; return `<img src="${esc(v.img || "")}" alt="${esc(v.n || k)}" title="${esc(v.n || k)}" loading="lazy">`; };
-    const list = (base) => TEAMS.def.filter((t) => !t.mus.length && t.base === base && (t.seen || t.hit || t.swlens))
+    const list = (base) => TEAMS.def.filter((t) => !t.mus.length && t.base === base && (t.seen || t.hit))
       .sort((a, b) => (b.seen || 0) - (a.seen || 0) || (opened[b.id] || 0) - (opened[a.id] || 0) || (a.rank ?? 1e9) - (b.rank ?? 1e9)).slice(0, 10)
-      .map((t) => `<div class="nd"><span class="ndm">${t.m.map(icon).join("")}</span><span class="ndt">${t.hit ? `ตี ${t.hit} ครั้ง ยังไม่แตก` : t.seen ? `เจอ ${t.seen} ครั้ง` : "ยอดนิยม SWLens"}${opened[t.id] ? `<small>👆 คนกดเปิด ${num(opened[t.id])} ครั้ง</small>` : ""}</span></div>`).join("");
+      .map((t) => `<div class="nd"><span class="ndm">${t.m.map(icon).join("")}</span><span class="ndt">${t.hit ? `ตี ${t.hit} ครั้ง ยังไม่แตก` : `เจอ ${t.seen} ครั้ง`}${opened[t.id] ? `<small>👆 คนกดเปิด ${num(opened[t.id])} ครั้ง</small>` : ""}</span></div>`).join("");
     const b5 = list("5"), b4 = list("4");
     return `<h2>🙏 เด็คที่ยังไม่มีทีมแก้ <small class="hint">(เห็นเฉพาะหน้านี้)</small></h2>
       <p class="hint">เรียงจากที่ศัตรูวางบ่อย · คนกดเปิดเด็คที่ไม่มีทีมแก้รวม ${num(totalOpen)} ครั้งในช่วงนี้</p>
