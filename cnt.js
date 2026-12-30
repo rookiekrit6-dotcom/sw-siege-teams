@@ -9,7 +9,8 @@
   const API = "https://siege-count.rookiekrit6.workers.dev";
   const live = location.protocol === "https:" && /thaimapgame\.com$/.test(location.hostname);
   let embed = false; try { embed = window.top !== window || /[?&]embed=1/.test(location.search); } catch (e) { embed = true; }
-  const on = live && !embed;
+  let bot = false; try { bot = navigator.webdriver === true || /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|mediapartners|adsbot|google-inspectiontool|preview|facebookexternalhit|bingpreview|yandex|baidu|petalbot|semrush|ahrefs/i.test(navigator.userAgent || ""); } catch (e) { bot = false; }
+  const on = live && !embed && !bot; // บอท/เบราว์เซอร์อัตโนมัติไม่นับ
   const file = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   const NAMES = { "index.html": "หน้าหลัก", index: "หน้าหลัก", "wgb.html": "ข้ามพิภพ", wgb: "ข้ามพิภพ", "games.html": "มินิเกม", games: "มินิเกม", "guide.html": "คู่มือ", guide: "คู่มือ", "import.html": "นำเข้า SWEX", import: "นำเข้า SWEX", "rune.html": "ตั้งเป้ารูน", rune: "ตั้งเป้ารูน", "check.html": "เช็กรูน", check: "เช็กรูน", "speed.html": "จูนสปีด", speed: "จูนสปีด", "404.html": "ไม่พบหน้า" };
   const pageName = () => (window.NOTFOUND ? "ไม่พบหน้า" : window.SITE === "wgb" ? "ข้ามพิภพ" : NAMES[file] || "");
