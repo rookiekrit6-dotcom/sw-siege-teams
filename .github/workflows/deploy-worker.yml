@@ -5,7 +5,7 @@ name: Deploy stats worker
 on:
   push:
     branches: [main]
-    paths: ["tools/count-worker.js"]
+    paths: ["tools/count-worker.js", ".github/workflows/deploy-worker.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,13 +34,13 @@ jobs:
             -H "Authorization: Bearer $TOKEN" -H "CF-WORKER-MAIN-MODULE-PART: worker.js" \
             -F "metadata=@meta.json;type=application/json" \
             -F "worker.js=@tools/count-worker.js;filename=worker.js;type=application/javascript+module")
-          echo "HTTP $code"; grep -o '"success":[a-z]*' out.json || true
-          [ "$code" = "200" ] && grep -q '"success":true' out.json || { cat out.json; exit 1; }
+          echo "HTTP $code"; grep -Eo '"success": ?[a-z]*' out.json || true
+          [ "$code" = "200" ] && grep -Eq '"success": ?true' out.json || { cat out.json; exit 1; }
       - name: Check bindings are still there
         env: { TOKEN: "${{ secrets.CF_API_TOKEN }}" }
         run: |
           curl -sS "$API/accounts/$ACC/workers/scripts/siege-count/settings" -H "Authorization: Bearer $TOKEN" > s.json
-          grep -q '"name":"DB"' s.json && grep -q '"name":"GUILD_PW"' s.json && echo "D1 + GUILD_PW OK" || { echo "::error::bindings missing"; exit 1; }
+          grep -Eq '"name": ?"DB"' s.json && grep -Eq '"name": ?"GUILD_PW"' s.json && echo "D1 + GUILD_PW OK" || { echo "::error::bindings missing"; exit 1; }
       - name: Smoke test live worker
         run: |
           sleep 5
