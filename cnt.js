@@ -34,7 +34,7 @@
   const sendErr = (msg, src) => {
     msg = clean(msg);
     if (!msg || errN >= 5 || errSeen.has(msg + src)) return;
-    if (/^Script error\.?$|ResizeObserver loop|AbortError|The operation was aborted|extension/i.test(msg)) return; // ข้อความไร้ประโยชน์/มาจากส่วนเสริมเบราว์เซอร์
+    if (/^Script error\.?$|ResizeObserver loop|AbortError|The operation was aborted|extension|zaloJSV2|Java object is gone|webkit\.messageHandlers|__gCrWeb/i.test(msg)) return; // ข้อความไร้ประโยชน์/มาจากส่วนเสริมเบราว์เซอร์
     errSeen.add(msg + src); errN++;
     ping(`/err?p=${encodeURIComponent(pageName())}&m=${encodeURIComponent(msg)}&s=${encodeURIComponent(src)}`);
   };

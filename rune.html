@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ตั้งเป้ารูน</title>
-<script src="cnt.js?v=20261231052715"></script>
+<script src="cnt.js?v=20261231152625"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 *{box-sizing:border-box}
@@ -181,6 +181,7 @@ header.top{display:flex;align-items:center;gap:8px}header.top h1{flex:1;min-widt
 .inbox button{flex:none;border-radius:10px;padding:8px 12px;font-weight:800;font-size:.82rem;border:1px solid #e0b04a}.inbox .yes{background:#e0b04a;color:#2a1a08}.inbox .no{background:none;color:#ffd26a;margin-left:4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#e0b04a;color:#2a1a08;font-weight:800;padding:10px 18px;border-radius:99px;z-index:60;box-shadow:0 6px 20px #000b}
 .tabsw{display:flex;gap:6px;max-width:1180px;margin:0 auto 10px}.tabsw a{flex:1;text-align:center;padding:9px;border-radius:12px;border:1px solid #6b5238;color:#f3ead6;text-decoration:none;font-weight:700;background:#1a120c}.tabsw a.on{background:#e0b04a;color:#2a1a08;border-color:#e0b04a}
+.loaderr{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0;padding:14px;border-radius:12px;border:1px solid #c0573a;background:rgba(192,87,58,.15);text-align:center}.loaderr[hidden]{display:none}.loaderr button{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#e0b04a;color:#2a1a08;font:inherit;font-weight:800;cursor:pointer}
 </style></head><body><main>
 <header class="top"><h1><a href="./" style="color:inherit;text-decoration:none">←</a> 🎯 ตั้งเป้ารูน <small>ไม่ต้องใช้ไฟล์ SWEX</small></h1><button type="button" id="share" class="shr">📤 แชร์</button></header>
 <nav class="tabsw"><a class="on" href="rune.html">🎯 ตั้งเป้ารูน</a><a href="check.html">🔍 เช็กรูน</a><a href="speed.html">⏱️ จูนสปีด</a></nav>
@@ -512,7 +513,7 @@ function setMon(n) {
   document.querySelectorAll("#quick button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.q === M.n));
   render();
 }
-fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => {
+function runeInit(d) {
   MONS = d;
   drawQuick();
   $("rlv").innerHTML = Array.from({length:16},(_,i)=>`<option value="${i}"${i===15?" selected":""}>+${i} (${relicPct(i)}%)</option>`).join("");
@@ -559,5 +560,22 @@ fetch("data/runecalc.json?v=20261227b").then((r) => r.json()).then((d) => {
     $("q").value = saved.m; setMon(saved.m);
   } else { $("q").value = "ฟีโอน่า"; S.t = {spd: 0}; setMon("ฟีโอน่า"); S.t.spd = LAST.fx.spd; render(); }
   READY = true; save(); checkInbox();
-});
+}
+// โหลดข้อมูลมอน: ถ้าเน็ตหลุด/โหลดไม่ขึ้น บอกคนใช้และให้กดลองใหม่ (ไม่ปล่อยหน้าค้างเปล่า)
+function runeLoad() {
+  const box = $("loaderr"); if (box) box.hidden = true;
+  fetch("data/runecalc.json?v=20261227b", {cache: "no-cache"})
+    .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(runeInit, () => {
+      let el = $("loaderr");
+      if (!el) {
+        el = document.createElement("div"); el.id = "loaderr"; el.className = "loaderr"; el.setAttribute("role", "alert");
+        el.innerHTML = '<b>⚠️ โหลดข้อมูลไม่สำเร็จ</b><span>เน็ตอาจหลุดหรือช้า ลองใหม่อีกครั้ง</span><button type="button" id="loadretry">🔄 ลองใหม่</button>';
+        document.querySelector("main").prepend(el);
+        $("loadretry").addEventListener("click", runeLoad);
+      }
+      el.hidden = false;
+    });
+}
+runeLoad();
 </script></body></html>
