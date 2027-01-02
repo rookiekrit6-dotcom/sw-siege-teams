@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://siege-count.rookiekrit6.workers.dev https://cloudflareinsights.com https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-<script src="cnt.js?v=20270102170138"></script>
+<script src="cnt.js?v=20270102172553"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>มินิเกม · ทีมสงครามแห่งการยึดครอง</title>
@@ -20,7 +20,12 @@ a{color:var(--gold)}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .top h1{flex:1;font-size:1.2rem;margin:0;color:var(--gold)}
 html[lang="ja"] .top h1,html[lang="zh"] .top h1{word-break:keep-all;overflow-wrap:anywhere;min-width:0}
-@media (max-width:380px){.top h1{font-size:1rem}.top-r .back,.top-r .lang-btn{padding:6px 8px;font-size:.8rem}}
+@media (max-width:380px){.top h1{font-size:1rem}.top-r .back,.lang-wrap{position:relative;display:inline-block}
+.lang-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:140px;background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px}
+.lang-menu[hidden]{display:none}
+.lang-menu button{font:inherit;text-align:left;background:none;border:0;color:inherit;padding:9px 10px;border-radius:8px;cursor:pointer}
+.lang-menu button[aria-pressed="true"]{background:var(--gold);color:#1f1608;font-weight:700}
+.top-r .lang-btn{padding:6px 8px;font-size:.8rem}}
 .back{font-size:.85rem;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .top-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
 .top-r .lang-btn{font:inherit;font-size:.85rem;color:inherit;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
@@ -69,7 +74,7 @@ html[lang="ja"] .top h1,html[lang="zh"] .top h1{word-break:keep-all;overflow-wra
 .spd{color:var(--gold);font-weight:700}
 .load{text-align:center;color:var(--mute);padding:30px}
 </style>
-<script src="i18n.js?v=20270102170138"></script>
+<script src="i18n.js?v=20270102172553"></script>
 </head>
 <body>
 <main>
