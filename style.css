@@ -56,7 +56,6 @@ input[type=search]{width:100%;min-height:var(--tap);padding:8px 10px;border:1px 
 .seg{flex:none;display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
 .seg button{border:0;background:none;min-height:var(--tap);padding:0 12px;font-size:.82rem;cursor:pointer;color:var(--mute);white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--fill);color:#fff;font-weight:700}
-#season{flex:none;min-height:var(--tap);padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:.82rem}
 
 .cnt{font-size:.78rem;color:var(--mute);margin:4px 0 8px}
 .sec{font-size:.9rem;margin:14px 0 8px;color:var(--mute);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:4px}
@@ -204,7 +203,6 @@ body{background:var(--bg) url(img/art/bg-light.webp) center top/cover fixed}
 @media (max-width:420px){.team .head .mons{gap:12px}.team .head .m{width:80px}.team .head .m img{width:74px;height:74px}}
 .tag.seen{color:var(--gold);border-color:var(--gold)}
 .g-cnt{opacity:.75;margin-left:4px}
-#season{min-height:36px;border:1px solid var(--line);border-radius:99px;background:var(--card);padding:0 10px}
 
 /* ป้ายแพตช์ปรับสมดุล */
 .patch{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;margin:2px 3px;white-space:nowrap}
@@ -317,7 +315,6 @@ h1{font-size:clamp(1rem,4.6vw,1.35rem);white-space:nowrap;overflow:hidden;text-o
 #els button img{width:18px;height:18px}
 #dataSeg{flex:1 1 auto}
 #dataSeg button{font-size:.8rem;padding:0 10px}
-#season{flex:none}
 body.has-box .filter-row #dataSeg,body.has-box .filter-row .divider{order:0}
 /* การ์ดเตี้ยลง */
 .team .head{padding:8px 6px}
@@ -331,7 +328,7 @@ body.has-box .filter-row #dataSeg,body.has-box .filter-row .divider{order:0}
   #list{grid-template-columns:1fr 1fr 1fr}
   #els{flex:0 1 auto}#els button{flex:none;padding:0 12px}
 }
-#dataSeg{flex:0 1 auto}#season{margin-left:auto}
+#dataSeg{flex:0 1 auto}#rngBtn{margin-left:auto}
 /* รูปมอนใหญ่ คม สว่าง ไม่จาง */
 .team:not(.has){opacity:1}
 .team:not(.has) .head .m img,.team .head .m img{filter:none}
@@ -633,3 +630,16 @@ button.rk-row{width:100%;font:inherit;color:inherit;text-align:left;cursor:point
 .cl-list{grid-template-columns:minmax(0,1fr)}
 @media (min-width:700px){.cl-box{max-width:620px}}
 @media (max-width:374px){.team .pv:has(.clip-c){padding-right:58px}}
+
+/* 📅 ตัวกรองช่วงเวลา */
+.rng-btn{flex:none;min-height:36px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);padding:0 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.rng-btn.on,.rng-btn[aria-expanded="true"]{border-color:var(--gold);color:var(--gold)}
+.rng{border:1px solid var(--gold);border-radius:14px;background:var(--card);padding:10px;margin:0 0 8px}
+.rng[hidden]{display:none}
+.rng-q{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.rng-q button{min-height:36px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);padding:0 12px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.rng-q button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1f1608}
+.rng-rows{display:flex;flex-wrap:wrap;gap:8px 18px}
+.rng-row{display:flex;align-items:center;gap:6px;flex:1 1 250px;max-width:360px}
+.rng-row span{flex:0 0 48px;font-size:.82rem;color:var(--mute);font-weight:700}
+.rng-row select{flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);padding:0 8px;font:inherit;font-size:.9rem}

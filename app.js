@@ -9,8 +9,8 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const WGB = window.SITE === "wgb"; // หน้า ศึกกิลด์ข้ามพิภพ (wgb.html) ใช้โค้ดชุดเดียวกัน แต่อ่านข้อมูลจาก data/wgb/ และไม่มีแยกบ้าน
-  const state = { mode: "def", q: "", el: "", data: "", base: (() => { if (WGB) return "5"; try { return localStorage.getItem("base.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })(), season: "", pick: [], pq: "", pel: "", open: new Set(), runesOpen: new Set(), more: new Set(), star: (() => { if (WGB) return "5"; try { return localStorage.getItem("star.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })() };
-  let MON = {}, TEAMS = { def: [], atk: [] }, BY_ID = {}, UPDATED = "", SEASONS = [], MUS = [];
+  const state = { mode: "def", q: "", el: "", data: "", base: (() => { if (WGB) return "5"; try { return localStorage.getItem("base.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })(), from: "", to: "", pick: [], pq: "", pel: "", open: new Set(), runesOpen: new Set(), more: new Set(), star: (() => { if (WGB) return "5"; try { return localStorage.getItem("star.v1") === "4" ? "4" : "5"; } catch (e) { return "5"; } })() };
+  let MON = {}, TEAMS = { def: [], atk: [] }, BY_ID = {}, UPDATED = "", MONTHS = [], MUS = [];
   // สกินคอลแลบ = มอนต้นฉบับ SW (สกิลชุดเดียวกัน ข้อมูลจาก SWARFARM skill_group) → รวมสถิติเป็นตัวเดียว แสดงชื่อต้นฉบับ
   // ตระกูลคอลแลบ → ตระกูลต้นฉบับ (เลขตระกูล = id ÷ 100 ปัดลง, ธาตุเดียวกัน)
   let NICK = {}; // ชื่อเล่นตระกูลมอน ใช้ค้นหา (data/nick.json)
@@ -310,7 +310,6 @@
   // ซีซั่น = เดือนที่ตี (เช่น "พ.ย. 69") เรียงใหม่→เก่า
   const TH_M = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
   const seasonOf = (d) => `${TH_M[+d.slice(5, 7) - 1]} ${(+d.slice(0, 4) + 543) % 100}`;
-  const seasonKey = (s) => { const [m, y] = s.split(" "); return +y * 100 + TH_M.indexOf(m); };
   function mergeCollab(mu, sg, byId) {
     const AL = {};
     for (const [k, v] of Object.entries(MON)) {
@@ -366,8 +365,10 @@
     const rounds = [...new Set(rows.map((r) => r.round))].sort((a, b) => a - b), rNow = rounds[rounds.length - 1], rPrev = rounds[rounds.length - 2];
     const DK = new Map(), PR = new Map(), AT = new Map(); // เด็คตั้งรับ · คู่ทีมตี–เด็ค · ทีมตีโดยรวม
     ROUNDS = rounds.map((id) => { const rs = rows.filter((r) => r.round === id); return { id, date: rs.reduce((d, r) => (r.date > d ? r.date : d), ""), n: rs.length, w: rs.filter((r) => r.win).length, decks: new Set(rs.map((r) => r.base + "|" + keyOf(r.def))).size }; }).reverse();
+    const PM = new Map(); // คู่ทีมตี–เด็ค → ทุกเดือนที่เคยตีชนะ (ใช้กับตัวกรองช่วงเวลา)
     for (const r of rows) {
       const dk = r.base + "|" + keyOf(r.def);
+      if (r.win) { const k = dk + "#" + keyOf(r.atk); if (!PM.has(k)) PM.set(k, new Set()); PM.get(k).add(r.date.slice(0, 7)); }
       const d = DK.get(dk) || { m: r.def, base: r.base, n: 0, w: 0, now: 0, prev: 0, all: 0, last: "", ids: r.def.map((k) => MON[k].id).sort().join("-") }; // ใช้ id ร่างต้นฉบับ เลขเด็คจะไม่เปลี่ยนตามว่าแถวแรกเป็นร่างไหน
       d.all++; if (r.round === rNow) d.now++; if (r.round === rPrev) d.prev++;
       if (r.date >= cut) { d.n++; d.w += r.win; if (r.date > d.last) d.last = r.date; }
@@ -448,7 +449,8 @@
       TEAMS[side] = arr;
     }
     for (const x of mu.matchups) if (!x.season && x.date) x.season = seasonOf(x.date);
-    SEASONS = [...new Set(mu.matchups.map((x) => x.season).filter(Boolean))].sort((a, b) => seasonKey(b) - seasonKey(a));
+    for (const x of mu.matchups) { const s = new Set(PM.get(x.base + "|" + keyOf(x.def) + "#" + keyOf(x.atk)) || []); if (x.date) s.add(x.date.slice(0, 7)); x.ms = [...s]; }
+    MONTHS = [...new Set(mu.matchups.flatMap((x) => x.ms))].sort();
     // ให้หน้าสถิติส่วนตัว (stats.html) อ่านรายการเด็คที่ยังไม่มีทีมแก้ได้ โดยเปิดหน้านี้ใน iframe ที่ซ่อนไว้
     window.__SIEGE = { TEAMS, MON };
   }
@@ -463,7 +465,9 @@
   const two = (t, x) => (t.side === "atk" ? t.m : x.atk).length <= 2;
   // ทีมตีที่ใช้แค่มอนเกิด ≤4 ดาว (ตัวกรอง "ทีมตี 4★ ลงไป")
   const nat4 = (team) => team.filter(Boolean).every((k) => MON[k] && MON[k].s && MON[k].s <= 4);
-  const musFor = (t) => t.mus.filter((x) => (!state.season || x.season === state.season) && (state.data !== "two" || two(t, x)));
+  // ช่วงเวลา: เก็บเป็น "YYYY-MM" (ค่าว่าง = ไม่จำกัดฝั่งนั้น)
+  const inRange = (x) => (!state.from && !state.to) || x.ms.some((m) => m >= state.from && (!state.to || m <= state.to));
+  const musFor = (t) => t.mus.filter((x) => inRange(x) && (state.data !== "two" || two(t, x)));
 
   /* ---------- filtering ---------- */
   function baseFilter(t, ignorePick) {
@@ -473,7 +477,7 @@
     if (state.data === "without" && t.mus.length) return false;
     if (state.data === "two" && !mus.length) return false;
     if (state.data === "mine" && !(BOX && (t.side === "atk" ? mus.length && ownsAll(t.m) : mus.some((x) => ownsAll(x.atk))))) return false;
-    if (state.season && !mus.length) return false;
+    if ((state.from || state.to) && !mus.length) return false;
     if (state.star === "4" && t.side === "atk" && t.base !== "4" && !nat4(t.m)) return false; // ตัวกรองดาวใช้เฉพาะแท็บทีมโจมตี (ตั้งรับแบ่งด้วยปุ่มบ้านอยู่แล้ว)
     if (state.el && !t.m.some((k) => MON[k] && MON[k].el === state.el)) return false;
     if (state.q && !teamMatch(t.m, state.q)) return false; // ค้นเฉพาะ 3 ตัวหลักของการ์ด ไม่นับทีมที่อยู่ด้านล่าง
@@ -1049,9 +1053,34 @@
     toast(ok ? "คัดลอกลิงก์แล้ว ส่งในไลน์ได้เลย" : url);
   }
 
+  // ---------- 📅 ตัวกรองช่วงเวลา: เดือนไหนปีไหน ถึง เดือนไหนปีไหน ----------
+  const addMonth = (ym, n) => { const t = +ym.slice(0, 4) * 12 + +ym.slice(5) - 1 + n; return Math.floor(t / 12) + "-" + String((t % 12) + 1).padStart(2, "0"); };
+  const rngText = () => (!state.from && !state.to ? "ทุกช่วงเวลา" : state.from === state.to ? seasonOf(state.from) : `${seasonOf(state.from)} – ${seasonOf(state.to)}`);
+  function rngBuild() {
+    const y0 = +MONTHS[0].slice(0, 4), y1 = +MONTHS[MONTHS.length - 1].slice(0, 4), ys = []; for (let y = y1; y >= y0; y--) ys.push(y);
+    const mo = TH_M.map((m, i) => `<option value="${String(i + 1).padStart(2, "0")}">${m}</option>`).join(""), yo = ys.map((y) => `<option value="${y}">พ.ศ. ${y + 543}</option>`).join("");
+    const row = (l, k, aria) => `<div class="rng-row"><span>${l}</span><select data-rs="${k}m" aria-label="${aria} เดือน">${mo}</select><select data-rs="${k}y" aria-label="${aria} ปี">${yo}</select></div>`;
+    $("#rng").innerHTML = `<div class="rng-q">${[["all", "ทั้งหมด"], ["1", "เดือนล่าสุด"], ["3", "3 เดือนล่าสุด"], ["6", "6 เดือนล่าสุด"], ["year", "ปีล่าสุด"]].map(([k, l]) => `<button type="button" data-rq="${k}" aria-pressed="false">${l}</button>`).join("")}</div>
+      <div class="rng-rows">${row("ตั้งแต่", "f", "ตั้งแต่")}${row("ถึง", "t", "ถึง")}</div>`;
+    rngSync();
+  }
+  function rngSync() {
+    if (!MONTHS.length || !$("#rng").firstChild) return;
+    const min = MONTHS[0], max = MONTHS[MONTHS.length - 1], a = state.from || min, b = state.to || max, on = !!(state.from || state.to);
+    for (const [k, v] of [["fm", a.slice(5)], ["fy", a.slice(0, 4)], ["tm", b.slice(5)], ["ty", b.slice(0, 4)]]) $("#rng [data-rs=" + k + "]").value = v;
+    const q = !on ? "all" : b === max ? (a === max ? "1" : a === addMonth(max, -2) ? "3" : a === addMonth(max, -5) ? "6" : a === max.slice(0, 4) + "-01" ? "year" : "") : "";
+    setPressed("#rng [data-rq]", "rq", q);
+    $("#rngBtn span").textContent = rngText(); $("#rngBtn").classList.toggle("on", on);
+  }
+  function setRange(a, b) {
+    if (a && a <= MONTHS[0] && b >= MONTHS[MONTHS.length - 1]) a = b = ""; // ครอบทุกข้อมูล = ไม่ต้องกรอง
+    state.from = a; state.to = b; rngSync(); render(); renderPicker();
+    if (window.CNT) { const k = cntKey("ตัวกรอง/ช่วงเวลา/" + rngText()); window.CNT(k, k.replace(/\//g, " · "), false); }
+  }
+
   function resetFilters() {
-    Object.assign(state, { q: "", el: "", data: "", season: "", pick: [], pq: "", pel: "" });
-    $("#q").value = ""; $("#pq").value = ""; $("#season").value = "";
+    Object.assign(state, { q: "", el: "", data: "", from: "", to: "", pick: [], pq: "", pel: "" });
+    $("#q").value = ""; $("#pq").value = ""; rngSync();
     setPressed("#els button", "el", ""); setPressed("#pels button", "el", ""); setPressed("#dataSeg button", "d", "");
   }
 
@@ -1133,7 +1162,17 @@
       const b = e.target.closest("button"); if (!b) return;
       state.data = b.dataset.d; setPressed("#dataSeg button", "d", state.data); render(); renderPicker();
     });
-    $("#season").addEventListener("change", (e) => { state.season = e.target.value; render(); renderPicker(); });
+    $("#rngBtn").addEventListener("click", () => { const p = $("#rng"); p.hidden = !p.hidden; $("#rngBtn").setAttribute("aria-expanded", String(!p.hidden)); rngSync(); });
+    $("#rng").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-rq]"); if (!b) return;
+      const last = MONTHS[MONTHS.length - 1], q = b.dataset.rq;
+      if (q === "all") setRange("", ""); else if (q === "year") setRange(last.slice(0, 4) + "-01", last); else setRange(addMonth(last, 1 - q), last);
+    });
+    $("#rng").addEventListener("change", () => {
+      const v = (k) => $("#rng [data-rs=" + k + "]").value;
+      let a = v("fy") + "-" + v("fm"), b = v("ty") + "-" + v("tm"); if (a > b) [a, b] = [b, a]; // เลือกสลับกัน → เรียงให้เอง
+      setRange(a, b);
+    });
     let qt;
     $("#q").addEventListener("blur", flushSearch);
     // กดค้นหา/Enter: หุบคีย์บอร์ด แล้วเลื่อนให้เห็นผลลัพธ์ใต้แถบด้านบนพอดี (ไม่เจอก็แค่หุบคีย์บอร์ด)
@@ -1295,11 +1334,7 @@
     }
     $("#list").classList.remove("loading");
     if (UPDATED) { $("#updated").textContent = `· อัปเดต ${thDate(UPDATED)}`; $("#updated").classList.remove("ph"); }
-    if (SEASONS.length) {
-      const s = $("#season");
-      s.innerHTML = '<option value="">ทุกซีซั่น</option>' + SEASONS.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
-      s.hidden = false;
-    }
+    if (MONTHS.length > 1) { rngBuild(); $("#rngBtn").hidden = false; }
     const freq = {};
     for (const side of ["def", "atk"]) for (const t of TEAMS[side]) for (const k of t.m) freq[k] = (freq[k] || 0) + 1;
     pickOrder = Object.keys(MON).filter((k) => freq[k]).sort((a, b) => freq[b] - freq[a] || monName(a).localeCompare(monName(b), "th"));
