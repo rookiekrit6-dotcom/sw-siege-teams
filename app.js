@@ -159,7 +159,7 @@
       const cnt = (k, once) => window.CNT(cntKey(k), cntKey(k).replace(/\//g, " · "), once);
       if (e.target.closest(".runes img")) return cnt("ปุ่ม/ดูรูปรูน", false);
       const clip = e.target.closest("[data-clip]");
-      if (clip) return cnt("คลิป/" + String(clip.dataset.clip).slice(0, 40));
+      if (clip) { const c = CLIPS.find((x) => x.y === clip.dataset.clip); return cnt("คลิป/" + (c ? c.a.join(" ") + " ตี " + c.d.join(" ") : String(clip.dataset.clip)).slice(0, 80)); }
       const b = e.target.closest("button,a"); if (!b) return;
       const d = b.dataset, g = (b.parentElement && b.parentElement.id) || "";
       let k = "";
@@ -514,7 +514,7 @@
     for (const x of mus) { const team = t.side === "def" ? x.atk : x.def, k = keyOf(team); if (seen.has(k)) continue; seen.add(k); rows.push(team); }
     if (!rows.length) return "";
     const ic = (k) => { const v = MON[k] || {}; return dimg(k, `alt="${esc(monName(k))}" title="${esc(monName(k))}" class="el-${esc(v.el || "")}" loading="lazy"`); };
-    return `<span class="pv"><span class="pv-l">${t.side === "def" ? "⚔️ ตีด้วย" : "🛡️ ชนะ"}</span><span class="pv-t">${rows[0].map(ic).join("")}</span>${rows.length > 1 ? `<span class="pv-more">+${rows.length - 1}</span>` : ""}</span>`;
+    return `<span class="pv"><span class="pv-l">${t.side === "def" ? "⚔️ ตีด้วย" : "🛡️ ชนะ"}</span><span class="pv-t">${rows[0].map(ic).join("")}</span>${rows.length > 1 ? `<span class="pv-more">+${rows.length - 1}</span>` : ""}${clipTag(t)}</span>`;
   }
   // การ์ดรูน: แบบภาพหน้าจอ (ข้อมูลเก่า) หรือแบบตัวหนังสือ (นำเข้าจาก SWEX)
   function runeCard(r) {
@@ -561,11 +561,45 @@
       ${arts.length ? `<details class="gc-art"><summary>ออปชันอาร์ติแฟค</summary>${arts.map(artLine).join("")}</details>` : ""}</div>`;
   }
 
+
+  // ---------- ▶️ คลิปสู้จริง: กดแล้วเลือกคู่ที่อยากดู (ไอคอนทีมตี ▶ ทีมรับ เรียงลงมาแบบในเกม) · วิดีโออยู่ YouTube โหลดเมื่อกดเท่านั้น ----------
+  let CLIPS = [];
+  const clipsFor = (t) => (CLIPS.length ? CLIPS.filter((c) => c.b === t.base && keyOf(t.side === "atk" ? c.a : c.d) === keyOf(t.m)) : []);
+  const clipTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const clipIcons = (ms) => `<span class="cl-t">${ms.map((k) => `<span class="cl-m">${dimg(k, `alt="${esc(monName(k))}" title="${esc(monName(k))}" width="46" height="46" decoding="async"`)}</span>`).join("")}</span>`;
+  const clipTag = (t) => { const n = clipsFor(t).length; return n ? `<span class="clip-c" data-clips="${esc(t.id)}" title="ดูคลิปสู้จริง ${n} คลิป"><img src="img/clip.svg" alt="" width="32" height="28"><b>${n}</b></span>` : ""; };
+  const clipBtn = (t) => { const n = clipsFor(t).length; return n ? `<button type="button" class="clip-btn" data-clips="${esc(t.id)}"><img src="img/clip.svg" alt="" width="32" height="28"> <span>ดูคลิปสู้จริง</span> <b>${n} คลิป</b></button>` : ""; };
+  function openClips(id) {
+    const t = BY_ID[id], list = t && clipsFor(t); if (!list || !list.length) return;
+    let el = document.getElementById("cl");
+    if (!el) { el = document.createElement("div"); el.id = "cl"; el.className = "ms"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "เลือกคลิป"); document.body.appendChild(el); }
+    el.innerHTML = `<div class="ms-box cl-box"><button type="button" class="ms-close" data-clclose="1" aria-label="ปิด">✕</button>
+      <h2 class="cl-h">${t.side === "def" ? "คลิปตีเด็คนี้" : "คลิปทีมนี้ตี"} <small>${list.length} คลิป</small></h2><div id="clPlay"></div>
+      <div class="cl-head"><span>ทีมตี</span><span>ทีมรับ</span></div>
+      <div class="cl-list">${list.map((c) => `<button type="button" class="cl-row" data-clip="${esc(c.y)}" aria-label="▶ ${esc(c.a.map(monName).join(" · "))} VS ${esc(c.d.map(monName).join(" · "))}">${clipIcons(c.a)}<span class="cl-go"><i>▶</i><small>${clipTime(c.s)}</small></span>${clipIcons(c.d)}</button>`).join("")}</div></div>`;
+    el.hidden = false; el.scrollTop = 0; document.body.classList.add("ms-on");
+    el.querySelector(".ms-close").focus({ preventScroll: true });
+    if (list.length === 1) playClip(list[0].y); // มีคลิปเดียว ไม่ต้องให้เลือก
+  }
+  function closeClips() { const el = document.getElementById("cl"); if (!el || el.hidden) return; el.innerHTML = ""; el.hidden = true; document.body.classList.remove("ms-on"); } // ล้างตัวเล่นทิ้ง เสียง/เน็ตหยุดทันที
+  function playClip(y) {
+    const box = document.getElementById("clPlay"), el = document.getElementById("cl"); if (!box || !/^[\w-]{11}$/.test(y)) return;
+    box.innerHTML = `<div class="cl-v"><iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&playsinline=1&rel=0" title="คลิปสู้จริง" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="link-btn" href="https://youtu.be/${y}" target="_blank" rel="noopener">เปิดใน YouTube ↗</a>`;
+    el.querySelectorAll(".cl-row").forEach((r) => r.classList.toggle("on", r.dataset.clip === y)); el.scrollTop = 0;
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-clips],[data-clip],[data-clclose],#cl"); if (!t) return;
+    if (t.dataset.clips) { e.preventDefault(); e.stopPropagation(); openClips(t.dataset.clips); return; }
+    if (t.dataset.clip) { playClip(t.dataset.clip); return; }
+    if (t.dataset.clclose || (t.id === "cl" && e.target === t)) closeClips();
+  }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeClips(); });
+
   function detailHTML(t) {
     const mus = musFor(t);
     const title = t.side === "atk" ? `ตีชนะทีมตั้งรับ ${mus.length} ทีม` : `ทีมตีที่ชนะเด็คนี้ ${mus.length} ทีม`;
     const all = state.more.has(t.id), shown = all ? mus : mus.slice(0, SHOW_FIRST), rest = mus.length - shown.length;
-    return `<div class="det" id="det-${esc(t.id)}"><h3><img class="h3-art" src="img/art/cheer.webp" alt="" width="34" height="34">${title}</h3>${shown.map((x) => matchupHTML(t, x)).join("")}
+    return `<div class="det" id="det-${esc(t.id)}"><h3><img class="h3-art" src="img/art/cheer.webp" alt="" width="34" height="34">${title}</h3>${clipBtn(t)}${shown.map((x) => matchupHTML(t, x)).join("")}
       ${rest > 0 ? `<button type="button" class="more-btn" data-more="${esc(t.id)}">ดูอีก ${rest} ทีม ▾</button>` : all && mus.length > SHOW_FIRST ? `<button type="button" class="more-btn" data-less="${esc(t.id)}">ซ่อน ▴</button>` : ""}
       <div class="det-foot">${t.side === "def" ? planBtn(t) : ""}<button type="button" class="link-btn" data-share="${esc(t.id)}">🔗 คัดลอกลิงก์ทีมนี้</button></div>${monBtns(t.m)}</div>`;
   }
@@ -1239,7 +1273,8 @@
     const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
     try {
       const v = "?v=" + (window.APP_V || "");
-      const [monsters, mu, sg, pt, hist, cb, nk] = await Promise.all([get("data/monsters.json"), WGB ? { updated: "", alias: {}, matchups: [] } : get("data/mu.json"), WGB ? { decks: {} } : get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get(WGB ? "data/wgb/history.json" + v : "data/history.json").catch(() => null), get("data/collab.json").catch(() => ({})), get("data/nick.json").catch(() => ({}))]);
+      const [monsters, mu, sg, pt, hist, cb, nk, cl] = await Promise.all([get("data/monsters.json"), WGB ? { updated: "", alias: {}, matchups: [] } : get("data/mu.json"), WGB ? { decks: {} } : get("data/sightings.json").catch(() => ({ decks: {} })), get("data/patch.json").catch(() => null), get(WGB ? "data/wgb/history.json" + v : "data/history.json").catch(() => null), get("data/collab.json").catch(() => ({})), get("data/nick.json").catch(() => ({})), WGB ? [] : get("data/clips.json").catch(() => [])]);
+      CLIPS = Array.isArray(cl) ? cl.filter((c) => c && c.y) : [];
       if (WGB && hist) mu.updated = hist.updated || "";
       COLLAB = Object.fromEntries(Object.entries(cb || {}).map(([a, b]) => [+a, +b]));
       NICK = nk || {}; NK = null; NORM.clear(); // ล้างแคชค้นหา เผื่อมีคนพิมพ์ก่อนข้อมูลโหลดเสร็จ

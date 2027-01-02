@@ -606,3 +606,27 @@ button.rk-row{width:100%;font:inherit;color:inherit;text-align:left;cursor:point
 .ms-rank{margin:2px 0 10px;font-size:.84rem;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .ms-rank span{background:rgba(242,207,114,.12);border:1px solid rgba(242,207,114,.35);border-radius:99px;padding:3px 10px}
 .rk-all{font-size:.72rem;font-weight:600;color:var(--mute);margin-left:6px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;vertical-align:middle}
+
+/* ▶️ คลิปสู้จริง */
+.team .pv{position:relative}
+.clip-c{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;gap:5px;padding:0 10px;cursor:pointer;color:#ffe3a0;font-size:.95rem;line-height:1}
+.team .pv .clip-c img{display:block;width:32px;height:28px;margin:0;border:0;border-radius:0;box-shadow:none;background:none}
+.clip-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:0 0 10px;border:1.5px solid #e2b85a;border-radius:12px;background:linear-gradient(180deg,#5a3c1c,#3d2812);color:#f6d88a;font:inherit;font-weight:700;cursor:pointer}
+.clip-btn b{color:#fff}
+.cl-h{margin:0 44px 10px 0;font-size:1.15rem}.cl-h small{color:var(--mute);font-weight:400;font-size:.85rem}
+.cl-head{display:flex;justify-content:space-between;padding:0 12px 4px;color:var(--mute);font-size:.8rem}
+.cl-list{display:grid;gap:8px}
+.cl-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;box-sizing:border-box;width:100%;padding:10px;border:1px solid #6b5233;border-radius:12px;background:#140d07;cursor:pointer;font:inherit;color:#f6e6c4}
+.cl-row.on{border-color:#f2cf72;box-shadow:0 0 0 1px #f2cf72}
+.cl-t{display:grid;grid-template-columns:repeat(3,minmax(0,58px));gap:4px}.cl-t:last-child{justify-content:end}.cl-m{display:block;aspect-ratio:1}
+.cl-m img,.cl-m .dual{width:100%;height:100%;border-radius:8px;object-fit:cover;margin:0}
+.cl-go{display:grid;justify-items:center;gap:2px}
+.cl-go i{display:grid;place-items:center;width:44px;height:34px;border-radius:7px;background:linear-gradient(180deg,#e0b766,#a97a33);color:#2a1a08;font-style:normal;border:1px solid #f0d491}
+.cl-row.on .cl-go i{background:#b3261e;color:#fff;border-color:#e8837c}
+.cl-go small{font-size:.72rem;color:#cdb98f}
+.cl-v{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.cl-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#clPlay .link-btn{display:inline-flex;margin-bottom:12px}
+.cl-list{grid-template-columns:minmax(0,1fr)}
+@media (min-width:700px){.cl-box{max-width:620px}}
+@media (max-width:374px){.team .pv:has(.clip-c){padding-right:58px}}
