@@ -217,6 +217,9 @@
     return m;
   }
   const wsub = (x) => (x.w ? `ข้ามพิภพ ${num(x.w)}` : "");
+  // ชื่อในสถิติคลิป: รหัสภายใน (unk…) → ชื่อจริง (ตรงกับ data/monsters.json)
+  const UNK = {"unk001": "เอวอร์", "unk002": "อากาสึมะ เซ็นอิทสึ", "unk003": "ราเมลและจูดิอาห์", "unk004": "จาร่า", "unk005": "เฟอร์มิออน", "unk006": "นีกง", "unk007": "จีเซล"};
+  const clipL = (k) => esc(k.replace(/unk\d{3}/g, (u) => UNK[u] || u));
   const FILTER_L = { "แท็บ": "📑 แท็บ", "บ้าน": "🏠 บ้าน", "ธาตุทีม": "🔥 ธาตุ (กรองทีม)", "ธาตุไอคอน": "🎨 ธาตุ (กรองไอคอน)", "ข้อมูล": "📋 ข้อมูลรูน", "ดาวทีมตี": "⭐ ดาวทีมตี" };
   function btnTab() {
     if (!extraReady("btn")) return pend();
@@ -225,7 +228,8 @@
     return `<p class="hint">นับทุกครั้งที่คนกดเอง (ไม่นับที่เว็บกดให้อัตโนมัติ) · รวมทั้งสงครามยึดครองและข้ามพิภพ</p>
       <h2>👆 ปุ่ม</h2>${bars(b.map((x) => ({ l: esc(x.k.slice(5)), n: x.n, sub: wsub(x) })), { empty: "ยังไม่มีคนกดในช่วงนี้" })}
       <h2>🎛️ ตัวกรอง</h2>${f.size ? [...f.entries()].sort((a, z) => z[1].reduce((s, x) => s + x.n, 0) - a[1].reduce((s, x) => s + x.n, 0)).map(([g, xs]) => `<h3>${esc(FILTER_L[g] || g)}</h3>${bars(xs.map((x) => ({ l: esc(x.l), n: x.n, sub: wsub(x) })))}`).join("") : `<div class="card"><p class="hint">ยังไม่มีคนกดตัวกรองในช่วงนี้</p></div>`}
-      <h2>🎬 คลิป YouTube</h2>${bars(c.map((x) => ({ l: esc(x.k.slice(5)), n: x.n })), { empty: "ยังไม่มีคลิปในเว็บ (พร้อมนับทันทีที่ใส่คลิป)", pct: false })}`;
+      <h2>🎬 คลิปที่คนกดดูในเว็บ</h2>${bars(c.filter((x) => !x.k.startsWith("คลิป/YouTube/")).map((x) => ({ l: clipL(x.k.slice(5)), n: x.n })), { empty: "ยังไม่มีคนกดดูคลิปในช่วงนี้", pct: false })}
+      <h2>▶️ กดไปดูต่อบน YouTube</h2>${bars(c.filter((x) => x.k.startsWith("คลิป/YouTube/")).map((x) => ({ l: clipL(x.k.slice(13)), n: x.n })), { empty: "ยังไม่มีคนกดในช่วงนี้", pct: false })}`;
   }
   function playTab() {
     if (!extraReady("play")) return pend();

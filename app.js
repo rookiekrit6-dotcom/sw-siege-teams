@@ -158,8 +158,14 @@
       if (!e.isTrusted || !window.CNT || !e.target.closest) return;
       const cnt = (k, once) => window.CNT(cntKey(k), cntKey(k).replace(/\//g, " · "), once);
       if (e.target.closest(".runes img")) return cnt("ปุ่ม/ดูรูปรูน", false);
+      // คลิป: นับทุกครั้งที่คลิปเริ่มเล่น (เลือกจากรายการ หรือกดไอคอนของทีมที่มีคลิปเดียวซึ่งเล่นทันที) + กดไปดูต่อบน YouTube แยกยอด
+      const clipK = (c) => (c.a.join(" ") + " ตี " + c.d.join(" ")).slice(0, 120);
       const clip = e.target.closest("[data-clip]");
-      if (clip) { const c = CLIPS.find((x) => x.y === clip.dataset.clip); return cnt("คลิป/" + (c ? c.a.join(" ") + " ตี " + c.d.join(" ") : String(clip.dataset.clip)).slice(0, 80)); }
+      if (clip) { const c = CLIPS.find((x) => x.y === clip.dataset.clip); return c && cnt("คลิป/" + clipK(c), false); }
+      const clips = e.target.closest("[data-clips]");
+      if (clips) { const t = BY_ID[clips.dataset.clips], l = t ? clipsFor(t) : []; return l.length === 1 && cnt("คลิป/" + clipK(l[0]), false); }
+      const yt = e.target.closest("[data-yt]");
+      if (yt) { const c = CLIPS.find((x) => x.y === yt.dataset.yt); return c && cnt("คลิป/YouTube/" + clipK(c), false); }
       const b = e.target.closest("button,a"); if (!b) return;
       const d = b.dataset, g = (b.parentElement && b.parentElement.id) || "";
       let k = "";
@@ -584,7 +590,7 @@
   function closeClips() { const el = document.getElementById("cl"); if (!el || el.hidden) return; el.innerHTML = ""; el.hidden = true; document.body.classList.remove("ms-on"); } // ล้างตัวเล่นทิ้ง เสียง/เน็ตหยุดทันที
   function playClip(y) {
     const box = document.getElementById("clPlay"), el = document.getElementById("cl"); if (!box || !/^[\w-]{11}$/.test(y)) return;
-    box.innerHTML = `<div class="cl-v"><iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&playsinline=1&rel=0" title="คลิปสู้จริง" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="link-btn" href="https://youtu.be/${y}" target="_blank" rel="noopener">เปิดใน YouTube ↗</a>`;
+    box.innerHTML = `<div class="cl-v"><iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&playsinline=1&rel=0" title="คลิปสู้จริง" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="link-btn" data-yt="${y}" href="https://youtu.be/${y}" target="_blank" rel="noopener">เปิดใน YouTube ↗</a>`;
     el.querySelectorAll(".cl-row").forEach((r) => r.classList.toggle("on", r.dataset.clip === y)); el.scrollTop = 0;
   }
   document.addEventListener("click", (e) => {
